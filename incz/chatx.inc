@@ -9,11 +9,8 @@ if($REMOTEADDR==""){
 $l=sessionPlayer($l,$p);
 if($l==0) return;
     $special1=0;$special2=0;
-    $query="Select Id,name,channels,banned,lastaction from Players where Id=$l";
+    $query="Select P.Id,P.name,P.channels,P.banned,P.lastchat,P.lastrole,P.lastsale,P.lastclan,S.clan,S.race from Players P left join Stats S on S.Id=P.Id where P.Id=$l";
     if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
-      extract(mysql_fetch_array($result));
-      $query="Select clan,race from Stats where Id = $Id";
-      $result=mysql_query($query);
       extract(mysql_fetch_array($result));
       $race%=100;
 /*      if($race>=20){
@@ -25,7 +22,7 @@ if($l==0) return;
       $cx_size=0;
       if($banned !=100){
         $cx_size=valmista_msg($Id);
-        valmista_chat($name,$cx_size,$channels,$clan,$race,$Id);
+        valmista_chat($name,$cx_size,$channels,$clan,$race,$Id,$lastchat,$lastrole,$lastsale,$lastclan);
         if($special2==1 || $special3==1){
           $query="Select exp,gold,health from Stats where Id = $Id";
           $result=mysql_query($query);
@@ -127,24 +124,20 @@ function valmista_msg($pid){
   }
   return $a1;
 }
-function valmista_chat($pname,$cmax,$channels,$clan,$race,$pid){
+function valmista_chat($pname,$cmax,$channels,$clan,$race,$pid,$lastchat,$lastrole,$lastsale,$lastclan){
   if($channels==10 || $channels==11 || $channels==12 || $channels==20){
     $mod_s=66;
   }else{
     $mod_s=30;
   }
-  $query="Select lastchat,lastrole,lastsale,lastclan from Players where Id = $pid";
-  $result=mysql_query($query);
-  $row=mysql_fetch_row($result);
-  $lastchat=$row[0];
-  $lastrole=$row[1];
-  $lastsale=$row[2];
-  $lastclan=$row[3];
+  $before=array($lastchat,$lastrole,$lastsale,$lastclan);
+  // mostly nobody said anything: then this is the only question about the four channels
+  $newest=mysql_fetch_row(mysql_query("Select (select max(msgnum) from chat1),(select max(msgnum) from chat2),(select max(msgnum) from chat3),(select max(msgnum) from chat4)"));
     $chatx=0;$gmax=max(0,10-$cmax);
     $cookieValue = cookieText("pIgnore");
     
     $query="Select msgname,msgtxt,msgtype,msgnum from chat1 where msgnum>$lastchat and msgtype !=$mod_s and (msgname !='$pname' or (msgtype>20 and msgtype<30)) order by msgnum desc limit $gmax";
-    if(($result=mysql_query($query))==TRUE &&($a1=mysql_num_rows($result))>0){
+    if($newest[0]>$lastchat && ($result=mysql_query($query))==TRUE &&($a1=mysql_num_rows($result))>0){
       for($i=0;$i<$a1;$i++){
         $row=mysql_fetch_row($result);
         $chatnames[$chatx]=$row[0];
@@ -166,7 +159,7 @@ function valmista_chat($pname,$cmax,$channels,$clan,$race,$pid){
     }
     $chatx=0;$a2=0;
     $query="Select msgname,msgtxt,msgtype,msgnum from chat2 where msgnum>$lastrole and msgtype !=$mod_s and (msgname !='$pname' or (msgtype>20 and msgtype<30)) order by msgnum desc limit $gmax";
-    if(($result=mysql_query($query))==TRUE &&($a2=mysql_num_rows($result))>0){
+    if($newest[1]>$lastrole && ($result=mysql_query($query))==TRUE &&($a2=mysql_num_rows($result))>0){
       for($i=0;$i<$a2;$i++){
         $row=mysql_fetch_row($result);
         $chatnames[$chatx]=$row[0];
@@ -188,7 +181,7 @@ function valmista_chat($pname,$cmax,$channels,$clan,$race,$pid){
     }
     $chatx=0;$a2=0;
     $query="Select msgname,msgtxt,msgtype,msgnum from chat3 where msgnum>$lastsale and msgtype !=$mod_s and (msgname !='$pname' or (msgtype>20 and msgtype<30)) order by msgnum desc limit $gmax";
-    if(($result=mysql_query($query))==TRUE &&($a2=mysql_num_rows($result))>0){
+    if($newest[2]>$lastsale && ($result=mysql_query($query))==TRUE &&($a2=mysql_num_rows($result))>0){
       for($i=0;$i<$a2;$i++){
         $row=mysql_fetch_row($result);
         $chatnames[$chatx]=$row[0];
@@ -216,7 +209,7 @@ function valmista_chat($pname,$cmax,$channels,$clan,$race,$pid){
     }else{
       	$query="Select msgname,msgtxt,msgtype,msgnum from chat4 where msgnum>$lastclan and ((msgtype=$clan or msgtype=$race+40 or (msgtype<40 and msgtype!=30) or msgtype=13) and msgtype != 30) and msgname !='$pname' order by msgnum desc limit $gmax";
     }
-    if(($result=mysql_query($query))==TRUE &&($a2=mysql_num_rows($result))>0){
+    if($newest[3]>$lastclan && ($result=mysql_query($query))==TRUE &&($a2=mysql_num_rows($result))>0){
       for($i=0;$i<$a2;$i++){
         $row=mysql_fetch_row($result);
         $chatnames[$chatx]=$row[0];
@@ -244,8 +237,10 @@ function valmista_chat($pname,$cmax,$channels,$clan,$race,$pid){
         }
       }
     }
-    $query="Update Players set lastchat=$lastchat,lastrole=$lastrole,lastsale=$lastsale,lastclan=$lastclan where Id = $pid";
-    mysql_query($query);
+    if($before!=array($lastchat,$lastrole,$lastsale,$lastclan)){
+      $query="Update Players set lastchat=$lastchat,lastrole=$lastrole,lastsale=$lastsale,lastclan=$lastclan where Id = $pid";
+      mysql_query($query);
+    }
   return 1;
 }
 function cfix($jono){

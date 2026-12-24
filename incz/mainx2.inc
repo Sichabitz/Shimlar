@@ -122,8 +122,12 @@ if($action=="o"||$action[0]=="c"||$action[0]=="d"||$action=="pr"){
 }
 
 $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
-  $query="Update Players set lastaction='$action',ax_time=now() where Id = $pid";
-  mysql_query($query);
+  // walking saves this together with the new place
+  $seen="lastaction='$action',ax_time=now(),wrong_pw=0,last_ip='$REMOTEADDR'";
+  if($action!="m"){
+    $query="Update Players set $seen where Id = $pid";
+    mysql_query($query);
+  }
   if($action=="m"){
   	{
     	// the enemy stays behind (until 2026: "No time for the chicken run!")
@@ -193,7 +197,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
 	        }	
   	    }
     	}
-    	$query="Update Players set loc_x=$loc_x,loc_y=$loc_y,loc_zone=$loc_zone where Id = $pid";
+    	$query="Update Players set $seen,loc_x=$loc_x,loc_y=$loc_y,loc_zone=$loc_zone where Id = $pid";
     	mysql_query($query);
   	}
   }
@@ -1845,9 +1849,6 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       }
     }
   }
-  $REMOTEADDR=$_SERVER['REMOTE_ADDR'];
-  $query="Update Players set wrong_pw=0,last_ip='$REMOTEADDR' where Id = $pid";
-  mysql_query($query);
   if(($action=="e"||$action=="s"||$action=="q"||$action=="h2"||$action=="gp"||$action=="my") && $c1==($tradex-1)){
     $query="delete from Market where tfrom=$pid";
     mysql_query($query);$tspecial=1;$tradex=0;
