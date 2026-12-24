@@ -2,12 +2,41 @@
 
 $btlstr="";$damage=0;
 
+// The least time between two fight actions of one player: SHIMLAR_FIGHT_WAIT seconds, 1.75 without it.
+// Who clicks slower gets the answer at once. False when a player has too many clicks waiting.
+// Until 2026 every action waited 2.5 seconds, but many at the same time all went through.
+function fightTurn($id){
+	$wait=setting("SHIMLAR_FIGHT_WAIT");
+	$wait=is_numeric($wait) ? min(10,max(0,(float)$wait)) : 1.75;
+	$fp=@fopen(sys_get_temp_dir()."/shimlar_fight_".md5(__DIR__)."_".(int)$id,"c+");
+	if(!$fp || !flock($fp,LOCK_EX)){
+		usleep((int)($wait*1000000));
+		return true;
+	}
+	$now=microtime(true);
+	$turn=max($now,(float)stream_get_contents($fp));
+	if($turn>$now+3+$wait) $turn=$now; // the clock was changed
+	$ok=$turn<=$now+3;
+	if($ok){
+		rewind($fp);
+		ftruncate($fp,0);
+		fwrite($fp,sprintf("%.3F",$turn+$wait));
+	}
+	fclose($fp);
+	if($ok) usleep((int)(($turn-$now)*1000000));
+	return $ok;
+}
+
 function batproc($l,$p,$a,$k,$m){
 global $REMOTEADDR,$btlstr,$damage,$lastmon,$lvl,$spec_ma;
 $REMOTEADDR = $_SERVER['REMOTE_ADDR'];
 $l=sessionPlayer($l,$p);
 if($l==0) return;
 $k=num($k);
+if(!fightTurn($l)){
+	ep2(25);
+	return;
+}
 if(in_array($a,array("n","d","f","c")) && tarkista($m) && $k>=0){
 		$fmt=1;$kd_tax=0;$action=$a;
 		$query="Lock Tables Players WRITE,Stats WRITE,Inventory WRITE,Zones WRITE,Messages WRITE,Quests WRITE,Races WRITE,Hunts WRITE,chat1 WRITE,chat4 WRITE,Clans WRITE,Kingdoms WRITE,Modactions WRITE,PKTag READ, PKLog WRITE";
@@ -104,6 +133,5 @@ if(in_array($a,array("n","d","f","c")) && tarkista($m) && $k>=0){
 }else{
 	ep2(3);
 }
-	usleep(1500000);
 }
 ?>

@@ -4,14 +4,10 @@ require '../incz/sendx.inc';
 
 if (ownReferer()) {
   init_dbx();
-  $randomz = rand(1,50);
-  if ($randomz != 25) {
-  	print "<script language=\"javascript\" src=\"upd8.js\"></script>";
-  } else {
-  	print "<script language=\"javascript\">";
-  	include 'upd8.js';
-  	print "</script>";
-  }
+  // in the reply itself: a file of its own costs a phone one more trip to the server
+  print "<script language=\"javascript\">";
+  include 'upd8.js';
+  print "</script>";
   print "<script language=\"javascript\">";
   sproc(post("l"),post("p"),post("k"),post("target"));
   print "Z();";

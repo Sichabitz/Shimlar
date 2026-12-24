@@ -102,6 +102,14 @@ function make_toiminta(){
 
 var tt=top.toiminta.document;
 
+if(tt.getElementById("act_up")){
+// it is there: only empty it
+tt.getElementById("act_up").innerHTML=tt.getElementById("act_bstuff").innerHTML=tt.getElementById("act_down").innerHTML="";
+tt.body.background=bgpic[zone_bg[loc_zone]].src;
+top.toiminta.scrollTo(0,0);
+return;
+}
+
 tt.open("text/html");
 
 tt.writeln(cs());
@@ -2150,7 +2158,7 @@ if(dx1==0){
 
 dx1=1;
 
-setTimeout("dsub1()",900);
+dxt=setTimeout("dsub1()",900);
 
 top.chat.xform.a.value=xa;
 
@@ -2164,7 +2172,7 @@ top.chat.xform.submit();
 
 }else{
 
-alert("Please wait!");
+if(xa!="m") alert("Please wait!");
 
 }
 
@@ -2970,7 +2978,13 @@ chatsent=0;
 
 }
 
+var dxt=0;
+
+// also called when the answer is there (upd8.js)
+
 function dsub1(){
+
+clearTimeout(dxt);
 
 dx1=0;
 

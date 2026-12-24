@@ -31,6 +31,10 @@ if(lastaction!="m"&&lastaction!="t"&&lastaction!="o"&&lastaction!="v"&&lastactio
     	// }
     }
     top.toiminta.nefb.innerHTML="<input type=button value=' new fight ' onclick='this.disabled=true;top.s_c();top.newFightAction();'>";
+    // New Fight before a hit costs all gold in hand, and the answer comes fast: a double click must not do that
+    var nf=top.toiminta.nefb.firstChild;
+    nf.disabled=true;
+    setTimeout(function(){ nf.disabled=false; },600);
     placeButtons();
   // }
   // bdelay-=30;
