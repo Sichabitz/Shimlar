@@ -19,7 +19,7 @@ if (window.parent==window) {
 }
 // the number: a phone keeps a file for a while, so change it with phone.css
 function phoneCss() {
-	return MOBILE ? "<link href='/phone.css?2' rel='stylesheet' type='text/css'>" : "";
+	return MOBILE ? "<link href='/phone.css?3' rel='stylesheet' type='text/css'>" : "";
 }
 function isPhone() {
 	return MOBILE;
@@ -65,6 +65,34 @@ function phoneFit() {
 }
 if (window.parent==window) setInterval(phoneFit,200);
 
+// Log out: forget the login, and go to the welcome page. The server keeps no login: every request of the
+// page brings it, so without the page and its cookies nobody can play on.
+function logOut() {
+	// nothing that still runs or arrives may disturb it
+	for (var i=setTimeout(function(){},0); i>0; i--) { clearTimeout(i); clearInterval(i); }
+	if (window.stop) window.stop();
+	// a later login in another window has its own cookies: leave those
+	if (getCookie("loginName")==loginName && getCookie("loginTime")==loginTime) eraseLoginCookie();
+	login=pword=loginName=loginTime="";
+	try { sessionStorage.setItem("shimlar_out","1"); } catch (e) {}
+	location.replace("/");
+}
+// The span takes the finger too: on a phone it is bigger than the button.
+function logOutButton() {
+	return "<span class=out onclick='top.logOut()'><input type=button value='Log out'></span>";
+}
+// After Log out the button Back must not bring the player back: a browser sends the forms of the panels again,
+// with the login in them, or shows the page as it was.
+if (window.parent==window && /game|justchat/.test(location.pathname)) {
+	var wentBack=function(shown) {
+		var out=null, how=window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+		try { out=sessionStorage.getItem("shimlar_out"); } catch (e) {}
+		if (out && (shown || how && how.type=="back_forward")) { if (window.stop) window.stop(); location.replace("/"); }
+	};
+	wentBack(false);
+	window.addEventListener("pageshow",function(event) { if (event.persisted) wentBack(true); });
+}
+
 // The character panel: the name and all numbers, the menu, and below it what was chosen there.
 function phoneStats(page) {
 	var part=vit>0 ? health/vit : 0;
@@ -80,7 +108,7 @@ function phoneStats(page) {
 	if (loc_zone!=10&&loc_zone!=21&&loc_zone!=22) menu.push(link(3,"Zone Map"));
 	menu.push(link(4,"Settings"));
 	menu.push("<a href='map.htm' target='_blank'>Map</a>","<a href='manual.htm' target='_blank'>Manual</a>","<a href='commands.htm' target='_blank'>Commands</a>");
-	return "<center class=who><h4>"+pname+" "+lastname+"</h4> "+race+", level "+lvl+(clan!=""&&clan!="a" ? " ("+clan+" clan)" : "")+"</center>"+
+	return logOutButton()+"<center class=who><h4>"+pname+" "+lastname+"</h4> "+race+", level "+lvl+(clan!=""&&clan!="a" ? " ("+clan+" clan)" : "")+"</center>"+
 		"<table class=numbers>"+
 		row("Exp: "+pil(exp),freelvl>0 ? "<b>Free levels: "+freelvl+"</b>" : "Next: "+pil(nxlvl))+
 		row("Gold: "+pil(gold),"Bank: "+pil(banked))+

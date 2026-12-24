@@ -4,7 +4,7 @@
 <META HTTP-EQUIV="cache-control" CONTENT="no-cache">
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE>Shimlar (chat only)</TITLE>
-<script src="phone.js?2"></script>
+<script src="phone.js?3"></script>
 <script language="Javascript">
 if (top != self) {
 	top.location.href = self.location.href;
@@ -103,7 +103,7 @@ var login="", pword="", fsize=12;
  			"<table class='stack say' CELLSPACING=0 CELLPADDING=0 border=0 width='100%' valign='center'><tr>" +
  			"<td width='85%'><form method=POST name=msg id=msg action=scx.php target=arvot onsubmit='return false;'>" +
   		"<input type=text SIZE=70 MAXLENGTH=190 name=target value=''>" + lp() + "<input type=hidden name=k value=0><input type=button value='Speak as " + pname + "' id='btn_chat' name='btn_chat' onclick='top.chatsend();'></td></form>" +
-  		"<td><span id=chanbut></span>" +
+  		"<td><span id=chanbut></span> "+logOutButton() +
   		"</td></tr></table>" +
   		"<table border=1 bgcolor='000000' width='100%'>" +
   		"<tr><td class='chat'>" +

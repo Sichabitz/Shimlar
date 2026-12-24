@@ -14,6 +14,23 @@ let good = 0, bad = 0;
 const check = (name, ok, detail) => { if (ok) good++; else { bad++; console.log("FAIL", name, "|", detail === undefined ? "" : JSON.stringify(detail)); } };
 const save = (name, data) => { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, name + ".json"), JSON.stringify(data, null, 1)); };
 
+// Log out goes to the welcome page, and neither Back nor the login page brings the player back
+async function logout(p, frame, file) {
+  p.dialogs = [];
+  const old = p.page.url();
+  await p.press(frame, "input[value='Log out']");
+  await p.page.waitForURL(BASE, { timeout: 8000 });
+  check(`${p.tag}: Log out goes to the welcome page`, await p.page.locator("text=Mobile version").count() == 1, p.page.url());
+  const cookies = (await p.context.cookies()).filter(c => /^login/.test(c.name) && c.value);
+  check(`${p.tag}: Log out forgets the login`, !cookies.length, cookies.map(c => c.name));
+  await p.page.goBack({ timeout: 4000 }).catch(() => {});
+  await p.page.waitForTimeout(700);
+  check(`${p.tag}: Back does not log in again`, !await p.page.evaluate(() => window.login || window.pword) && !(await Promise.all(p.page.frames().map(f => f.locator("#chanbut").count()))).some(n => n));
+  check(`${p.tag}: Log out: no popups`, !p.dialogs.length, p.dialogs);
+  await p.open(file); await p.login();
+  check(`${p.tag}: logging in after Log out`, await p.frame(frame).locator("input[value='Log out']").count() == 1);
+}
+
 class Player {
   constructor(browser, tag, options, name) { Object.assign(this, { browser, tag, options, name, dialogs: [] }); }
   async open(page = "game.php") {
@@ -180,6 +197,7 @@ async function play(browser) {
     };
     await row("the menu", "invent", "a:text-is('Items')", "a:text-is('Commands')");
     await row("New Fight", "toiminta", "select[name=k]", "#nefb input");
+    await row("Log out and the name", "invent", ".out", ".who");
     const signs = async () => JSON.stringify(await p.layout(GAME.slice(0, 4))), before = await signs();
     for (const [here, name, ...rows] of [
       [4, "bank", ["input[name=k]", "select[name=a]", "input[value=OK]"], ["input[name=m]", "input[value=Transfer]"]],
@@ -290,6 +308,7 @@ async function play(browser) {
       check(`${p.tag}: walking away costs nothing`, gold == await money(), [gold, await money()]);
       await p.act("toiminta", "input[value=Refresh]"); check(`${p.tag}: the enemy stays behind`, await attacks() == 0);
       check(`${p.tag}: leaving an enemy: no popups`, !p.dialogs.length, p.dialogs);
+      await logout(p, "invent", "game.php");
     }),
     (async () => { // walking faster than the answers come
       const p = all[2];
@@ -337,6 +356,7 @@ async function play(browser) {
       const p = new Player(browser, "just chat", phone("iPhone SE"), "Victor");
       await p.open("justchat.php"); await p.login(); await p.fits("chat");
       check("just chat: buttons", await p.frame("chat").locator("#chanbut input").count() >= 4);
+      await logout(p, "chat", "justchat.php");
     })(),
   ].map(t => t.catch(e => check("play", false, e.message.slice(0, 300)))));
 }
