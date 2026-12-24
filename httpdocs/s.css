@@ -88,3 +88,7 @@ SELECT {
 	font-family: Arial, "Times New Roman", sans-serif;
 	font-size: 12px;
 }
+
+.phone-menu {
+	display: none;
+}

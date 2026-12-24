@@ -38,7 +38,7 @@ return 2;
 
 function make_stats(){
 
-if(document.body.className=="login") top.showTab("stats");
+if(document.body.className!="playing") top.phonePlay();
 
 var ti=top.invent.document;
 
@@ -363,6 +363,8 @@ sd+="</table></center>";
 sd+="<br><a href='javascript:top.statmod(0)'>Stats</a>";
 
 }
+
+if(isPhone()) sd=phoneStats(sd);
 
 setHtml(top.invent.stat_page,sd);
 
@@ -1194,6 +1196,8 @@ tt.mS.src=mpic[2].src;
 
 tt.mE.src=mpic[3].src;
 
+if(isPhone()) phoneMove(tt);
+
 setHtml(top.toiminta.act_down,al);
 
 }
@@ -1255,8 +1259,6 @@ setHtml(top.chat.chanbut,cb);
 oldchatx=0;oldrolex=0;oldsalex=0;oldclanx=0;
 
 if(chatsize>0||pmsize>0){
-
-top.chatNews();
 
 for(i=40;i>=(pmsize+chatsize);i--){
 
@@ -2045,6 +2047,9 @@ mx=0;
 }
 
 setHtml(top.toiminta.act_bstuff,ab);
+
+// a phone does not have to wait for the next look at the chat
+if(isPhone()) top.chat.msg.btn_chat.disabled=false;
 
 fightdelay(tstatus);
 
@@ -2865,8 +2870,6 @@ setHtml(top.toiminta.act_bstuff,gm);
 }
 
 function tell(tname){
-
-top.showTab("chat");
 
 var tcm=top.chat.msg;
 

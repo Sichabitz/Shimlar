@@ -13,9 +13,10 @@
 	};
 </script>
 <script src="loginPage.js"></script>
+<div class="phone-menu"><a href="javascript:void(0)" onclick="document.body.className=''">Log In</a> | <a href="javascript:void(0)" onclick="document.body.className='create'">Create a Character</a></div>
 <table class="stack" BORDER=0 WIDTH="100%" >
 <tr>
-<td width="40%" valign="top">
+<td id="login" width="40%" valign="top">
 <font color="white" size=+0><b>Log In Existing Character:</b></font>
 <table WIDTH="300">
 <tr>
@@ -71,7 +72,7 @@ document.write('<input type=button value="Change Password" onClick="loginPlayer(
 </form></tr>
 </table>
 </td>
-<td WIDTH="100%">
+<td id="create" WIDTH="100%">
 <font color="white" size=+0><b>Create a Character:</b></font>
 <table WIDTH="100%">
 <tr><td><font color="#FFFF00" size="-1">
