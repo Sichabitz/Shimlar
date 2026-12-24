@@ -4,7 +4,7 @@ init_dbx();
 
 $query="Unlock Tables";
 mysql_query($query);
-$query="Lock Tables Players WRITE,Inventory WRITE,Stats WRITE";
+$query="Lock Tables Buddy WRITE,Players WRITE,Inventory WRITE,Stats WRITE";
 mysql_query($query);
 $query="Update Players set channels=0 where mhd=1";
 mysql_query($query);

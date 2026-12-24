@@ -154,7 +154,7 @@ function deleteQuests() {
     }
     $query="Unlock tables";
     mysql_query($query);
-    $query="Lock Tables Players WRITE,Inventory WRITE,Market WRITE,Quests WRITE,Stats WRITE";
+    $query="Lock Tables Buddy WRITE,Players WRITE,Inventory WRITE,Market WRITE,Quests WRITE,Stats WRITE";
     mysql_query($query);
 }
 

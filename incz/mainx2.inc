@@ -67,8 +67,8 @@ function loginPlayer($login,$password,$newpassword){
 function valmista_stats ($pid,$pname,$action,$c1,$c2,$c3){
   global $REMOTEADDR,$token;
   $REMOTEADDR=$_SERVER['REMOTE_ADDR'];
-  $query="Lock Tables Players WRITE,Modactions WRITE,Stats WRITE,Inventory WRITE,Zones WRITE,Housing WRITE,Messages WRITE,Transfers WRITE,Market WRITE,Quests WRITE,Races WRITE,Hunts WRITE,Clans WRITE,Kingdoms WRITE,chat4 WRITE, PKLog READ";
-  mysql_query($query);
+  $tables="Players WRITE,Modactions WRITE,Stats WRITE,Inventory WRITE,Zones WRITE,Housing WRITE,Messages WRITE,Transfers WRITE,Market WRITE,Quests WRITE,Races WRITE,Hunts WRITE,Clans WRITE,Kingdoms WRITE,chat4 WRITE, PKLog READ";
+  lockGame($pid,$action,$tables);
   $query="Select channels,qnum,loc_x,loc_y,loc_zone,qhd from Players where Id = $pid";
   $result=mysql_query($query); extract(mysql_fetch_array($result));
   $query="Select clan,tef,tfc,gold,banked,exp,health,e_health,lvl,align,status,turns,tstatus from Stats where Id = $pid";
@@ -1859,8 +1859,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     mysql_query($query);$tspecial=1;$tradex=0;
     sqlI("tradex",0,$pid);
   }
-  $query="Unlock Tables";
-  mysql_query($query);
+  unlockGame();
   if($action=="o"||$action=="nc"){
     myPrint("x0(\"$pname\",\"$token\",\"$rname\",\"$surname\",\"$pid\",$turns,$tstatus);");
     sqlS("fmt",1,$pid);

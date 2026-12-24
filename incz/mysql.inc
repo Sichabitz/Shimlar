@@ -36,11 +36,13 @@ function mysql_error() {
   return $mysqli_link ? mysqli_error($mysqli_link) : mysqli_connect_error();
 }
 function mysql_query($query) {
-  global $mysqli_link;
+  global $mysqli_link, $game_tx;
   $result = mysqli_query($mysqli_link, $query);
   if ($result === false) {
+    $gone = in_array(mysqli_errno($mysqli_link), array(1205, 1213, 2006, 2013)); // waited too long, deadlock, connection lost
     $at = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
     error_log("SQL error in ".basename($at["file"]).":".$at["line"].": ".mysqli_error($mysqli_link));
+    if (!empty($game_tx) && $gone) gameFailed();
   }
   return $result;
 }

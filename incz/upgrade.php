@@ -75,6 +75,11 @@ if ($missing || $missingcolumns) {
   echo "This is not a database of this version of Shimlar. Nothing was changed.\n";
   exit(1);
 }
+$result = mysql_query("select engine, count(*) as n from information_schema.tables where table_schema=database() and lower(table_name) in ('players','stats','inventory') group by engine");
+$engines = array();
+while ($row = mysql_fetch_array($result)) $engines[] = $row["engine"];
+echo $engines == array("InnoDB") ? "Locking: one player at a time (InnoDB)\n"
+  : "Locking: all players at once, as Players, Stats and Inventory are not all InnoDB (".implode(", ", $engines).")\n";
 $plain = array("Players" => "Id", "Reservation" => "Name");
 foreach ($plain as $table => $key) {
   echo "Plain text passwords in $table: ".sqlRow("select count(*) as n from $table where password not like '$%'")["n"]."\n";

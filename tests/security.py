@@ -120,6 +120,52 @@ with Pool(8) as pool:
 check("gold is given once", (value("banked", "Stats", Z), sql("select kd_gold from Kingdoms")) == ("0", "1000"))
 sql(f"update Stats set clan=0 where Id={Z}")
 
+# gold and items when much happens at the same moment: nothing may be doubled, and nothing lost
+C, CT = login("Chatty")
+D, DT = login("Listen")
+rich, names = [(Z, T), (O, OT), (C, CT), (D, DT)], ["Zappa", "Victor", "Chatty", "Listen"]
+everybody = ",".join(str(i) for i, t in rich)
+sql(f"""update Players set loc_zone=0,loc_x=2,loc_y=2,channels=0,banned=0 where Id in ({everybody});
+  update Stats set gold=1000,banked=1000000,health=100,tstatus=0,clan=if(Id={Z},201,0) where Id in ({everybody}); update Kingdoms set kd_gold=0""")
+gold_now = lambda: int(sql(f"select sum(gold+banked)+(select kd_gold from Kingdoms where kd_loc=1) from Stats where Id in ({everybody})"))
+before, until = gold_now(), time.time() + 5
+
+
+def trader(n):
+    (i, t), k, busy = rich[n % 4], n, 0
+    while time.time() < until:
+        k += 1
+        a, x, y = [("b2", 0, 0), ("x", 7, names[(n + k) % 4]), ("w", 50, 0), ("rf", 0, 0), ("b", 20, 0), ("w2", 0, 0), ("x", 3, names[(n + 1) % 4])][k % 7]
+        busy += "too busy" in raw("main2.php", l=i, p=t, a=a, k=x, m=y, n=0)
+        if n % 4 == 0:
+            raw("scx.php", l=i, p=t, k=0, target="/clandonate 5")
+    return k - n, busy
+
+
+with Pool(12) as pool:
+    done = list(pool.map(trader, range(12)))
+check(f"{sum(k for k, b in done)} times bank and transfers at once: no gold made or lost", gold_now() == before, (before, gold_now()))
+check("bank and transfers at once: nobody was refused", not sum(b for k, b in done), done)
+check("bank and transfers at once: they did go through", int(sql("select kd_gold from Kingdoms where kd_loc=1")) > 0
+      and int(sql(f"select count(*) from Messages where msgtype=21 and pto in ({everybody})")) > 0)
+SWORD, wrong, ways = 1010000, [], set()
+for turn in range(12):
+    sql(f"""update Inventory set i1=0,i2=0,tradex=0,rhand=0,lhand=0,spellone=0,spelltwo=0,armor=0,accx=0,checked=0 where Id in ({Z},{O});
+      update Inventory set i1={SWORD} where Id={Z}; update Stats set gold=0,banked=1000 where Id in ({Z},{O}); delete from Market""")
+    raw("main2.php", l=Z, p=T, a="k2", k=0, m="Victor", n=100)
+    offer = sql(f"select tid from Market where tfrom={Z}")
+    jobs = [(O, OT, "k3", offer), (Z, T, "s", 0)] * 4
+    with Pool(8) as pool:
+        list(pool.map(lambda j: raw("main2.php", l=j[0], p=j[1], a=j[2], k=j[3], m=0, n=0), jobs if turn % 2 else jobs[::-1]))
+    swords = int(sql(f"select sum((i1={SWORD})+(i2={SWORD})) from Inventory where Id in ({Z},{O})"))
+    # sold to the shop, or traded for 100
+    sold, paid = int(value("gold", "Stats", Z)), 1000 - int(value("banked", "Stats", O))
+    ways.add("sold" if sold else "traded")
+    if (swords, sold > 0, paid) not in ((1, False, 100), (0, True, 0)) or sold > 100 or int(value("banked", "Stats", Z)) != 1000 + paid:
+        wrong.append((swords, sold, paid))
+check(f"an item sold and traded at once goes one way ({' and '.join(sorted(ways))})", not wrong, wrong)
+sql(f"update Stats set clan=0 where Id={Z}; delete from Messages; delete from Market")
+
 # pace of the fights: one player cannot get ahead by sending many at once, and nobody else waits for it
 forget_pace()
 sql("update Players set loc_zone=0,loc_x=5,loc_y=3 where name in ('Walka','Walkd')")
