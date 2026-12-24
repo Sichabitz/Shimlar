@@ -14,4 +14,4 @@ RUN mkdir -p /var/www/shimlar.com/logs \
  && chown www-data /var/www/shimlar.com/logs \
  && chmod +x /usr/local/bin/shimlar-jobs
 
-CMD ["sh", "-c", "php /var/www/shimlar/incz/upgrade.php && exec apache2-foreground"]
+CMD ["sh", "-c", "php /var/www/shimlar/incz/upgrade.php apply && exec apache2-foreground"]

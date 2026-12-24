@@ -40,6 +40,21 @@ Useful at the database prompt:
 An existing database is brought up to date when the web container starts. Passwords in it that were still plain
 text are replaced by hashes. Make a copy first if you care about it: this cannot be undone.
 
+### On Plesk or another web host
+1. **Make a copy of the database first** (Plesk: Databases, Export Dump) and work with the copy until all is well.
+2. Put `httpdocs/` in the website's folder and `incz/` next to it, not inside it. Leave the `db/` folder off the
+   server: it is only for creating an empty game. Use PHP 8.2 or newer, on Apache (`.htaccess` is needed).
+3. Copy `incz/config.example.php` to `incz/config.local.php` and fill in the database name, user and password.
+   The game only uses the database named there, and does not start without a name.
+4. Look, without changing anything: `php incz/upgrade.php`. It shows which database it found, how many characters
+   are in it, and what is missing.
+5. If that is the right one: `php incz/upgrade.php apply`. It adds three tables and replaces plain text passwords
+   by hashes (cannot be undone). It deletes nothing.
+6. Scheduled tasks, run from the `incz` folder: `questgen.php` then `mutegen.php` every hour, `clanfix.php` then
+   `db_stats.php` once a day. As in the original they tidy up: old messages, market offers, transfers, quests, chat
+   and never-activated characters are deleted. Do not schedule them on a database you only want to look at.
+7. Switch on HTTPS.
+
 ### Security
 What was wrong with the 2007 code, and what happens now:
 

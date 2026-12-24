@@ -153,7 +153,7 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
 (null,'$newpl','".hashPassword($newpw)."','$maili','',1,1,$zone,$newChannel,0,0,0,0,0,0,0,$fire_bonus,$cold_bonus,$air_bonus,$arcane_bonus,$sword_bonus,$axe_bonus,$staff_bonus,$mace_bonus,$armor_bonus,1,now(),'cr',now(),1,1,1,1,'".$_SERVER['REMOTE_ADDR']."',0,0,0,'$newlogin')";
             mysql_query($query2);
             $userid = mysql_insert_id();
-            if (getenv("SHIMLAR_AUTOVALIDATE")) {
+            if (setting("SHIMLAR_AUTOVALIDATE")) {
             	// no mail server: activate the character right away
             	mysql_query("update Players set pstatus=1 where Id = $userid");
             }
@@ -166,7 +166,7 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
 ($userid,'$newpl',1000000,5000000,$newOrb,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,$newOrbEquip,0,0)";
             mysql_query($query3);
           
-            if (!getenv("SHIMLAR_AUTOVALIDATE")) {
+            if (!setting("SHIMLAR_AUTOVALIDATE")) {
               // clanfix.php removes characters that are not validated in 5 days
               $link=siteUrl()."/validate.php?u=$userid&t=".mailToken($userid,"validate",5*24);
               sendMail($maili,"Shimlar validation mail for character $newpl",

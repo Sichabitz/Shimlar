@@ -121,11 +121,11 @@ function mailTokenOk($id, $kind, $token) {
 }
 // SHIMLAR_URL and not the Host header, which the visitor chooses
 function siteUrl() {
-  $url = getenv("SHIMLAR_URL");
+  $url = setting("SHIMLAR_URL");
   return rtrim($url ? $url : "http://localhost:8080", "/");
 }
 function sendMail($to, $subject, $text) {
-  $from = getenv("SHIMLAR_MAIL_FROM");
+  $from = setting("SHIMLAR_MAIL_FROM");
   return @mail($to, $subject, $text."\r\n\r\nDo NOT reply to this message.\r\n",
     "From: ".($from ? $from : "shimlar@localhost")."\r\nContent-Type: text/plain; charset=utf-8");
 }

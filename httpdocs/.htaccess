@@ -8,4 +8,15 @@ deny from 66.246.37.
 deny from 24.210.226.
 deny from 24.116.186.155
 deny from 209.204.86.
-allow from all 
+allow from all
+
+# as in docker/apache.conf, for servers where that file is not used
+DirectoryIndex _index.htm index.php index.htm
+<FilesMatch "(?i)(\.(inc|save|zip|db|txt|shtml)|^ChangeLog)$">
+Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "same-origin"
+</IfModule>

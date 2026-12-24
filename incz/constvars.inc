@@ -3,18 +3,38 @@
 require_once __DIR__."/mysql.inc";
 require_once __DIR__."/auth.inc";
 
-$shim_host=getenv("SHIMLAR_DB_HOST") ? getenv("SHIMLAR_DB_HOST") : "localhost";
-$shim_user=getenv("SHIMLAR_DB_USER") ? getenv("SHIMLAR_DB_USER") : "shimlar";
-$shim_pass=getenv("SHIMLAR_DB_PASS");
+// docker/php.ini, for servers where that file is not used
+ini_set("default_charset","windows-1252");
+ini_set("display_errors","0");
+error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_WARNING);
+
+$shim_host=setting("SHIMLAR_DB_HOST") ? setting("SHIMLAR_DB_HOST") : "localhost";
+$shim_user=setting("SHIMLAR_DB_USER");
+$shim_pass=setting("SHIMLAR_DB_PASS");
+$shim_name=setting("SHIMLAR_DB_NAME");
+
+// from the environment (Docker), or else from config.local.php (see config.example.php)
+function setting($name){
+  static $file=null;
+  if($file===null) $file=is_file(__DIR__."/config.local.php") ? include __DIR__."/config.local.php" : array();
+  $value=getenv($name);
+  if($value!==false) return $value;
+  return isset($file[$name]) ? $file[$name] : "";
+}
 
 function init_dbx(){
-  global $dbx,$shim_host,$shim_user,$shim_pass;
+  global $dbx,$shim_host,$shim_user,$shim_pass,$shim_name;
+  // no default on purpose: never guess which database to change
+  if ($shim_name=="") {
+  	error_log('SHIMLAR_DB_NAME is not set');
+  	die('The database is not available. Please try again in a minute.');
+  }
   $dbx=mysql_connect($shim_host,$shim_user,$shim_pass);
   if (!$dbx) {
   	error_log('Could not connect: ' . mysql_error());
   	die('The database is not available. Please try again in a minute.');
   }
-  $db_selected = mysql_select_db ("shimlar_game",$dbx);
+  $db_selected = mysql_select_db ($shim_name,$dbx);
 	if (!$db_selected) {
    	error_log('Can not use db : ' . mysql_error());
    	die('The database is not available. Please try again in a minute.');

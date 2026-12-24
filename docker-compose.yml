@@ -6,6 +6,7 @@ services:
     ports: ["127.0.0.1:${SHIMLAR_PORT:-8080}:80"]
     environment: &env
       SHIMLAR_DB_HOST: db
+      SHIMLAR_DB_NAME: shimlar_game
       SHIMLAR_DB_USER: shimlar
       SHIMLAR_DB_PASS: "${SHIMLAR_DB_PASS:-shimlar}"
       # Skip the validation email. Set to "" if you configure a mail server.

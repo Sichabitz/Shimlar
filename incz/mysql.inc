@@ -10,8 +10,17 @@ mysqli_report(MYSQLI_REPORT_OFF);
 
 function mysql_connect($host, $user, $pass) {
   global $mysqli_link;
-  $mysqli_link = @mysqli_connect($host, $user, $pass);
-  if ($mysqli_link) mysqli_set_charset($mysqli_link, "latin1");
+  // Plesk and others show the address as host:port
+  $port = null;
+  if (preg_match('/^([^:]+):(\d+)$/', $host, $m)) {
+    $host = $m[1];
+    $port = (int)$m[2];
+  }
+  $mysqli_link = @mysqli_connect($host, $user, $pass, null, $port);
+  if ($mysqli_link) {
+    mysqli_set_charset($mysqli_link, "latin1");
+    mysqli_query($mysqli_link, "set session sql_mode=''"); // the queries predate strict mode
+  }
   return $mysqli_link;
 }
 function mysql_select_db($name, $link = null) {
