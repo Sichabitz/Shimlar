@@ -21,7 +21,7 @@ class Player {
       this.context = await this.browser.newContext(this.options);
       this.page = await this.context.newPage();
       this.page.setDefaultTimeout(8000);
-      this.page.on("dialog", d => { this.dialogs.push(d.message()); d.accept(); });
+      this.page.on("dialog", d => { this.dialogs.push(d.message()); this.refuse ? d.dismiss() : d.accept(); });
       this.page.on("pageerror", e => check(`${this.tag}: script error`, false, e.message));
     }
     await this.page.goto(BASE + page);
@@ -146,6 +146,9 @@ async function play(browser) {
     await p.open(); await p.login();
     layout.small = { game: await p.layout(GAME) };
     await p.shot("game"); await p.fits("game");
+  })(small).catch(e => check("small", false, e.message.slice(0, 300)));
+  save("layout", layout);
+  const smallPhone = async p => {
     const row = async (what, frame, ...all) => {
       const at = await Promise.all(all.map(async s => { const b = await p.frame(frame).locator(s).first().boundingBox(); return b && Math.round(b.y + b.height / 2); }));
       check(`small: ${what} in one row`, at.every(y => y && Math.abs(y - at[0]) < 8), at);
@@ -164,6 +167,32 @@ async function play(browser) {
       check(`small: ${name}: the signs stay where they were`, before == await signs(), [before, await signs()]);
       await p.fits(name); await p.shot(name);
     }
+    // the enemy that was chosen stays chosen, until the next zone
+    const foe = () => p.frame("toiminta").evaluate(() => document.forms.stuph.k.selectedIndex);
+    const at = async (x, y) => { await p.page.evaluate(([x, y]) => { mform("m", y > 1 ? 1 : 2, 0, 0); }, [x, y]); await p.page.waitForTimeout(1300); };
+    await p.page.evaluate(() => { stuff_here = 0; upd_toiminta(); });
+    check("small: the first enemy at first", await foe() == 0, await foe());
+    await p.frame("toiminta").selectOption("select[name=k]", { index: 3 });
+    await p.act("toiminta", "input[value=Refresh]"); check("small: Refresh keeps the enemy", await foe() == 3, await foe());
+    await at(1, 2); await at(1, 1); check("small: walking keeps the enemy", await foe() == 3, await foe());
+    await p.page.evaluate(() => mform("rf", 0, 0, 0)); await p.page.waitForTimeout(1300);
+    await p.page.evaluate(() => mform("b", 0, 0, 0)); await p.page.waitForTimeout(1300);
+    check("small: the bank keeps the enemy", await foe() == 3, await foe());
+    // New Fight before a hit costs all gold in hand: it asks first
+    await p.act("toiminta", "#nefb input"); await p.page.waitForTimeout(1900);
+    p.dialogs = []; await p.act("toiminta", "#btn_attack"); await p.page.waitForTimeout(700);
+    for (let i = 0; i < 9 && await p.frame("toiminta").locator("#btn_attack").count(); i++) await p.act("toiminta", "#btn_attack");
+    await p.page.waitForTimeout(700); await p.act("toiminta", "#nefb input"); await p.page.waitForTimeout(700);
+    const gold = await p.page.evaluate(() => window.gold);
+    check("small: New Fight after a win does not ask", !p.dialogs.length && gold > 0, [p.dialogs, gold]);
+    p.refuse = true; await p.press("toiminta", "#nefb input"); await p.page.waitForTimeout(2200);
+    check("small: New Fight asks before it takes the gold", p.dialogs.length == 1 && /all your gold/.test(p.dialogs[0]), p.dialogs);
+    check("small: No keeps the gold and the enemy", gold == await p.page.evaluate(() => window.gold) && await p.frame("toiminta").locator("#btn_attack:enabled").count() == 1);
+    check("small: No gives the buttons back", await p.frame("toiminta").locator("#nefb input:enabled").count() == 1 && await p.frame("chat").locator("#btn_chat:enabled").count() == 1);
+    p.refuse = false; await p.act("toiminta", "#nefb input"); await p.page.waitForTimeout(300);
+    check("small: Yes costs the gold, as in 2007", 0 == await p.page.evaluate(() => window.gold), await p.page.evaluate(() => window.gold));
+    p.dialogs = []; await p.beat();
+    await p.open(); await p.login(); check("small: the enemy is kept after logging in again", await foe() == 3, await foe());
     // a fight on one screen: nothing scrolls, nothing moves, and the boxes with one choice are gone
     await p.act("toiminta", "input[value=Refresh]").catch(() => p.page.evaluate(() => { stuff_here = 0; upd_toiminta(); }));
     const where = async () => { await p.page.waitForTimeout(500); return JSON.stringify([await p.page.evaluate(() => scrollY), (await p.layout(GAME.slice(7, 9))).say]); };
@@ -174,8 +203,7 @@ async function play(browser) {
     const chat = await p.frame("chat").locator("#chatstr").boundingBox();
     check("small: the chat is on the first screen", chat.y + 80 < 643, chat);
     check("small: the cursor stays out of the chat", await p.frame("chat").evaluate(() => document.activeElement.name != "target"));
-  })(small).catch(e => check("small", false, e.message.slice(0, 300)));
-  save("layout", layout);
+  };
 
   await each(async function fightAndSettings(p) {
     check(`${p.tag}: New Fight on the right at first`, same(await side(p), ["right", "", true]), await side(p));
@@ -183,6 +211,7 @@ async function play(browser) {
     check(`${p.tag}: Use Weapon on the left at first`, same(await side(p), ["right", "left", true]), await side(p));
     const choose = (row, to) => p.press("invent", `tr:has-text("${row}") >> a:text-is("${to}")`);
     await p.press("invent", "a:has-text('Settings')");
+    await p.page.waitForTimeout(400); // the panel grows, and the rows move
     await choose("Use Weapon", "Right");
     await p.until(async () => (await side(p))[1] == "right");
     await choose("New Fight", "Left");
@@ -214,6 +243,7 @@ async function play(browser) {
   });
 
   await Promise.all([
+    smallPhone(small),
     (async () => { // a double tap on New Fight must not cost the gold in hand
       const p = all[0];
       for (const gap of [80, 250]) {
