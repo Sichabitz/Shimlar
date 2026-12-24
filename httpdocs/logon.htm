@@ -2,8 +2,8 @@
 <head>
    <title>Shimlar</title>
    <LINK href='/s.css' rel='stylesheet' type='text/css'>
-<LINK href='/16.css' rel='stylesheet' type='text/css' media='(max-device-width:700px), (max-device-height:500px)'>
-<LINK href='/phone.css' rel='stylesheet' type='text/css' media='(max-device-width:700px), (max-device-height:500px)'>
+<script src="phone.js?2"></script>
+<script>if (isPhone()) document.write("<LINK href='/16.css' rel='stylesheet' type='text/css'>"+phoneCss());</script>
 </head>
 <!-- <body text="#FFFF00" bgcolor="#000000" link="#FF99FF" vlink="#FF99FF" alink="#0000FF" > -->
 <body>
@@ -14,6 +14,7 @@
 </script>
 <script src="loginPage.js"></script>
 <div class="phone-menu"><a href="javascript:void(0)" onclick="document.body.className=''">Log In</a> &nbsp; <a href="javascript:void(0)" onclick="document.body.className='create'">Create a Character</a></div>
+<div class="view"><script>document.write(otherView());</script></div>
 <table class="stack" BORDER=0 WIDTH="100%" >
 <tr>
 <td id="login" width="40%" valign="top">

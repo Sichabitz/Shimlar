@@ -4,7 +4,7 @@
 <META HTTP-EQUIV="cache-control" CONTENT="no-cache">
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE>Shimlar (chat only)</TITLE>
-<script src="phone.js"></script>
+<script src="phone.js?2"></script>
 <script language="Javascript">
 if (top != self) {
 	top.location.href = self.location.href;

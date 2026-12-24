@@ -1,11 +1,33 @@
-// Phones: the same game and look, laid out as one page to scroll (see incz/frames.inc, which
-// has the same PHONE). Computers use none of this but the first two functions.
-var PHONE="(max-device-width:700px), (max-device-height:500px)";
+// The mobile version: the same game and look, laid out as one page (see incz/frames.inc and phone.css).
+// Players choose it on the welcome page or the login page (?view=mobile or ?view=computer), and it is
+// remembered. Who never chose gets the one for the screen. The computer version uses only the first functions.
+var MOBILE=(function() {
+	// a panel does what the page around it does
+	try { if (window.parent!=window && window.parent.MOBILE!==undefined) return window.parent.MOBILE; } catch(e) {}
+	var asked=/[?&]view=(mobile|computer)/.exec(location.search), view=asked ? asked[1] : null;
+	try {
+		if (view) localStorage.setItem("shimlar_view",view);
+		else view=localStorage.getItem("shimlar_view");
+	} catch(e) {}
+	if (view=="mobile" || view=="computer") return view=="mobile";
+	return window.matchMedia("(max-device-width:700px), (max-device-height:500px)").matches;
+})();
+if (window.parent==window) {
+	if (MOBILE) document.documentElement.className="mobile";
+	// a phone with the computer version shows all of it, to zoom in
+	document.write("<meta name='viewport' content='width="+(MOBILE ? "device-width, initial-scale=1" : "1000")+"'>");
+}
+// the number: a phone keeps a file for a while, so change it with phone.css
 function phoneCss() {
-	return "<link href='/phone.css' rel='stylesheet' type='text/css' media='"+PHONE+"'>";
+	return MOBILE ? "<link href='/phone.css?2' rel='stylesheet' type='text/css'>" : "";
 }
 function isPhone() {
-	return window.matchMedia(PHONE).matches;
+	return MOBILE;
+}
+// on the login page
+function otherView() {
+	var other=MOBILE ? "computer" : "mobile";
+	return "<a href='"+top.location.pathname+"?view="+other+"' target='_top'>Go to the "+other+" version</a>";
 }
 function phonePlay() {
 	document.body.className="playing";
@@ -19,18 +41,26 @@ function phoneMessage() {
 
 // Each panel gets the height of its contents. The panels are often written anew, so just look.
 function phoneFit() {
-	var names=["invent","toiminta","chat"];
+	var names=["invent","toiminta","chat"], above=0;
 	for (var i=0;i<names.length;i++) {
 		var frame=document.getElementById("f_"+names[i]);
 		if (!frame) continue;
 		if (!isPhone()) { frame.style.height=""; continue; }
 		var doc=frame.contentDocument;
 		if (!doc || !doc.body) continue;
+		// the lines of the chat get what is left of the screen
+		var lines=names[i]=="chat" ? doc.getElementById("chatstr") : null;
+		if (lines && !(window.visualViewport && visualViewport.scale>1.01)) {
+			var room=Math.max(110,window.innerHeight-above-Math.ceil(lines.getBoundingClientRect().top+doc.defaultView.pageYOffset)-10)+"px";
+			if (lines.style.height!=room) lines.style.height=room;
+		}
 		var range=doc.createRange();
 		range.selectNodeContents(doc.body);
 		var high=Math.ceil(range.getBoundingClientRect().bottom+doc.defaultView.pageYOffset)+8;
 		if (doc.documentElement.scrollHeight>frame.offsetHeight) high=Math.max(high,doc.documentElement.scrollHeight);
 		if (Math.abs(high-frame.offsetHeight)>1 && high+"px"!=frame.style.height) frame.style.height=high+"px";
+		// on a phone on its side the character stands beside the rest
+		if (names[i]!="invent" || !window.matchMedia("(orientation:landscape) and (max-device-height:500px), (orientation:landscape) and (max-device-width:700px)").matches) above+=high;
 	}
 }
 if (window.parent==window) setInterval(phoneFit,200);
@@ -40,7 +70,7 @@ function phoneStats(page) {
 	var part=vit>0 ? health/vit : 0;
 	var life=part>=1 ? "43F4FF" : part>=0.6 ? "00CA18" : part>=0.2 ? "E5FF39" : part>0 ? "FF017F" : "D2D0D0";
 	var side=alignx>100 ? "43F4FF" : alignx<-100 ? "FF017F" : "D2D0D0";
-	var row=function(a,b) { return "<tr><td>"+a+"</td><td>"+b+"</td></tr>"; };
+	var row=function() { return "<tr><td>"+Array.prototype.join.call(arguments,"</td><td>")+"</td></tr>"; };
 	var link=function(mode,name) {
 		return statmode==mode ? "<a href='javascript:top.statmod(0)'><b>"+name+"</b></a>" : "<a href='javascript:top.statmod("+mode+")'>"+name+"</a>";
 	};
@@ -50,14 +80,14 @@ function phoneStats(page) {
 	if (loc_zone!=10&&loc_zone!=21&&loc_zone!=22) menu.push(link(3,"Zone Map"));
 	menu.push(link(4,"Settings"));
 	menu.push("<a href='map.htm' target='_blank'>Map</a>","<a href='manual.htm' target='_blank'>Manual</a>","<a href='commands.htm' target='_blank'>Commands</a>");
-	return "<center><h4>"+pname+" "+lastname+"</h4>"+race+", level "+lvl+(clan!=""&&clan!="a" ? " ("+clan+" clan)" : "")+"</center>"+
+	return "<center class=who><h4>"+pname+" "+lastname+"</h4> "+race+", level "+lvl+(clan!=""&&clan!="a" ? " ("+clan+" clan)" : "")+"</center>"+
 		"<table class=numbers>"+
 		row("Exp: "+pil(exp),freelvl>0 ? "<b>Free levels: "+freelvl+"</b>" : "Next: "+pil(nxlvl))+
 		row("Gold: "+pil(gold),"Bank: "+pil(banked))+
-		row("<font color="+life+">Life: <b>"+pil(health)+" ("+pil(vit)+")</b></font>","Vit: "+pil(vit))+
-		row("Str: "+pil(str),"Dex: "+pil(dex))+
-		row("Ntl: "+pil(ntl),"Wis: "+pil(wis))+
-		row("Alignment: <b><font color="+side+">"+pil(alignx)+"</font></b>",tstatus==1 ? "Turns: "+turns : "")+
+		row("<font color="+life+">Life: <b>"+pil(health)+" ("+pil(vit)+")</b></font>","Alignment: <b><font color="+side+">"+pil(alignx)+"</font></b>")+
+		"</table><table class=numbers>"+
+		row("Str: "+pil(str),"Dex: "+pil(dex),"Vit: "+pil(vit))+
+		row("Ntl: "+pil(ntl),"Wis: "+pil(wis),tstatus==1 ? "Turns: "+turns : "")+
 		"</table><div class=menu>"+menu.join(" ")+"</div>"+
 		(statmode==0 ? "" : "<div class=page>"+page+"</div>");
 }

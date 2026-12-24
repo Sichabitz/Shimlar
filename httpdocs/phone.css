@@ -1,4 +1,4 @@
-/* The panels on a phone. The look stays that of 2007; see phone.js for the layout. */
+/* The panels of the mobile version. The look stays that of 2007; see phone.js for the layout. */
 HTML { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 BODY { margin: 6px; overflow-wrap: break-word; }
 /* 16px: with less, an iPhone zooms in on every field */
@@ -13,9 +13,11 @@ A { display: inline-block; padding: 6px 4px; }
 TD > FONT > I > A { display: inline; padding: 0; }
 
 /* the character panel */
-.numbers { table-layout: fixed; }
+.who H4 { display: inline; }
+.numbers { table-layout: fixed; border-spacing: 0; font-size: 15px; }
+.numbers TD { padding: 0 2px; line-height: 20px; font-size: 15px; }
 .menu { display: flex; flex-wrap: wrap; justify-content: space-evenly; column-gap: 4px; font-size: 15px; }
-.menu A { padding: 10px 0; }
+.menu A { padding: 9px 0; }
 @media (max-width: 350px) { .menu A { flex: 1 1 30%; } }
 /* with Skills there are seven: four and three */
 .menu A:first-child:nth-last-child(n+7), .menu A:first-child:nth-last-child(n+7) ~ A { flex: 1 1 22%; }
@@ -24,7 +26,7 @@ TD > FONT > I > A { display: inline; padding: 0; }
 .page H4, .page A[href*="top.statmod"] { display: none; }
 
 /* where you are, and the signs */
-.move { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.move { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
 .where { flex: 1; min-width: 0; }
 .where .enter { display: block; padding: 10px 4px; font-weight: bold; }
 /* the middle keeps its size without Refresh: the signs stay where the thumb is */
@@ -38,7 +40,13 @@ TD > FONT > I > A { display: inline; padding: 0; }
 .fight { width: 100%; max-width: 420px; }
 .fight CENTER { display: flex; flex-wrap: wrap; }
 .kind { flex: 1 1 100%; }
+/* nothing to choose: only creatures here */
+.only { display: none; }
 .foe { flex: 1 1 0; min-width: 0; }
+
+#btn_attack, #btn_cast { min-width: 136px; min-height: 46px; }
+/* the chat stays where it is from one hit to the next */
+@media (min-device-height: 501px) { #act_bstuff:not(:empty) { display: block; min-height: 72px; } }
 
 /* bank, shops, shrine and trade: the boxes fill the rows, the buttons stand at the end */
 .rows, .rows > TBODY { display: block; }
@@ -56,7 +64,7 @@ TD > FONT > I > A { display: inline; padding: 0; }
 /* the chat: the lines scroll in their own box */
 .say FORM { display: flex; }
 .say INPUT[type=text] { flex: 1; min-width: 0; }
-#chatstr { display: block; max-height: 300px; min-height: 90px; overflow-y: auto; }
+#chatstr { display: block; min-height: 90px; overflow-y: auto; }
 TD.chat { line-height: 1.35; }
 TD.chat A { padding: 3px 0; }
 #chanbut { display: flex; }
@@ -69,5 +77,6 @@ TD.chat A { padding: 3px 0; }
 /* the login page: one form at a time */
 .stack, .stack > TBODY, .stack > TBODY > TR, .stack > TBODY > TR > TD { display: block; width: auto; }
 .stack INPUT[type=password], .stack:not(.say) INPUT[type=text] { width: 100%; max-width: 240px; }
+.view { text-align: center; }
 .phone-menu { display: block; text-align: center; margin-bottom: 8px; }
 BODY:not(.create) #create, BODY.create #login { display: none !important; }

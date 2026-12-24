@@ -9,7 +9,7 @@ import os, re, statistics, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = (sys.argv[1] if len(sys.argv) > 1 else "https://old.shimlar.org").rstrip("/")
 VERSION = sys.argv[2] if len(sys.argv) > 2 else "origin/master"
-FILES = "inter8.js interc.js fdelay2.js upd8.js upd5.js upd.js phone.js phone.css s.css logon.htm cookies.js bg1.js".split()
+FILES = "_index.htm help.htm lnames2.js inter8.js interc.js fdelay2.js upd8.js upd5.js upd.js phone.js phone.css s.css logon.htm cookies.js bg1.js".split()
 PAGES = "game.php gamenobg.php justchat.php".split()
 PRIVATE = [".git/config", ".git/HEAD", "../.git/config", "../incz/config.local.php", "../incz/constvars.inc", "../tests/run.py", "incz/config.local.php"]
 SLOW = 1000  # ms for the server to answer, on a connection that is already open

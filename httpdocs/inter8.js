@@ -62,7 +62,7 @@ return row+"</tr>";
 function placeButtons(){
 var doc=top.toiminta.document,form=doc.forms["stuph"],nf=doc.getElementById("nefb");
 if(form&&nf){
-form.a.className="kind";form.k.className="foe";
+form.a.className=form.a.options.length>1?"kind":"kind only";form.k.className="foe";
 if(setting("newfight")=="left"){
 var box=isPhone()?form.k:form.a;
 box.parentNode.insertBefore(nf,box);
@@ -2180,7 +2180,8 @@ if(xa!="m") alert("Please wait!");
 
 }
 
-top.chat.msg.target.focus();
+// on a phone this scrolls the page to the chat, and opens the keyboard
+if(!isPhone()) top.chat.msg.target.focus();
 
 }else{
 

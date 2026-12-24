@@ -37,4 +37,6 @@ computer first run `git stash`, `python3 tests/run.py --update`, `git stash pop`
 If a change is meant to move or cost something, run `--update` and commit `baseline.json` with it. The diff then
 shows what the change costs. Screenshots of the last run are in `tests/out` (not in git).
 
+The version (mobile or computer) is chosen by the screen, or on the welcome page; the tests cover both.
+
 It uses Chromium also for the iPhone, so Safari itself is not tested.
