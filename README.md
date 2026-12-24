@@ -33,6 +33,7 @@ Useful at the database prompt:
 
     -- make yourself an archwizard (log in again afterwards; chat also needs level 5)
     update Players set channels=20 where name='Yourname';
+    -- (moderators need no database: an archwizard types /promote Name chat, /promote Name rp or /demote Name in the chat)
     -- undo a ban, and an IP ban (in Docker all players share one IP: /sban locks everybody out)
     update Players set banned=0 where name='Yourname';
     delete from Ipban;

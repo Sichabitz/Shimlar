@@ -63,6 +63,12 @@
     case "voice ": //un-mute/un-curse player
     require_once "voice.inc";
     break;
+    case "promote":
+    case "promote ": //makes a moderator
+    case "demote":
+    case "demote ":
+    require_once "promote.inc";
+    break;
     case "ban ":
     case "sban ": //bans a player from game
     require_once "ban.inc";
