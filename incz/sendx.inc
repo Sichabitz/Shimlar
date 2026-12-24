@@ -20,7 +20,7 @@ $cinput=substr($target,0,200);
     $race=($race%100)+40;
     if(mysql_num_rows($result)==1 && $banned !=100){
       $chatresult="x";$x=0;
-      if($lvl>24){
+      if($lvl>4){
       	if (($stopRP!=0 && $luku1==2) || ($stopSales!=0 && $luku1==3)) {
     	  $chatresult="You can only read in this channel.";
         } else {
@@ -43,8 +43,8 @@ $cinput=substr($target,0,200);
               $chatresult="You are muted.";
           }
         }
-      }else if($lvl<25){
-        $chatresult="You need to be level 25 to chat. Read the <a href='/manual.htm' target='_blank'>Manual</a> and <a href='/faq.htm' target='_blank'>FAQ</a> if you need help.";
+      }else if($lvl<5){
+        $chatresult="You need to be level 5 to chat. Read the <a href='/manual.htm' target='_blank'>Manual</a> and <a href='/faq.htm' target='_blank'>FAQ</a> if you need help.";
       }
       print "xA(\"$chatresult\");";
       $ip=$REMOTEADDR;
