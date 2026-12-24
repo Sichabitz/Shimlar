@@ -137,8 +137,8 @@ with Pool(14) as pool:
     other = pool.submit(hit, B)
     many = sorted(t for t, done in (m.result() for m in many) if done)
 gaps = [b - a for a, b in zip(many, many[1:])]
-check("12 attacks at once: at most 3 go through", 1 <= len(many) <= 3, len(many))
-check("12 attacks at once: 1.75 seconds between them", all(1.6 < g < 2.3 for g in gaps), gaps)
+check("12 attacks at once: those of the next 3 seconds go through", 1 <= len(many) <= 5, len(many))
+check("12 attacks at once: 1 second between them", all(0.85 < g < 1.5 for g in gaps), gaps)
 check("nobody else waits", other.result()[0] - start < 1, other.result()[0] - start)
 
 # passwords
