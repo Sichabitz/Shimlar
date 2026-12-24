@@ -263,8 +263,10 @@ async function play(browser) {
     await p.press("chat", "#btn_chat");
     await p.frame("chat").locator(`#chatstr:has-text("hello from ${p.tag}")`).waitFor();
     const before = await p.text("toiminta");
+    await p.frame("chat").evaluate(() => document.activeElement.blur());
     await p.act("toiminta", "a:has(img[name=mE])");
     check(`${p.tag}: walk`, before.slice(0, 20) != (await p.text("toiminta")).slice(0, 20));
+    if (p.tag == "computer") check("computer: the cursor is in the chat after an action", await p.frame("chat").evaluate(() => document.activeElement.name == "target"));
 
     await p.open(p.tag == "computer" ? "gamenobg.php" : "game.php"); await p.login();
     check(`${p.tag}: the choice is kept`, (await side(p))[0] == "left", await side(p));
@@ -352,6 +354,20 @@ async function play(browser) {
         check(`version, ${what}: ${file} has the styles of it`, styles == (other == "mobile"));
       }
     }),
+    (async () => { // a tablet gets the computer version, but the cursor in the chat would open its keyboard
+      const p = new Player(browser, "tablet", phone("Galaxy Tab S4 landscape"), "Zappa");
+      await p.open(); await p.login();
+      check("tablet: the computer version", !await p.page.evaluate(() => MOBILE));
+      const cursor = () => p.frame("chat").evaluate(() => document.activeElement.name == "target");
+      await p.frame("chat").evaluate(() => document.activeElement.blur());
+      for (const [here, what, button] of [[4, "bank", "input[value=OK]"], [2, "shop", "input[value=Buy]"]]) {
+        await p.page.evaluate(h => { stuff_here = h; upd_toiminta(); }, here);
+        await p.act("toiminta", button);
+        check(`tablet: ${what}: the cursor stays out of the chat`, !await cursor());
+        await p.page.waitForTimeout(1000); // one action at a time
+      }
+      check("tablet: no popups", !p.dialogs.length, p.dialogs);
+    })(),
     (async () => { // the page with only the chat
       const p = new Player(browser, "just chat", phone("iPhone SE"), "Victor");
       await p.open("justchat.php"); await p.login(); await p.fits("chat");
