@@ -87,7 +87,7 @@ for u in ("ranks2.php?toplist=exp'", "claninfo.php?id=2+or+1=1", "clans.php?cx=a
 TEXTS = ["it's \"quoted\" \\ back", "'); drop table chat1; -- ", "\\\\", "\\'", "</script><script>alert(1)</script>",
          "<img src=x onerror=alert(1)>", "&#39;);alert(1)//", "a" * 49 + " " + "'" * 140, "%27 `x` ${1}", "caf\xe9 \xfc", "/e '\"\\",
          "/m Richie, ' or 1=1 -- \\", "/last O'x", "/zone Kalist' or '1", "/tele x' or '1:1 or 1,2", "/pktag :pk: '", "/id Richie' or '1",
-         "/ignlvl 5 or 1", "/buddya Richie' or '1", "/wed '", "/clandonate 1 or 1", "/setign Richie: 5 or 1", "/mute Richie: 5 or 1", "/r '\\"]
+         "/ignlvl 5 or 1", "/buddya Richie' or '1", "/wed '", "/clandonate 1 or 1", "/setign Richie: 5 or 1", "/promote Richie' or '1 chat", "/demote '", "/mute Richie: 5 or 1", "/r '\\"]
 
 
 def broken(answer):
@@ -112,6 +112,32 @@ sql(f"update Players set name='J.NicoletteCanne' where Id={Z}")
 raw("scx.php", l=Z, p=T, k=0, target="/jae")
 check("the /jae backdoor is gone", value("channels", "Players", Z) == "0")
 sql(f"update Players set name='Zappa' where Id={Z}")
+
+# who makes moderators: archwizards only, and never another archwizard
+def rank(text, start, own=20):
+    """what Victor is after the command, and the answer"""
+    sql(f"update Players set channels={own} where Id={Z}; update Players set channels={start} where Id={O}; delete from Modactions; delete from Messages")
+    t = raw("scx.php", l=Z, p=T, k=0, target=text)
+    return int(value("channels", "Players", O)), t[t.rindex("xA("):], int(sql("select count(*) from Modactions where mfrom='Zappa' and mtarget='Victor'"))
+
+
+for text, start, own, end in (
+        ("/promote Victor chat", 0, 20, 10), ("/promote victor RP", 0, 12, 11), ("/promote Victor rp", 10, 20, 11), ("/demote Victor", 10, 20, 0), ("/demote Victor", 11, 12, 0),
+        ("/promote Victor chat", 0, 0, 0), ("/promote Victor chat", 0, 10, 0), ("/promote Victor chat", 0, 11, 0), ("/demote Victor", 10, 10, 10), ("/demote Victor", 10, 0, 10),
+        ("/promote Victor", 0, 20, 0), ("/promote Victor arch", 0, 20, 0), ("/promote Victor 20", 0, 20, 0), ("/promote", 0, 20, 0), ("/demote", 10, 20, 10),
+        ("/promote Victor chat", 20, 20, 20), ("/demote Victor", 20, 20, 20), ("/demote Victor", 12, 20, 12), ("/promote Victor chat", 66, 20, 66), ("/demote Victor", 66, 20, 66),
+        ("/promote Victor chat", 8, 20, 8), ("/promote Victor chat", 10, 20, 10), ("/demote Victor", 0, 20, 0), ("/promote Nobodyhere chat", 0, 20, 0)):
+    is_now, said, logged = rank(text, start, own)
+    check(f"{text} by {own}, was {start}", is_now == end and logged == (start != end) and 'xA("x")' not in said, (is_now, logged, said))
+sql(f"update Players set banned=100 where Id={O}")
+check("/promote: nobody who is banned", rank("/promote Victor chat", 0)[0] == 0)
+sql(f"update Players set banned=0 where Id={O}")
+rank("/promote Zappa chat", 0)
+check("/promote: not oneself", value("channels", "Players", Z) == "20")
+rank("/promote Victor chat", 0)
+t = raw("cx.php", l=O, p=OT)
+check("/promote: the player is told", "made you a chat moderator" in t, t[-400:])
+sql(f"update Players set channels=0 where Id in ({Z},{O}); delete from Modactions; delete from Messages")
 
 # the same gold given eight times at once
 sql(f"update Stats set clan=201,banked=1000 where Id={Z}; update Kingdoms set kd_gold=0")
