@@ -164,6 +164,16 @@ async function play(browser) {
       check(`small: ${name}: the signs stay where they were`, before == await signs(), [before, await signs()]);
       await p.fits(name); await p.shot(name);
     }
+    // a fight on one screen: nothing scrolls, nothing moves, and the boxes with one choice are gone
+    await p.act("toiminta", "input[value=Refresh]").catch(() => p.page.evaluate(() => { stuff_here = 0; upd_toiminta(); }));
+    const where = async () => { await p.page.waitForTimeout(500); return JSON.stringify([await p.page.evaluate(() => scrollY), (await p.layout(GAME.slice(7, 9))).say]); };
+    const idle = await where();
+    await p.act("toiminta", "#nefb input"); check("small: New Fight moves nothing", idle == await where(), [idle, await where()]);
+    await row("the attacks", "toiminta", "#btn_attack", "#btn_cast");
+    await p.beat(); check("small: a hit moves nothing", idle == await where(), [idle, await where()]);
+    const chat = await p.frame("chat").locator("#chatstr").boundingBox();
+    check("small: the chat is on the first screen", chat.y + 80 < 643, chat);
+    check("small: the cursor stays out of the chat", await p.frame("chat").evaluate(() => document.activeElement.name != "target"));
   })(small).catch(e => check("small", false, e.message.slice(0, 300)));
   save("layout", layout);
 
@@ -258,6 +268,24 @@ async function play(browser) {
         check(`new player: ${what}`, (await p.text("toiminta")).includes(what)); await p.fits(what);
       }
     })(),
+    ...[["phone", phone("iPhone SE"), "Mobile", "computer"], ["computer", { viewport: { width: 1280, height: 800 } }, "Computer", "mobile"]].map(async ([what, options, first, other]) => {
+      // the version: chosen on the welcome page, changed on the login page, and remembered
+      const page = await (await browser.newContext(options)).newPage(), at = async () => await page.evaluate(() => MOBILE) ? "mobile" : "computer";
+      page.setDefaultTimeout(8000);
+      page.on("pageerror", e => check(`version, ${what}: script error`, false, e.message));
+      const same = first.toLowerCase();
+      await page.goto(BASE + "game.php"); check(`version, ${what}: the one for the screen at first`, await at() == same);
+      await page.goto(BASE); await page.click(`text=${first} version`); await page.waitForURL(/view=/);
+      check(`version, ${what}: chosen on the welcome page`, await at() == same);
+      await page.frameLocator("#f_chat").locator(`text=Go to the ${other} version`).click(); await page.waitForURL(new RegExp("view=" + other));
+      check(`version, ${what}: changed on the login page`, await at() == other);
+      for (const file of ["game.php", "gamenobg.php", "justchat.php"]) {
+        await page.goto(BASE + file); await page.waitForTimeout(300);
+        check(`version, ${what}: ${file} remembers it`, await at() == other);
+        const styles = await page.frame("chat").evaluate(() => [...document.styleSheets].some(s => /phone\.css/.test(s.href)));
+        check(`version, ${what}: ${file} has the styles of it`, styles == (other == "mobile"));
+      }
+    }),
     (async () => { // the page with only the chat
       const p = new Player(browser, "just chat", phone("iPhone SE"), "Victor");
       await p.open("justchat.php"); await p.login(); await p.fits("chat");

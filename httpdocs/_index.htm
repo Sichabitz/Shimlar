@@ -5,7 +5,7 @@
    <meta name="description" content="Shimlar is a free online game. It's almost entirely text based, and as such also playable on phone connections. The game is a MMORPG, so you play along with several other people with whom you can interact. It's rather strictly moderated.">
    <title> Shimlar </title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>@media (max-device-width:700px) { table { width:auto; max-width:100%; } img { max-width:100%; height:auto; } input, select { font-size:16px; } }</style>
+<style>@media (max-device-width:700px) { table { width:auto; max-width:100%; } img { max-width:100%; height:auto; } input, select { font-size:16px; } .enter { display:inline-block; padding:10px 6px; } }</style>
 </head>
 <body text="#CC66CC" bgcolor="#000000" link="#3366FF" vlink="#3366FF" alink="#3333FF">
 <center><script language="Javascript">
@@ -25,12 +25,12 @@ var pic = new Array(a);
 document.write("<img src='" + pic[picker] + "'>");
 </script>
 <br><b><font color="#FF0000">welcome Shimlarians!!</font></b>
-<br><b><i><font color="#000000"><font size=+1><a href="gamenobg.php">Enter
-The Game</a></font></font></i></b></center>
+<br><b><font color="#FFFFFF">Enter The Game:</font></b>
+<br><br><b><i><font size=+1><a class="enter" href="game.php?view=mobile">Mobile version</a> &nbsp; <a class="enter" href="game.php?view=computer">Computer version</a></font></i></b><br><br></center>
 <center><table BORDER=0 CELLSPACING=2 CELLPADDING=2 COLS=2 WIDTH="600" >
 <tr>
 <td colspan="2">
-<center><i><a href="game.php">Dynamic background login</a></i>
+<center><i><a href="gamenobg.php">Login without background</a></i> &nbsp;
 <i><a href="justchat.php">Chat only login (80 lines chat)</a></i></center>
 </td>
 </tr>
