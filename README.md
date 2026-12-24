@@ -57,6 +57,10 @@ text are replaced by hashes. Make a copy first if you care about it: this cannot
    and never-activated characters are deleted. Do not schedule them on a database you only want to look at.
 7. Switch on HTTPS.
 
+### Tests
+`python3 tests/run.py` plays and attacks a copy of the game and compares it with a saved baseline, in about a
+minute and a half. `python3 tests/live.py` looks at the live site. See `tests/README.md`.
+
 ### Security
 What was wrong with the 2007 code, and what happens now:
 

@@ -1,0 +1,13 @@
+# The game for the tests: a stack of its own, with a database in memory that is gone afterwards.
+# Used by run.py on top of docker-compose.yml.
+services:
+  web:
+    image: shimlar-test
+    restart: "no"
+  jobs:
+    image: shimlar-test
+    restart: "no"
+  db:
+    restart: "no"
+    volumes:
+      - { type: tmpfs, target: /var/lib/mysql }

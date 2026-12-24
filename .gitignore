@@ -1,1 +1,3 @@
 incz/config.local.php
+tests/out/
+__pycache__/
