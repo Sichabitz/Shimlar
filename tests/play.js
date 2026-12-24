@@ -341,7 +341,15 @@ async function play(browser) {
       page.on("pageerror", e => check(`version, ${what}: script error`, false, e.message));
       const same = first.toLowerCase();
       await page.goto(BASE + "game.php"); check(`version, ${what}: the one for the screen at first`, await at() == same);
-      await page.goto(BASE); await page.click(`text=${first} version`); await page.waitForURL(/view=/);
+      await page.goto(BASE);
+      const links = await page.evaluate(() => [...document.querySelectorAll("a[href], audio, img")].map(e => e.href || e.src));
+      const dead = (await Promise.all(links.map(async l => l.startsWith(BASE) && (await page.request.get(l)).ok() ? 0 : l))).filter(l => l);
+      check(`welcome page, ${what}: every link works`, links.length >= 11 && !dead.length, [links.length, dead]);
+      check(`welcome page, ${what}: the theme can be played`, await page.evaluate(() => new Promise(r => {
+        const a = document.querySelector("audio"); a.onloadedmetadata = () => r(a.duration > 60); a.onerror = () => r(false); a.preload = "metadata"; a.load(); setTimeout(() => r(false), 5000); })));
+      check(`welcome page, ${what}: fits`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.screenshot({ path: path.join(OUT, `welcome-${what}.png`), fullPage: true });
+      await page.click(`text=${first} version`); await page.waitForURL(/view=/);
       check(`version, ${what}: chosen on the welcome page`, await at() == same);
       await page.frameLocator("#f_chat").locator(`text=Go to the ${other} version`).click(); await page.waitForURL(new RegExp("view=" + other));
       check(`version, ${what}: changed on the login page`, await at() == other);
