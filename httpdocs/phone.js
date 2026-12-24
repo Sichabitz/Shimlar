@@ -21,7 +21,7 @@ if (window.parent==window) {
 // in both versions a locked button looks locked, and tapping fast does not zoom in
 function phoneCss() {
 	return "<style>INPUT:disabled { opacity:.45; } INPUT, SELECT, A { touch-action:manipulation; }</style>"+
-		(MOBILE ? "<link href='/phone.css?3' rel='stylesheet' type='text/css'>" : "");
+		(MOBILE ? "<link href='/phone.css?4' rel='stylesheet' type='text/css'>" : "");
 }
 function isPhone() {
 	return MOBILE;

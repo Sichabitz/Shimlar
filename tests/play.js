@@ -235,6 +235,36 @@ async function play(browser) {
     check("small: the cursor stays out of the chat", await p.frame("chat").evaluate(() => document.activeElement.name != "target"));
   };
 
+  // every Examine button: the shop (to buy, own), the magic tower and the trade window (own, offered)
+  await each(async function examine(p) {
+    await p.page.evaluate(() => {
+      window.before = [stuff_here, invlist, tid, trader, titem, tprice];
+      invlist = Array(30).fill(0); invlist[25] = 1030000; invlist[26] = 5; invlist[27] = 41050000; // a sword, a gem, an accessory
+      tid = [7, 0]; trader = ["Archibald Longfellow", ""]; titem = [10040000, 0]; tprice = [123456789, 0];
+    });
+    for (const [what, here, form, pick, answer] of [
+      ["to buy", 2, "buyitems", null, /This sword has 1 empty socket.*Shop pays 25\. IC: 0/],
+      ["own sword", 2, "sellitems", "25", /This sword has 1 empty socket.*IC: 3.*STR needed: 600/],
+      ["own gem", 2, "sellitems", "26", /Grade 1 .*Shop pays 10,?000/],
+      ["own accessory", 2, "sellitems", "27", /Accessory/],
+      ["a spell", 3, "buyspells", null, /This fire has 1 empty socket/],
+      ["to offer", 6, "market1", "25", /This sword.*IC: 3/],
+      ["offered", 6, "market2", null, /This shield.*IC: 4/]]) {
+      await p.page.evaluate(h => { stuff_here = h; upd_toiminta(); }, here);
+      if (pick) await p.frame("toiminta").evaluate(([f, v]) => { document.forms[f].k.value = v; }, [form, pick]);
+      const n = await p.frame("toiminta").evaluate(f => { // the button may be outside of its form in the page
+        const all = [...document.querySelectorAll("input[value=Examine]")]; return all.findIndex(b => b.form == document.forms[f]); }, form);
+      check(`${p.tag}: Examine ${what}: there is a button`, n >= 0, n);
+      if (n >= 0) await p.press("toiminta", `input[value=Examine] >> nth=${n}`);
+      const shown = p.frame("toiminta").locator("#act_bstuff");
+      const ok = await p.until(async () => answer.test((await shown.innerText()).replace(/\s+/g, " ")));
+      const box = await shown.boundingBox();
+      check(`${p.tag}: Examine ${what}`, ok && box && box.height > 5, [await shown.innerText(), box]);
+    }
+    await p.page.waitForTimeout(500); await p.fits("a long offer"); await p.shot("examine");
+    await p.page.evaluate(() => { [stuff_here, invlist, tid, trader, titem, tprice] = window.before; upd_toiminta(); setHtml(toiminta.act_bstuff, ""); });
+  });
+
   await each(async function fightAndSettings(p) {
     check(`${p.tag}: New Fight on the right at first`, same(await side(p), ["right", "", true]), await side(p));
     await p.fight();
