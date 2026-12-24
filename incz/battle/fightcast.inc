@@ -747,15 +747,12 @@ function getRndSeq() {
   $health=min($vit,$health);
   $health=max(0,$health);
   $e_health=max($e_health,0);
+  $seen=",ax_time=now()";
   if($lastmon<1000){
     $query="Update Stats set exp=$exp,health=$health,e_health=$e_health,gold=$gold,fight_time=now() where Id = $Id";
     mysql_query($query);
-    $query="Update Players set ax_time=now() where Id = $Id";
-    mysql_query($query);
   }else{
    	$query="Update Stats set exp=$exp,health=$health,gold=$gold,fight_time=now(),e_health=0 where Id = $Id";
-    mysql_query($query);
-    $query="Update Players set ax_time=now() where Id = $Id";
     mysql_query($query);
   }
   if($lastmon==999){

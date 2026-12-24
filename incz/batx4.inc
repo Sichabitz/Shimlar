@@ -68,6 +68,8 @@ if(in_array($a,array("n","d","f","c")) && tarkista($m) && $k>=0){
 					extract(mysql_fetch_array($result));
 				}
 				
+				// set by the files below when there was a fight: saved once, at the end
+				$seen="";
 				switch($action)
 				{
 					case "n":
@@ -88,7 +90,7 @@ if(in_array($a,array("n","d","f","c")) && tarkista($m) && $k>=0){
 				$query="Update Stats set status=$lastmon where Id=$Id";
 				mysql_query($query);
 				
-				$query="Update Players set lastaction='$action',wrong_pw=0,last_ip='$ip' where Id=$Id";
+				$query="Update Players set lastaction='$action',wrong_pw=0,last_ip='$ip'$seen where Id=$Id";
 				mysql_query($query);
 				
 				$query="Unlock Tables";

@@ -44,8 +44,7 @@
         if($m==$fmx){
           $query="Update Stats set e_health=$e_health,fight_time=now() where Id = $Id";
           mysql_query($query);
-          $query="Update Players set lastaction='$action',ax_time=now() where Id = $Id";
-          mysql_query($query);
+          $seen=",ax_time=now()";
           $btlstr.="a";
         }else{
           ep2(25);
