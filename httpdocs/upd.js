@@ -1,5 +1,6 @@
 <!--
 function crp(nimi,login){
+  top.phoneMessage();
   top.toiminta.document.open("text/html");
   top.toiminta.document.writeln('<html><head><title>Main</title></head>');
   top.toiminta.document.writeln('<body bgcolor="#000000" text="#DDDDDD">');

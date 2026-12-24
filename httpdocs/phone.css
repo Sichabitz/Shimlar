@@ -1,23 +1,46 @@
-/* The panels on a phone. Loaded after the normal style; see phone.js. */
+/* The panels on a phone. The look stays that of 2007; see phone.js for the layout. */
 HTML { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 BODY { margin: 6px; overflow-wrap: break-word; }
 /* 16px: with less, an iPhone zooms in on every field */
-INPUT, SELECT { font-size: 16px; box-sizing: border-box; max-width: 100%; min-height: 40px; margin: 2px; padding: 4px 8px; }
-INPUT[type=button], INPUT[type=submit] { min-width: 48px; -webkit-appearance: none; border-radius: 4px; }
+INPUT, SELECT { font-size: 16px; box-sizing: border-box; max-width: 100%; min-height: 40px; margin: 2px; padding: 4px 8px; border-radius: 0; }
+INPUT[type=button], INPUT[type=submit] { min-width: 48px; -webkit-appearance: none; }
 INPUT[type=checkbox] { min-height: 0; width: 22px; height: 22px; vertical-align: middle; }
-A { display: inline-block; padding: 6px 4px; }
 TD[width], TABLE[width] { width: auto; }
-H4 { margin: 4px; }
-/* the direction signs are 50 x 20 */
-IMG[name=mN], IMG[name=mW], IMG[name=mS], IMG[name=mE] { width: 75px; height: auto; }
+H4 { margin: 2px; }
+FORM { margin: 0; }
+A { display: inline-block; padding: 6px 4px; }
 /* the terms on the login page */
 TD > FONT > I > A { display: inline; padding: 0; }
-@media (max-width: 380px) { IMG[name=mN], IMG[name=mW], IMG[name=mS], IMG[name=mE] { width: 58px; } }
-/* the links below the chat */
-.links TD { display: inline-block; padding: 0 8px; }
-TD.chat A { padding: 3px 0; }
+
+/* the character panel */
+.life { height: 6px; margin: 4px 15%; border: 1px solid #CCCCCC; background: #000000; }
+.life I { display: block; height: 100%; }
+.menu { margin: 4px 0; }
+.menu B { color: #FFFFFF; }
+/* the menu above has these, and the name is there too */
+.page H4, .page A[href*="top.statmod"] { display: none; }
+
+/* where you are, and the signs */
+.move { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.where { flex: 1; min-width: 0; }
+.where .enter { display: block; padding: 10px 4px; font-weight: bold; }
+.pad { display: grid; grid-template-areas: ". n ." "w c e" ". s ."; justify-items: center; align-items: center; }
+.pad A { padding: 6px 3px; line-height: 0; }
+.pad IMG { width: 75px; height: auto; }
+.pad INPUT { margin: 0; }
+@media (max-width: 380px) { .pad IMG { width: 62px; } }
+
+/* the chat: the lines scroll in their own box */
+.say INPUT[type=text] { width: calc(100% - 90px); }
+#chatstr { display: block; max-height: 300px; min-height: 90px; overflow-y: auto; }
 TD.chat { line-height: 1.35; }
-/* the login page and the line to type in: one column */
+TD.chat A { padding: 3px 0; }
+#chanbut { display: flex; }
+#chanbut INPUT { flex: 1 1 auto; padding: 4px; }
+.links TD { display: inline-block; padding: 0 8px; }
+
+/* the login page: one form at a time */
 .stack, .stack > TBODY, .stack > TBODY > TR, .stack > TBODY > TR > TD { display: block; width: auto; }
-.stack INPUT[type=text], .stack INPUT[type=password] { width: 100%; max-width: 240px; }
-.say INPUT[type=text] { width: calc(100% - 90px); max-width: none; }
+.stack INPUT[type=password], .stack:not(.say) INPUT[type=text] { width: 100%; max-width: 240px; }
+.phone-menu { display: block; text-align: center; margin-bottom: 8px; }
+BODY:not(.create) #create, BODY.create #login { display: none !important; }
