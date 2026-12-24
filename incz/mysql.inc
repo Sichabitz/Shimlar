@@ -72,7 +72,7 @@ function mysql_fetch_row($result) {
   return mysql_fetch_array($result, MYSQLI_NUM);
 }
 function mysql_result($result, $row, $field) {
-  if (!mysqli_data_seek($result, $row)) return false;
+  if (!($result instanceof mysqli_result) || !mysqli_data_seek($result, $row)) return false;
   $values = mysqli_fetch_array($result, MYSQLI_BOTH);
   return $values[$field];
 }

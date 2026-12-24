@@ -31,10 +31,12 @@ function cookieText($name) {
 // quoted SQL string, a quoted javascript string or HTML, so it stays safe when it is cut
 // short or turned around (cursed players). Quotes become curly ones (windows-1252).
 function chatText($text) {
+  // browsers send what windows-1252 does not have, such as emoji, as &#128512;
+  $text = preg_replace('/&#[0-9]{1,7};/', "?", $text);
   $text = strtr($text, array(
-    "&" => "n", "\\" => "", "'" => "\x92", "\"" => "\x94", "`" => "\x92",
+    "&" => "+", "\\" => "", "'" => "\x92", "\"" => "\x94", "`" => "\x92",
     "<" => "(", ">" => ")", "[" => "(", "]" => ")"));
-  return trim(preg_replace('/[^\x20-\x7E\x92\x94\xA0-\xFF]/', "", $text));
+  return trim(preg_replace('/[^\x20-\x7E\x80-\xFF]/', "", $text));
 }
 
 // ---- passwords ----
