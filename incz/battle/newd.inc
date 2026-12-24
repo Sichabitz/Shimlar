@@ -31,20 +31,7 @@
       }
     }
     
-    if ($e_health==-1) 
-    {
-    	// new fight has just been pressed - looses gold in hand
-    	$query="update Stats set gold = 0 where Id = $Id";
-    	mysql_query($query);
-    	$gold = 0;
-    } else if ($e_health > 0 && $health > 0) {
-    	// in the middle of a fight...
-    	$rateLoss = max($e_health,$health)/min($e_health,$health);
-			$gold = $gold - min(intval($gold/$rateLoss),$gold);
-			$query = "update Stats set gold = $gold where Id = $Id";
-			mysql_query($query);
-    }
-    
+    // as in newf.inc: leaving an enemy costs nothing
     if($exp<$nxlvl){
       $query="Update Stats set opponent=$opponent,e_health=0,status=$lastmon,fight_time=now() where Id = $Id";
       mysql_query($query);

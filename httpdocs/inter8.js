@@ -2103,8 +2103,6 @@ mx=enemyWaits;
 
 }
 
-if(lastaction=="n"||lastaction=="d") enemyFresh=mx==1;
-else if(lastaction=="f"||lastaction=="c") enemyFresh=false;
 enemyWaits=mx;
 
 setHtml(top.toiminta.act_bstuff,ab);
@@ -3479,12 +3477,6 @@ var form=top.toiminta.document.forms["stuph"];
 if(form.a.selectedIndex!=1) foe=form.k.selectedIndex;
 }
 function newFightAction(){
-// the rule of 2007: running from an enemy before the first hit costs all gold in hand
-if(enemyWaits&&enemyFresh&&gold>0&&!confirm("The enemy is still there. New Fight now costs you all your gold in hand: "+pil(gold)+". Go on?")){
-top.toiminta.document.getElementById("nefb").firstChild.disabled=false;
-top.chat.msg.btn_chat.disabled=false;
-return;
-}
 foeChosen();
 
 if(top.checkLoginCookie()){
@@ -3595,7 +3587,7 @@ return ic;
 
 }
 
-lastname="",pname="",lastaction="",mx=0,enemyWaits=0,enemyFresh=false,foe=-1,lastfoe=0,fmt=1,fmc=0,opname=""; //bdelay=0,
+lastname="",pname="",lastaction="",mx=0,enemyWaits=0,foe=-1,lastfoe=0,fmt=1,fmc=0,opname=""; //bdelay=0,
 
 str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=["?","?","?","?","?","?","?","?","?","?"];
 

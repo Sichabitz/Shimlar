@@ -89,7 +89,7 @@ function xK(kdclan,kddef,kdhealth,kdmine,kdmisc,kdtax,kdgold,kddesc,kdflag){
 }
 
 function xF(waits,enemy){
-  top.enemyWaits=waits ? 1 : 0;top.enemyFresh=waits==2;
+  top.enemyWaits=waits;
   if(waits) top.lastmon=enemy;
   top.lastfoe=enemy;
 }

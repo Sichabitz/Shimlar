@@ -94,7 +94,8 @@ The database was never published, so `db/` was rebuilt:
 
 Changes in `db/` only take effect on a fresh database (`docker compose down -v`).
 
-The game rules were left alone. What changed in the code: links and checks tied to www.shimlar.org and to
+The game rules were left alone, except that leaving an enemy (New Fight, or walking away) no longer costs gold or is
+refused ("the chicken run"), and that chat opens at level 5. What changed in the code: links and checks tied to www.shimlar.org and to
 Internet Explorer, database settings from the environment, registration switched back on, the security fixes
 above, support for PHP 8, and a few bugs.
 
