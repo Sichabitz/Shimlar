@@ -57,7 +57,7 @@ TD > FONT > I > A { display: inline; padding: 0; }
 /* bank, shops, shrine and trade: the boxes fill the rows, the buttons stand at the end */
 .rows, .rows > TBODY { display: block; }
 .rows > TBODY > TR, .rows > TBODY > TR > TD { display: flex; }
-.rows > TBODY > TR > TD { flex: 1 1 auto; column-gap: 4px; }
+.rows > TBODY > TR > TD { flex: 1 1 auto; min-width: 0; column-gap: 4px; }
 .row, .rows, .rows > TBODY > TR > TD { max-width: 420px; flex-wrap: wrap; align-items: center; }
 .row { display: flex; column-gap: 3px; }
 .rows .row { flex: 1; }

@@ -240,7 +240,7 @@ async function play(browser) {
     await p.page.evaluate(() => {
       window.before = [stuff_here, invlist, tid, trader, titem, tprice];
       invlist = Array(30).fill(0); invlist[25] = 1030000; invlist[26] = 5; invlist[27] = 41050000; // a sword, a gem, an accessory
-      tid = [7, 0]; trader = ["Zappa", ""]; titem = [10040000, 0]; tprice = [100, 0];
+      tid = [7, 0]; trader = ["Archibald Longfellow", ""]; titem = [10040000, 0]; tprice = [123456789, 0];
     });
     for (const [what, here, form, pick, answer] of [
       ["to buy", 2, "buyitems", null, /This sword has 1 empty socket.*Shop pays 25\. IC: 0/],
@@ -261,7 +261,7 @@ async function play(browser) {
       const box = await shown.boundingBox();
       check(`${p.tag}: Examine ${what}`, ok && box && box.height > 5, [await shown.innerText(), box]);
     }
-    await p.shot("examine");
+    await p.page.waitForTimeout(500); await p.fits("a long offer"); await p.shot("examine");
     await p.page.evaluate(() => { [stuff_here, invlist, tid, trader, titem, tprice] = window.before; upd_toiminta(); setHtml(toiminta.act_bstuff, ""); });
   });
 
