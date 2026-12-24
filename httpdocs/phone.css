@@ -1,0 +1,23 @@
+/* The panels on a phone. Loaded after the normal style; see phone.js. */
+HTML { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+BODY { margin: 6px; overflow-wrap: break-word; }
+/* 16px: with less, an iPhone zooms in on every field */
+INPUT, SELECT { font-size: 16px; box-sizing: border-box; max-width: 100%; min-height: 40px; margin: 2px; padding: 4px 8px; }
+INPUT[type=button], INPUT[type=submit] { min-width: 48px; -webkit-appearance: none; border-radius: 4px; }
+INPUT[type=checkbox] { min-height: 0; width: 22px; height: 22px; vertical-align: middle; }
+A { display: inline-block; padding: 6px 4px; }
+TD[width], TABLE[width] { width: auto; }
+H4 { margin: 4px; }
+/* the direction signs are 50 x 20 */
+IMG[name=mN], IMG[name=mW], IMG[name=mS], IMG[name=mE] { width: 75px; height: auto; }
+/* the terms on the login page */
+TD > FONT > I > A { display: inline; padding: 0; }
+@media (max-width: 380px) { IMG[name=mN], IMG[name=mW], IMG[name=mS], IMG[name=mE] { width: 58px; } }
+/* the links below the chat */
+.links TD { display: inline-block; padding: 0 8px; }
+TD.chat A { padding: 3px 0; }
+TD.chat { line-height: 1.35; }
+/* the login page and the line to type in: one column */
+.stack, .stack > TBODY, .stack > TBODY > TR, .stack > TBODY > TR > TD { display: block; width: auto; }
+.stack INPUT[type=text], .stack INPUT[type=password] { width: 100%; max-width: 240px; }
+.say INPUT[type=text] { width: calc(100% - 90px); max-width: none; }

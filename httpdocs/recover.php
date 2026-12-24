@@ -6,7 +6,7 @@ include '../incz/constvars.inc';
 init_dbx();
 
 function page($body) {
-  print "<html><head><title>Shimlar password recovery</title></head>";
+  print "<html><head><title>Shimlar password recovery</title><meta name='viewport' content='width=device-width, initial-scale=1'></head>";
   print "<body bgcolor='#000000' text='#DDDDDD' link='#FFFF00' vlink='#FFFF00'><center>$body</center></body></html>";
 }
 $userid=num(post("u")!="" ? post("u") : get("u"));

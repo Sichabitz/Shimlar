@@ -4,6 +4,7 @@
 <META HTTP-EQUIV="cache-control" CONTENT="no-cache">
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE> Shimlar </TITLE>
+<script src="phone.js"></script>
 <script language="Javascript">
 if (top != self) {
 	top.location.href = self.location.href;
@@ -19,7 +20,7 @@ if (top != self) {
 		}
 	};
 	function cs() {
-		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'></head><body>"; 
+		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'>"+phoneCss()+"</head><body>"; 
 	}
   function csInt() {
 		ChSum = parseInt(top.getCookie("fSize"));
@@ -28,7 +29,7 @@ if (top != self) {
 		} else {
 			fsize = ChSum;
 		}
-		fsize = Math.max(fsize,12);
+		fsize = Math.max(fsize,isPhone() ? 16 : 12);
 		fsize = Math.min(fsize,18);
 		return fsize;
 	}
@@ -113,7 +114,7 @@ if (top != self) {
 		return strb+"</select>";
 	}
 	var reinc="<select name=k><option value=0>Human</option><option value=1>Dwarf</option><option value=2>Elf</option><option value=3>Dark Elf</option><option value=4>Giant</option><option value=5>Troll</option><option value=6>Goblin</option><option value=7>Angel</option><option value=8>Gargoyle</option><option value=9>Balrog (lvl limit 300)</option><option value=10>Kender (lvl limit 300)</option><option value=11>Half Elf (lvl limit 300)</option><option value=12>Dark Angel (lvl limit 600)</option><option value=13>Galatai (lvl limit 600)</option><option value=14>Flame Demon (lvl limit 600)</option><option value=15>Duergar (lvl limit 600)</option><option value=16>Sprite (lvl limit 600)</option><option value=17>Genie (lvl limit 1000)</option><option value=18>Dragon (lvl limit 1000)</option><option value=19>Vampire (lvl limit 1000)</option></select>";
-	var urls="<table><tr><td><center><a href='faq.htm' target='_blank'>FAQ</a></td><td><center><a href='manual.htm' target='_blank'>Manual</a></td><td><center><a href='map.htm' target='_blank'>Outworld Map</a></td><td><center><a href='rules.htm' target='_blank'>Chat Rules</a></td><td><center><a href='tops.htm' target='_blank'>Top Lists</a></td><td><center><a href='topmod.htm' target='_blank'>Mods</a></td></tr><tr><td><center>&nbsp;</td><td><center><a href='javascript:top.refdel(6)'>Average chat</a></td><td><center><a href='javascript:top.refdel(9)'>Slow chat</a></td><td><center><a href='javascript:top.refdel(3)'>Fast chat</a></td><td><center><i><a href='related.htm' target='_blank'>Related sites</a></i></td>";
+	var urls="<table class='links'><tr><td><center><a href='faq.htm' target='_blank'>FAQ</a></td><td><center><a href='manual.htm' target='_blank'>Manual</a></td><td><center><a href='map.htm' target='_blank'>Outworld Map</a></td><td><center><a href='rules.htm' target='_blank'>Chat Rules</a></td><td><center><a href='tops.htm' target='_blank'>Top Lists</a></td><td><center><a href='topmod.htm' target='_blank'>Mods</a></td></tr><tr><td><center>&nbsp;</td><td><center><a href='javascript:top.refdel(6)'>Average chat</a></td><td><center><a href='javascript:top.refdel(9)'>Slow chat</a></td><td><center><a href='javascript:top.refdel(3)'>Fast chat</a></td><td><center><i><a href='related.htm' target='_blank'>Related sites</a></i></td>";
 	var dirs="<td align='right'><a href='javascript:top.mform(\"m\",3,0,0)'><img name='mW' border='0'></a></td><td align='center'><a href='javascript:top.mform(\"m\",2,0,0)'><img name='mS' border='0'></a></td><td align='left'><a href='javascript:top.mform(\"m\",4,0,0)'><img name='mE' border='0'></a></td></form></tr></table>";
 	function wm() {};
 	function zz() {};
@@ -129,8 +130,8 @@ if (top != self) {
 		return strs;
 	}
 	function c() {
-		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'></head><body>" +
-			"<center><font color='fffffa'><span id=chatres></span></font></center><table valign='center'><tr><td width='85%'><form method='POST' name=msg action='scx.php' target=arvot>"+
+		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'>"+phoneCss()+"</head><body>" +
+			"<center><font color='fffffa'><span id=chatres></span></font></center><table class='stack say' valign='center'><tr><td width='85%'><form method='POST' name=msg action='scx.php' target=arvot>"+
 			"<input type=text SIZE=70 MAXLENGTH=190 name=target value=''>"+lp()+"<input type=hidden name=k value='0'><input type=button value='Send' id=btn_chat name=btn_chat onclick='this.disabled=true;top.chatsend();'></td></form>"+
 			"<td><span id=chanbut></span></td></tr></table><table><tr><td class='chat'><span id=chatstr></span></td></tr></table>"+urls+"</tr></table><form method='POST' name=newchat action='cx.php' target=arvot2>"+lp()+"</form>"+
 			"<form method='POST' name=xform action='main2.php' target=arvot>"+lp()+"<input type=hidden name=a value=''><input type=hidden name=k value=''><input type=hidden name=m value=''>"+
@@ -176,19 +177,4 @@ if (top != self) {
 	}
 </script>
 
-</HEAD>
-<FRAMESET ROWS="260,0,0,*" framespacing="0" border="0" frameborder="0" >
-<FRAMESET COLS="325,*" framespacing="0" border="0" frameborder="0">
-  <FRAME SRC="welcome.htm" NAME="invent" NORESIZE>
-  <FRAME SRC="help.htm" NAME="toiminta" NORESIZE>
-</FRAMESET>
-  <FRAME SRC="empty.htm" NAME="arvot" NORESIZE>
-  <FRAME SRC="empty.htm" NAME="arvot2" NORESIZE>
-  <FRAME SRC="logon.htm" NAME="chat" NORESIZE>
-</FRAMESET>
-<NOFRAMES>
-<BODY>
-<P>
-</BODY>
-</NOFRAMES>
-</HTML>
+<?php include '../incz/frames.inc'; ?>
