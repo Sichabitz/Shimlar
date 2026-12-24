@@ -140,6 +140,31 @@ async function play(browser) {
     layout[p.tag].game = await p.layout(GAME);
     await p.shot("game"); await p.fits("game");
   });
+  // a narrow phone, such as a Galaxy S: what belongs together stands in one row, and nothing moves when walking
+  const small = new Player(browser, "small", { ...phone("Pixel 7"), viewport: { width: 360, height: 643 }, screen: { width: 360, height: 780 } }, "Richie");
+  await (async p => {
+    await p.open(); await p.login();
+    layout.small = { game: await p.layout(GAME) };
+    await p.shot("game"); await p.fits("game");
+    const row = async (what, frame, ...all) => {
+      const at = await Promise.all(all.map(async s => { const b = await p.frame(frame).locator(s).first().boundingBox(); return b && Math.round(b.y + b.height / 2); }));
+      check(`small: ${what} in one row`, at.every(y => y && Math.abs(y - at[0]) < 8), at);
+    };
+    await row("the menu", "invent", "a:text-is('Items')", "a:text-is('Commands')");
+    await row("New Fight", "toiminta", "select[name=k]", "#nefb input");
+    const signs = async () => JSON.stringify(await p.layout(GAME.slice(0, 4))), before = await signs();
+    for (const [here, name, ...rows] of [
+      [4, "bank", ["input[name=k]", "select[name=a]", "input[value=OK]"], ["input[name=m]", "input[value=Transfer]"]],
+      [2, "shop", ["select[name=m]", "input[value=Buy]", "input[value=Examine]"], ["form[name=sellitems] select", "input[value=Sell]"]],
+      [1, "shrine", ["select[name=k]", "input[value^=Teleport]"]],
+      [3, "tower", ["select[name=m]", "input[value='Buy Spell']"], ["input[name=k]", "input[value^=Find]"]]]) {
+      await p.page.evaluate(h => { stuff_here = h; upd_toiminta(); }, here);
+      await p.page.waitForTimeout(350);
+      for (const r of rows) await row(`${name}, ${r[0]}`, "toiminta", ...r);
+      check(`small: ${name}: the signs stay where they were`, before == await signs(), [before, await signs()]);
+      await p.fits(name); await p.shot(name);
+    }
+  })(small).catch(e => check("small", false, e.message.slice(0, 300)));
   save("layout", layout);
 
   await each(async function fightAndSettings(p) {
