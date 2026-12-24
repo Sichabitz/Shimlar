@@ -57,8 +57,7 @@ It still only listens on 127.0.0.1, and that is the best place for it. Before yo
 * put it behind a web server with HTTPS, because passwords are typed into a plain HTTP page here;
 * let that server pass on the visitor's address (mod_remoteip), or all players count as one IP;
 * choose a database password: `SHIMLAR_DB_PASS=... docker compose up -d` before the first start;
-* set `SHIMLAR_AUTOVALIDATE` to "" and configure mail, or anybody can make any number of characters;
-* look at `httpdocs/donate/`: it still sends money to the PayPal account of the people who ran the game in 2007.
+* set `SHIMLAR_AUTOVALIDATE` to "" and configure mail, or anybody can make any number of characters.
 
 Houses and kingdoms can show an image from any web address, as in the original. The owner of that address
 can see the IP address of whoever looks at it.
