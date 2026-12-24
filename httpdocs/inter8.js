@@ -36,6 +36,48 @@ return 2;
 
 }
 
+// What a player chose under Settings: the side of a button, "left" or "right". Kept in the browser.
+function setting(name){
+var side=null;
+try{side=localStorage.getItem("shimlar_"+name);}catch(e){}
+if(side=="left"||side=="right") return side;
+return name=="newfight"?"right":"left";
+}
+
+function setSetting(name,side){
+try{localStorage.setItem("shimlar_"+name,side);}catch(e){alert("This browser does not let the game save settings.");}
+upd_stats();
+placeButtons();
+}
+
+function settingRow(text,name){
+var row="<tr><td>"+text+"</td>",sides=["left","right"],names=["Left","Right"];
+for(var s=0;s<2;++s){
+row+="<td>"+(setting(name)==sides[s]?"<b><font color='fffffa'>"+names[s]+"</font></b>":"<a href='javascript:top.setSetting(\""+name+"\",\""+sides[s]+"\")'>"+names[s]+"</a>")+"</td>";
+}
+return row+"</tr>";
+}
+
+// Moves the buttons that are there, so a fight goes on as it was.
+function placeButtons(){
+var doc=top.toiminta.document,form=doc.forms["stuph"],nf=doc.getElementById("nefb");
+if(form&&nf){
+form.a.className="kind";form.k.className="foe";
+if(setting("newfight")=="left"){
+var box=isPhone()?form.k:form.a;
+box.parentNode.insertBefore(nf,box);
+}else{
+nf.parentNode.appendChild(nf);
+}
+}
+var weapon=doc.getElementById("btn_attack"),spell=doc.getElementById("btn_cast");
+if(weapon&&spell){
+var swap=setting("weapon")=="right";
+doc.getElementById(swap?"casb":"attb").appendChild(weapon);
+doc.getElementById(swap?"attb":"casb").appendChild(spell);
+}
+}
+
 function make_stats(){
 
 if(document.body.className!="playing") top.phonePlay();
@@ -166,6 +208,7 @@ sd+=" <a href='javascript:top.statmod(3)'>Zone Map</a>";
 
 }
 
+sd+=" <a href='javascript:top.statmod(4)'>Settings</a>";
 }else if(statmode==1){
 
 sd+="<center><h4>"+pname+" "+lastname+"</h4></center>";
@@ -364,6 +407,9 @@ sd+="<br><a href='javascript:top.statmod(0)'>Stats</a>";
 
 }
 
+if(statmode==4){
+sd+="<center><h4>"+pname+" "+lastname+"</h4></center><table>"+settingRow("Use Weapon","weapon")+settingRow("New Fight","newfight")+"</table><br><a href='javascript:top.statmod(0)'>Stats</a>";
+}
 if(isPhone()) sd=phoneStats(sd);
 
 setHtml(top.invent.stat_page,sd);
@@ -482,6 +528,7 @@ make_toiminta();
 
 setHtml(top.toiminta.act_up,ad);
 
+placeButtons();
 top.toiminta.stuph.a.options.selectedIndex=lastfight;
 
 tlist();

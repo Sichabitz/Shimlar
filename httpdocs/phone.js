@@ -48,6 +48,7 @@ function phoneStats(page) {
 	// the school in 2007 asks gold to tell them
 	if (masteries[0]!="?") menu.push(link(2,"Skills"));
 	if (loc_zone!=10&&loc_zone!=21&&loc_zone!=22) menu.push(link(3,"Zone Map"));
+	menu.push(link(4,"Settings"));
 	menu.push("<a href='map.htm' target='_blank'>Map</a>","<a href='manual.htm' target='_blank'>Manual</a>","<a href='commands.htm' target='_blank'>Commands</a>");
 	return "<center><h4>"+pname+" "+lastname+"</h4>"+race+", level "+lvl+(clan!=""&&clan!="a" ? " ("+clan+" clan)" : "")+"</center>"+
 		"<table class=numbers>"+

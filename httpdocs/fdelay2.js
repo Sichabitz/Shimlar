@@ -31,6 +31,7 @@ if(lastaction!="m"&&lastaction!="t"&&lastaction!="o"&&lastaction!="v"&&lastactio
     	// }
     }
     top.toiminta.nefb.innerHTML="<input type=button value=' new fight ' onclick='this.disabled=true;top.s_c();top.newFightAction();'>";
+    placeButtons();
   // }
   // bdelay-=30;
 }
