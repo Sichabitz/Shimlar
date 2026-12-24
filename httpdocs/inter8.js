@@ -545,7 +545,7 @@ upd_fight();
 
 }else if(stuff_here==4){
 
-ad+="<table class=rows valign='top'><tr><td>Bank.</td></tr><tr><td><form class=row method=POST target=arvot onsubmit='top.chat.msg.target.focus();'>"
+ad+="<table class=rows valign='top'><tr><td>Bank.</td></tr><tr><td><form class=row method=POST target=arvot onsubmit='top.focusChat();'>"
 
 +"<input type=text SIZE=15 MAXLENGTH=20 name=k value=''>&nbsp;"+strb()+"&nbsp;"+lp()+"<input type=button value='OK' onclick='this.disabled=true;top.mform(this.form.a.value,this.form.k.value,0,0);'></form></td></tr>"
 
@@ -689,7 +689,7 @@ ad+="</select>"
 
 +"<input type=button value='Enchant' onclick='this.disabled=true;top.enchantScript(this.form.k.options[this.form.k.selectedIndex].value,this.form.m.options[this.form.m.selectedIndex].value,escape(this.form.k.options[this.form.k.selectedIndex].text),escape(this.form.m.options[this.form.m.selectedIndex].text));'></form>"
 
-+"<form class=row method=POST target=arvot onsubmit='top.chat.msg.target.focus();'>Locate Player: <input type=text SIZE=16 MAXLENGTH=20 name=k value=''>&nbsp;";
++"<form class=row method=POST target=arvot onsubmit='top.focusChat();'>Locate Player: <input type=text SIZE=16 MAXLENGTH=20 name=k value=''>&nbsp;";
 
 if(accx>0&&invlist[accx-1]==41180000){
 
@@ -949,7 +949,7 @@ if(hsname==pname){
 
 if(((h_status>>2)&1)){
 
-ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target.focus();'><td colspan=2><center>"+lp()+"<input type=hidden name=a value='h6'><input type=text SIZE=30 MAXLENGTH=100 name=k value=''>"
+ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.focusChat();'><td colspan=2><center>"+lp()+"<input type=hidden name=a value='h6'><input type=text SIZE=30 MAXLENGTH=100 name=k value=''>"
 
 +"<input type=button value='Set Description' onclick='this.disabled=true;top.mform(\"h6\",this.form.k.value,0,0);'></td></form></tr>";
 
@@ -957,7 +957,7 @@ ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target
 
 if(((h_status>>3)&1)){
 
-ad+="<tr><form method=POST target=arvot onsubmit='this.disabled=true;top.chat.msg.target.focus();'><td colspan=2><center>"+lp()+"<input type=hidden name=a value='h7'><input type=text SIZE=30 MAXLENGTH=100 name=k value=''>"
+ad+="<tr><form method=POST target=arvot onsubmit='this.disabled=true;top.focusChat();'><td colspan=2><center>"+lp()+"<input type=hidden name=a value='h7'><input type=text SIZE=30 MAXLENGTH=100 name=k value=''>"
 
 +"<input type=button value='Change Flag' onclick='this.disabled=true;top.mform(\"h7\",this.form.k.value,0,0);'></td></form></tr>";
 
@@ -965,7 +965,7 @@ ad+="<tr><form method=POST target=arvot onsubmit='this.disabled=true;top.chat.ms
 
 if(((h_status>>4)&1)){
 
-ad+="<tr><form method=POST target=arvot onsubmit='this.disabled=true;top.chat.msg.target.focus();'><td colspan=2><center>"
+ad+="<tr><form method=POST target=arvot onsubmit='this.disabled=true;top.focusChat();'><td colspan=2><center>"
 
 +lp()+"<input type=hidden name=a value='h8'><input type=text SIZE=25 MAXLENGTH=20 name=k value=''>"
 
@@ -1079,7 +1079,7 @@ ad+="<table><tr><td><center>Clan Hall</td></tr>";
 
 if(clan==""||clan=="a"){
 
-ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target.focus();'><td><center>"+lp()+"<input type=hidden name=a value='c1'>"
+ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.focusChat();'><td><center>"+lp()+"<input type=hidden name=a value='c1'>"
 
 +"Name: <input type=text SIZE=25 MAXLENGTH=30 name=k value=''> <input type=button value='Create Clan (10 Million)' onclick='this.disabled=true;top.mform(\"c1\",this.form.k.value,0,0);'></td></form></tr>";
 
@@ -1107,7 +1107,7 @@ ad+="</b></td></tr>";
 
 if(pname==cleader){
 
-ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target.focus();'><td><center>"
+ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.focusChat();'><td><center>"
 
 +lp()+"<input type=hidden name=a value='c2'>co leader <input type=text SIZE=20 MAXLENGTH=20 name=k value=''>"
 
@@ -1117,13 +1117,13 @@ ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target
 
 if(pname==cleader||pname==cleader2){
 
-ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target.focus();'><td><center>"
+ad+="<tr><form method=POST target=arvot onsubmit='javascript:top.focusChat();'><td><center>"
 
 +lp()+"<input type=hidden name=a value='c3'>Accept player: <input type=text SIZE=20 MAXLENGTH=20 name=k value=''>"
 
 +"&nbsp;<input type=button value='Accept (1M)' onclick='this.disabled=true;top.mform(\"c3\",this.form.k.value,0,0);'></td></form></tr>"
 
-+"<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target.focus();'><td><center>"
++"<tr><form method=POST target=arvot onsubmit='javascript:top.focusChat();'><td><center>"
 
 +lp()+"<input type=hidden name=a value='c4'>Remove players: <input type=text SIZE=20 MAXLENGTH=20 name=k value=''>"
 
@@ -1177,7 +1177,7 @@ ad+="<center><b>"+kddesc+"</b><br><i>The kingdom of "+kdclan+"</i><br>"
 
 if(kdclan==clan&&(pname==cleader||pname==cleader2)){
 
-ad+="<table><tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target.focus();'><td>"
+ad+="<table><tr><form method=POST target=arvot onsubmit='javascript:top.focusChat();'><td>"
 
 +"<input type=text SIZE=15 MAXLENGTH=10 name=k value=''>&nbsp;"
 
@@ -1197,13 +1197,13 @@ ad+="</select>"
 
 +"<input type=button value='OK' onclick='this.disabled=true;top.mform(\"d6\",this.form.k.value,this.form.m.value,0);'></form></td></tr>"
 
-+"<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target.focus();'><td><center>"+lp()
++"<tr><form method=POST target=arvot onsubmit='javascript:top.focusChat();'><td><center>"+lp()
 
 +"<input type=hidden name=a value='d5'><input type=text SIZE=30 MAXLENGTH=100 name=k value=''>"
 
 +"<input type=button value='Change Flag' onclick='this.disabled=true;top.mform(\"d5\",this.form.k.value,0,0);'></td></form></tr>"
 
-+"<tr><form method=POST target=arvot onsubmit='javascript:top.chat.msg.target.focus();'><td><center>"+lp()+"<input type=hidden name=a value='d4'>"
++"<tr><form method=POST target=arvot onsubmit='javascript:top.focusChat();'><td><center>"+lp()+"<input type=hidden name=a value='d4'>"
 
 +"<input type=text SIZE=30 MAXLENGTH=100 name=k value=''><input type=button value='Change Description' onclick='this.disabled=true;top.mform(\"d4\",this.form.k.value,0,0);'></td></form></tr></table>";
 
@@ -2154,6 +2154,14 @@ if(doTrade){mform("k2",ta1,unescape(ta3),unescape(ta4));}
 
 }
 
+// After an action the player can type in the chat at once. Not on a phone or a tablet, with either version:
+// there it opens the keyboard over the game, and scrolls the page to the chat.
+function focusChat(){
+
+if(!isPhone()&&!window.matchMedia("(pointer:coarse)").matches) top.chat.msg.target.focus();
+
+}
+
 function mform(xa,xk,xm,xn){
 
 if(top.checkLoginCookie()){
@@ -2180,8 +2188,7 @@ if(xa!="m") alert("Please wait!");
 
 }
 
-// on a phone this scrolls the page to the chat, and opens the keyboard
-if(!isPhone()) top.chat.msg.target.focus();
+focusChat();
 
 }else{
 
