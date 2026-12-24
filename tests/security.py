@@ -1,0 +1,180 @@
+"""What nobody may be able to do: 90 or so attacks on the game, and the pace of the fights. Run by run.py."""
+import time
+from concurrent.futures import ThreadPoolExecutor as Pool
+from game import *
+
+begin = now()
+check = Checks()
+Z, T = login("Zappa")
+O, OT = login("Victor")
+sql("""insert into Clans (cid,cname,cint) values (201,'Testers',0);
+  insert into Kingdoms (kd_loc,kd_clan) values (1,201)""")
+
+
+def status(path):
+    return curl("-o", "/dev/null", "-w", "%{http_code}", "--path-as-is", BASE + path)
+
+
+def value(column, table, player):
+    return sql(f"select {column} from {table} where Id={player}")
+
+
+def ended(answer):
+    """only 'your session has ended', nothing done"""
+    last = answer[answer.rindex("<script"):]
+    return "eX(92);" in last and "x1(" not in last
+
+
+def enter(password, new=""):
+    return raw("main2.php", l="Zappalogin", p=password, a="o", k=new, m="", n="")
+
+
+IN = 'x0("'  # in the answer to a login that worked
+
+# files that must not be there
+for u in "login.htm toolz/modlist.php php_info.php zz_php.php !vitals.php q2.php error.php error2.php xbugz.php chat.php send.php test.php".split():
+    check("gone: " + u, status(u) == "404", status(u))
+for u in "updater.zip HostFileUpdater.zip logon.htm.save ChangeLog Thumbs.db donate/dxonaytorzz.inc .htaccess ../incz/auth.inc".split():
+    check("blocked: " + u, status(u) in ("403", "404", "400"), status(u))
+
+# playing as somebody else
+for u, fields in (("main2.php", dict(a="b2", k=0, m=0, n=0)), ("battle4.php", dict(a="f", k=0, m=0)), ("cx.php", {}), ("scx.php", dict(k=0, target="hi"))):
+    for what, l, p in (("no token", Z, ""), ("password as token", Z, PASSWORD), ("sql in token", Z, "' or 1=1 -- "),
+                       ("someone else's id", O, T), ("sql in id", f"{Z} or 1=1", T), ("0x id", f"0x{Z}", T), ("random token", Z, "a" * 40)):
+        t = raw(u, l=l, p=p, **fields)
+        check(f"{u}: {what}", ended(t), t[-200:])
+raw("battle4.php", referer=False, l=O, p="x", a="f", k=0, m=0)
+check("a forged request does not ban", value("banned", "Players", O) == "0")
+for l in ("' or 1=1 -- ", "Zappalogin' -- ", "\\", 'x" or "1"="1'):
+    t = raw("main2.php", l=l, p=PASSWORD, a="o", k="", m="", n="")
+    check("login injection " + l, IN not in t, t[-200:])
+check("arrays as input", IN not in curl("-H", "Referer: " + BASE, "-d", "l[]=1&p[]=2&a[]=o", BASE + "main2.php"))
+
+# injection in every field of every action
+BAD = ["1 or 1=1", "sleep(3)", "1)or(sleep(3)", "(select password from Players limit 1)", "1 union select 1", "0,gold=999999999", "1;",
+       "`x`", "1.5", "-1", "1e9", "99999999999999999999", "", "NaN"]
+ACTIONS = "m t h1 h2 h3 h5 h6 h7 h8 b b2 w w2 x i r a v u s k1 k2 k3 e q1 q2 q he nc gp pr my ta c1 c2 c3 c4 c5 c6 c7 d1 d2 d3 d4 d5 d6 d7 rf zz".split()
+
+
+def fuzz(job):
+    a, field, x = job
+    f = ["1", "1", "1"]
+    f[field] = x
+    start = time.time()
+    return job, raw("main2.php", l=Z, p=T, a=a, k=f[0], m=f[1], n=f[2]), time.time() - start
+
+
+with Pool(8) as pool:
+    answers = list(pool.map(fuzz, [(a, i, x) for a in ACTIONS for i in (0, 1, 2) for x in BAD]))
+cut = [job for job, t, s in answers if not t.rstrip().endswith("</script>")]
+check(f"{len(answers)} bad requests: complete pages", not cut, cut[:5])
+check("bad requests: no sleep() ran", max(s for j, t, s in answers) < 2.9)
+check("bad requests: no password hash shown", not any("$2y" in t for j, t, s in answers))
+check("bad requests: no gold made", int(value("gold", "Stats", Z)) < 999999999)
+sql(f"update Players set banned=0 where Id={Z}")
+for a in ("n", "d", "f", "c", "n'"):
+    for x in ("1 or 1=1", "(select password from Players limit 1)"):
+        forget_pace()
+        t = raw("battle4.php", l=Z, p=T, a=a, k=x, m="h")
+        check(f"battle {a} {x}", t.rstrip().endswith("</script>") and "$2y" not in t, t[-200:])
+sql(f"update Players set banned=0 where Id={Z}")
+for u in ("ranks2.php?toplist=exp'", "claninfo.php?id=2+or+1=1", "clans.php?cx=a'+or+'1", "validate.php?u=1+or+1=1&nr=1111111111&t=x",
+          "recover.php?u=1&t=%22%3E%3Cscript%3E"):
+    t = curl(BASE + u)
+    check("link " + u, "$2y" not in t and '"><script>' not in t, t[:200])
+
+# chat: every answer is valid javascript and text stays text
+TEXTS = ["it's \"quoted\" \\ back", "'); drop table chat1; -- ", "\\\\", "\\'", "</script><script>alert(1)</script>",
+         "<img src=x onerror=alert(1)>", "&#39;);alert(1)//", "a" * 49 + " " + "'" * 140, "%27 `x` ${1}", "caf\xe9 \xfc", "/e '\"\\",
+         "/m Richie, ' or 1=1 -- \\", "/last O'x", "/zone Kalist' or '1", "/tele x' or '1:1 or 1,2", "/pktag :pk: '", "/id Richie' or '1",
+         "/ignlvl 5 or 1", "/buddya Richie' or '1", "/wed '", "/clandonate 1 or 1", "/setign Richie: 5 or 1", "/mute Richie: 5 or 1", "/r '\\"]
+
+
+def broken(answer):
+    code = "\n".join(re.findall(r'<script language="javascript">(.*?)</script>', answer, re.S))
+    r = subprocess.run(["node", "-e", 'try{new Function(require("fs").readFileSync(0,"latin1"))}catch(e){console.log(e.message)}'],
+                       input=code.encode("latin-1"), capture_output=True)
+    return r.stdout.decode()
+
+
+for channel in (0, 8, 20):  # player, moderator, archwizard
+    sql(f"update Players set channels={channel} where Id={Z}")
+    said = [(x, raw("scx.php", l=Z, p=T, k=0, target=x)) for x in TEXTS]
+    with Pool(4) as pool:
+        wrong = list(pool.map(lambda s: broken(s[1]) or "<img" in s[1] or s[1].count("</script>") > 2, said))
+    check(f"chat as {channel}: answers", not any(wrong), [s[0] for s, w in zip(said, wrong) if w])
+    t = raw("cx.php", l=O, p=OT)
+    check(f"chat as {channel}: what others get", not broken(t) and "<img" not in t, t[-300:])
+sql(f"update Players set channels=0 where Id={Z}; update Players set channels=0,mhd=0,jhd=0,banned=0,loc_zone=0 where Id={O}")
+t = curl("-H", "Referer: " + BASE, "-b", "pIgnore=');alert(1)//", "-d", f"l={Z}&p={T}&k=0&target=/pignore Richie", BASE + "scx.php")
+check("script in a cookie", "alert(1)" not in t, t[-200:])
+sql(f"update Players set name='J.NicoletteCanne' where Id={Z}")
+raw("scx.php", l=Z, p=T, k=0, target="/jae")
+check("the /jae backdoor is gone", value("channels", "Players", Z) == "0")
+sql(f"update Players set name='Zappa' where Id={Z}")
+
+# the same gold given eight times at once
+sql(f"update Stats set clan=201,banked=1000 where Id={Z}; update Kingdoms set kd_gold=0")
+with Pool(8) as pool:
+    list(pool.map(lambda _: raw("scx.php", l=Z, p=T, k=0, target="/clandonate 1000"), range(8)))
+check("gold is given once", (value("banked", "Stats", Z), sql("select kd_gold from Kingdoms")) == ("0", "1000"))
+sql(f"update Stats set clan=0 where Id={Z}")
+
+# pace of the fights: one player cannot get ahead by sending many at once, and nobody else waits for it
+forget_pace()
+sql("update Players set loc_zone=0,loc_x=5,loc_y=3 where name in ('Walka','Walkd')")
+A, B = login("Walka"), login("Walkd")
+
+
+def hit(player):
+    t = raw("battle4.php", l=player[0], p=player[1], a="f", k=0, m="")
+    return time.time(), 'xX("' in t.split("<script")[-1]
+
+
+start = time.time()
+with Pool(14) as pool:
+    many = [pool.submit(hit, A) for _ in range(12)]
+    other = pool.submit(hit, B)
+    many = sorted(t for t, done in (m.result() for m in many) if done)
+gaps = [b - a for a, b in zip(many, many[1:])]
+check("12 attacks at once: at most 3 go through", 1 <= len(many) <= 3, len(many))
+check("12 attacks at once: 1.75 seconds between them", all(1.6 < g < 2.3 for g in gaps), gaps)
+check("nobody else waits", other.result()[0] - start < 1, other.result()[0] - start)
+
+# passwords
+check("a short new password is refused", "eX(5)" in enter(PASSWORD, "short"))
+NEW = "n'ew \"pw\\ 9"
+t = enter(PASSWORD, NEW)
+check("change password", "mX(12)" in t and IN in t, t[-300:])
+check("the old session has ended", ended(raw("cx.php", l=Z, p=T)))
+check("the old password is refused", "eX(0)" in enter(PASSWORD))
+check("the new password works", IN in enter(NEW))
+k = php(f'print mailToken({Z},"recover",1);')
+check("reset link: form", "newpw2" in raw("recover.php", u=Z, t=k))
+check("reset link: only for its player", "not valid" in raw("recover.php", u=O, t=k, newpw="hacked-pass", newpw2="hacked-pass"))
+check("reset link: works", "was changed" in raw("recover.php", u=Z, t=k, newpw=PASSWORD, newpw2=PASSWORD) and IN in enter(PASSWORD))
+check("reset link: once", "not valid" in raw("recover.php", u=Z, t=k, newpw=PASSWORD, newpw2=PASSWORD))
+check("reset does not tell who exists", raw("recover.php", cn="Zappa") == raw("recover.php", cn="Nobodyhere"))
+sql(f"update Players set pstatus=0 where Id={Z}")
+check("not validated: no login", "eX(68)" in enter(PASSWORD))
+k = php(f'print mailToken({Z},"validate",1);')
+raw(f"validate.php?u={Z}&t={'0' * 40}")
+check("a wrong validation link does not ban", value("banned", "Players", Z) == "0")
+check("the right one validates", "was validated" in raw(f"validate.php?u={Z}&t={k}") and IN in enter(PASSWORD))
+t = inside("web", "php", "/var/www/shimlar/incz/setpassword.php", "Zappa").stdout
+check("setpassword.php", IN in enter(t.split("password: ")[1].strip()), t)
+with Pool(8) as pool:
+    guesses = list(pool.map(lambda i: enter(f"wrong{i}"), range(16)))
+check("guessing stops after 10", sum("eX(0)" in g for g in guesses) <= 10 and any("eX(93)" in g for g in guesses))
+check("the victim plays on", value("banned", "Players", Z) == "0" and sql("select count(*) from Ipban") == "0" and not ended(raw("cx.php", l=O, p=OT)))
+sql("delete from LoginFail")
+r = inside("web", "sh", "-c", f"grep -rl '{PASSWORD}' /var/www/shimlar.com/logs | wc -l")
+check("no passwords in the log files", r.stdout.strip() == "0", r.stdout)
+
+# the scheduled tasks
+for job in ("questgen", "mutegen", "clanfix", "db_stats"):
+    r = inside("web", "sh", "-c", f"cd /var/www/shimlar/incz && php {job}.php")
+    check(f"task {job}.php", r.returncode == 0 and "SQL error" not in r.stderr and "Fatal" not in r.stderr + r.stdout, r.stderr[-300:])
+found = errors(begin)
+check("no SQL or PHP errors in the log", not found, found)
+check.end("security")

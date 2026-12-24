@@ -1,0 +1,232 @@
+// Plays the game in a browser, on three phones and a computer. Run by run.py.
+//   play.js speed   how long from a tap until the answer shows, with the delay of a phone network
+//   play.js play    does everything work, and is everything where it was
+const fs = require("fs"), path = require("path");
+let playwright;
+try { playwright = require("playwright"); } catch (e) {
+  console.log("FAIL play: Playwright is not installed: npm install -g playwright && npx playwright install chromium");
+  process.exit(1);
+}
+const { chromium, devices } = playwright;
+const BASE = `http://localhost:${process.env.SHIMLAR_TEST_PORT || 8099}/`, PASSWORD = "secret-pass", OUT = path.join(__dirname, "out");
+const PHONE_DELAY = 60; // ms
+let good = 0, bad = 0;
+const check = (name, ok, detail) => { if (ok) good++; else { bad++; console.log("FAIL", name, "|", detail === undefined ? "" : JSON.stringify(detail)); } };
+const save = (name, data) => { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, name + ".json"), JSON.stringify(data, null, 1)); };
+
+class Player {
+  constructor(browser, tag, options, name) { Object.assign(this, { browser, tag, options, name, dialogs: [] }); }
+  async open(page = "game.php") {
+    if (!this.page) {
+      this.context = await this.browser.newContext(this.options);
+      this.page = await this.context.newPage();
+      this.page.setDefaultTimeout(8000);
+      this.page.on("dialog", d => { this.dialogs.push(d.message()); d.accept(); });
+      this.page.on("pageerror", e => check(`${this.tag}: script error`, false, e.message));
+    }
+    await this.page.goto(BASE + page);
+    await this.frame("chat").waitForSelector("#btn_enter, #btn_submit");
+    await this.page.waitForTimeout(400);
+  }
+  frame(name) { return this.page.frames().find(f => f.name() == name); }
+  press(frame, what) { const e = this.frame(frame).locator(what).first(); return this.options.hasTouch ? e.tap() : e.click(); }
+  // links work a moment after the click
+  async until(test) { for (let i = 0; i < 40; i++) { if (await test()) return true; await this.page.waitForTimeout(75); } return false; }
+  async text(frame, what = "body") { return (await this.frame(frame).innerText(what)).replace(/\s+/g, " "); }
+  // press something and wait for the answer of the server to be drawn; the milliseconds it took
+  async act(frame, what) {
+    await this.page.evaluate(() => {
+      if (!window.drawn) for (const n of ["upd_toiminta"]) {
+        const old = window[n];
+        window[n] = function () { const r = old.apply(this, arguments); window.drawn = performance.now(); return r; };
+      }
+      window.drawn = 0.1;
+    });
+    await this.frame(frame).locator(what).first().waitFor();
+    const start = await this.page.evaluate(() => performance.now());
+    await this.press(frame, what);
+    await this.page.waitForFunction(() => window.drawn > 1, null, { polling: 10 });
+    return await this.page.evaluate(() => window.drawn) - start;
+  }
+  async login() {
+    await this.frame("chat").fill("[name=l]", this.name + "login");
+    await this.frame("chat").fill("[name=p]", PASSWORD);
+    await this.press("chat", "#btn_enter, #btn_submit");
+    await this.frame("chat").waitForSelector("#chanbut");
+    await this.page.waitForTimeout(900);
+  }
+  async fits(where) {
+    for (const n of ["invent", "toiminta", "chat"]) {
+      const f = this.frame(n);
+      if (!f) continue;
+      const r = await f.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight, innerHeight]);
+      check(`${this.tag}: ${n} fits (${where})`, !r[1] || r[0] <= r[1] && (!this.options.hasTouch || r[2] <= r[3] + 1), r);
+    }
+  }
+  // where things are on the page: [left, top, width, height]
+  async layout(what) {
+    const all = {};
+    for (const [name, frame, selector] of what) {
+      const box = await this.frame(frame).locator(selector).first().boundingBox();
+      all[name] = box && [box.x, box.y, box.width, box.height].map(Math.round);
+    }
+    return all;
+  }
+  shot(name) { fs.mkdirSync(OUT, { recursive: true }); return this.page.screenshot({ path: path.join(OUT, `${this.tag}-${name}.png`), fullPage: true }); }
+}
+
+const LOGIN = [["name", "chat", "[name=l]"], ["password", "chat", "[name=p]"], ["enter", "chat", "#btn_enter"]];
+const GAME = [["north", "toiminta", "[name=mN]"], ["south", "toiminta", "[name=mS]"], ["west", "toiminta", "[name=mW]"], ["east", "toiminta", "[name=mE]"],
+  ["refresh", "toiminta", "input[value=Refresh]"], ["enemy", "toiminta", "select[name=k]"], ["new fight", "toiminta", "#nefb input"],
+  ["say", "chat", "[name=target]"], ["send", "chat", "#btn_chat"], ["items", "invent", "a:has-text('Items')"]];
+
+async function speed(browser) {
+  const p = new Player(browser, "speed", { ...devices["Pixel 7"], deviceScaleFactor: 1 }, "Walkc"), results = {};
+  await p.open();
+  await p.login();
+  const cdp = await p.context.newCDPSession(p.page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: PHONE_DELAY, downloadThroughput: 1e6, uploadThroughput: 5e5 });
+  let requests = 0;
+  p.page.on("request", r => { if (!/\/cx\.php|upd5/.test(r.url())) requests++; });
+  const measure = async (name, times) => {
+    times.sort((a, b) => a - b);
+    results[name] = { ms: Math.round(times[times.length >> 1]), requests: Math.round(requests / times.length * 10) / 10 };
+    requests = 0;
+  };
+  const many = async (n, f) => { const t = []; for (let i = 0; i < n; i++) { t.push(await f(i)); await p.page.waitForTimeout(300); } return t; };
+  await measure("walk", await many(6, i => p.act("toiminta", `a:has(img[name=${i % 2 ? "mW" : "mE"}])`)));
+  await measure("refresh", await many(5, () => p.act("toiminta", "input[value=Refresh]")));
+  // slower than the pace of the fights, so what is left is the game's own time
+  const fights = [], hits = [];
+  for (let i = 0; i < 3; i++) {
+    await p.page.waitForTimeout(1900); fights.push(await p.act("toiminta", "#nefb input"));
+    await p.page.waitForTimeout(1900); hits.push(await p.act("toiminta", i % 2 ? "#btn_cast" : "#btn_attack"));
+  }
+  requests /= 2;
+  const each = requests;
+  await measure("new fight", fights); requests = each;
+  await measure("attack or cast", hits);
+  check("walking and fighting: no popups", !p.dialogs.length, p.dialogs);
+  save("browser", results);
+}
+
+async function side(p) {
+  return p.frame("toiminta").evaluate(() => {
+    const box = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); };
+    const n = box("#nefb input"), k = box("select[name=k]"), w = box("#btn_attack"), c = box("#btn_cast");
+    return [n.left < k.left ? "left" : "right", w ? (w.left < c.left ? "left" : "right") : "", Math.abs(n.top - k.top) < 5];
+  });
+}
+const same = (a, b) => JSON.stringify(a) == JSON.stringify(b);
+
+async function play(browser) {
+  const phone = name => ({ ...devices[name], deviceScaleFactor: 1 });
+  const all = [new Player(browser, "pixel", phone("Pixel 7"), "Walkc"), new Player(browser, "iphone", phone("iPhone SE"), "Walka"),
+    new Player(browser, "landscape", phone("Pixel 7 landscape"), "Walkb"), new Player(browser, "computer", { viewport: { width: 1280, height: 800 } }, "Walkd")];
+  const layout = {};
+  const each = f => Promise.all(all.map(p => f(p).catch(e => check(`${p.tag}: ${f.name}`, false, e.message.slice(0, 300)))));
+
+  await each(async function lookAround(p) { // before anybody says anything: the chat has a height too
+    await p.open();
+    layout[p.tag] = { login: await p.layout(LOGIN) };
+    await p.shot("login"); await p.fits("login");
+    await p.login();
+    layout[p.tag].game = await p.layout(GAME);
+    await p.shot("game"); await p.fits("game");
+  });
+  save("layout", layout);
+
+  await each(async function fightAndSettings(p) {
+    check(`${p.tag}: New Fight on the right at first`, same(await side(p), ["right", "", true]), await side(p));
+    await p.act("toiminta", "#nefb input");
+    check(`${p.tag}: Use Weapon on the left at first`, same(await side(p), ["right", "left", true]), await side(p));
+    const choose = (row, to) => p.press("invent", `tr:has-text("${row}") >> a:text-is("${to}")`);
+    await p.press("invent", "a:has-text('Settings')");
+    await choose("Use Weapon", "Right");
+    await p.until(async () => (await side(p))[1] == "right");
+    await choose("New Fight", "Left");
+    check(`${p.tag}: buttons change sides in a fight`, await p.until(async () => same(await side(p), ["left", "right", true])), await side(p));
+    await p.shot("settings"); await p.fits("settings");
+    await p.act("toiminta", "#btn_cast");
+    check(`${p.tag}: a spell hits`, /You attack .*enemy for/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
+    await p.page.waitForTimeout(700); // New Fight is locked for a moment
+    await p.act("toiminta", "#nefb input");
+    await p.act("toiminta", "#btn_attack");
+    check(`${p.tag}: a weapon hits`, /You attack .*enemy for/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
+    await p.shot("fight"); await p.fits("fight");
+
+    await p.press("invent", "a:has-text('Items')");
+    check(`${p.tag}: items`, await p.until(async () => /Right Hand:/.test(await p.text("invent"))));
+    await p.page.waitForTimeout(300); await p.fits("items");
+
+    const say = async () => {
+      await p.frame("chat").fill("[name=target]", "hello from " + p.tag);
+      await p.press("chat", "#btn_chat");
+      await p.frame("chat").locator(`#chatstr:has-text("hello from ${p.tag}")`).waitFor();
+    };
+    // On a computer Send stays locked after a fight until the chat is read again, up to 24 seconds, as in 2007.
+    if (p.options.hasTouch) await say();
+    const before = await p.text("toiminta");
+    await p.act("toiminta", "a:has(img[name=mE])");
+    check(`${p.tag}: walk`, before.slice(0, 20) != (await p.text("toiminta")).slice(0, 20));
+
+    await p.open(p.tag == "computer" ? "gamenobg.php" : "game.php"); await p.login();
+    if (!p.options.hasTouch) await say();
+    check(`${p.tag}: the choice is kept`, (await side(p))[0] == "left", await side(p));
+    check(`${p.tag}: no popups`, !p.dialogs.length, p.dialogs);
+  });
+
+  await Promise.all([
+    (async () => { // a double tap on New Fight must not cost the gold in hand
+      const p = all[0];
+      for (const gap of [80, 250]) {
+        const box = await p.frame("toiminta").locator("#nefb input").boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+        await p.page.evaluate(() => window.scrollTo(0, 0));
+        await p.page.waitForTimeout(2000);
+        const gold = await p.page.evaluate(() => window.gold);
+        await p.page.touchscreen.tap(x, y); await p.page.waitForTimeout(gap); await p.page.touchscreen.tap(x, y);
+        await p.page.waitForTimeout(2200);
+        check(`double tap on New Fight after ${gap} ms keeps the gold`, gold > 0 && gold == await p.page.evaluate(() => window.gold), gold);
+        await p.act("toiminta", "#btn_attack"); await p.page.waitForTimeout(800);
+      }
+    })(),
+    (async () => { // walking faster than the answers come
+      const p = all[2];
+      for (let i = 0; i < 6; i++) { await p.press("toiminta", "a:has(img[name=mW])").catch(() => {}); await p.page.waitForTimeout(150); }
+      check("quick steps: no popups", !p.dialogs.length, p.dialogs);
+    })(),
+    (async () => { // a new player
+      const p = new Player(browser, "new player", phone("iPhone SE"), "Phoney");
+      await p.open();
+      await p.press("chat", "text=Create a Character");
+      for (const [k, v] of Object.entries({ newlogin: "Phoneylogin", newpw: PASSWORD, newpw2: PASSWORD, newpl: "Phoney", maili: "a@example.com" }))
+        await p.frame("chat").fill(`[name=${k}]`, v);
+      await p.press("chat", "#btn_create");
+      await p.frame("toiminta").locator("text=created successfully").waitFor();
+      await p.press("chat", "text=Log In");
+      await p.login();
+      check("new player: starts at level 1", /level 1 .*Gold: 100 /.test(await p.text("invent")), await p.text("invent"));
+      // what the special squares show
+      for (const [here, what] of [[1, "Shrine"], [3, "Magic Tower"], [4, "Bank"], [5, "Academy"]]) {
+        await p.page.evaluate(h => { stuff_here = h; upd_toiminta(); }, here);
+        await p.page.waitForTimeout(350);
+        check(`new player: ${what}`, (await p.text("toiminta")).includes(what)); await p.fits(what);
+      }
+    })(),
+    (async () => { // the page with only the chat
+      const p = new Player(browser, "just chat", phone("iPhone SE"), "Victor");
+      await p.open("justchat.php"); await p.login(); await p.fits("chat");
+      check("just chat: buttons", await p.frame("chat").locator("#chanbut input").count() >= 4);
+    })(),
+  ].map(t => t.catch(e => check("play", false, e.message.slice(0, 300)))));
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const what = process.argv[2] || "play";
+  await (what == "speed" ? speed : play)(browser);
+  await browser.close();
+  console.log(`${what == "speed" ? "browser speed" : "play"}: ${good} checks passed, ${bad} failed`);
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.log("FAIL", e.message.slice(0, 400)); process.exit(1); });
