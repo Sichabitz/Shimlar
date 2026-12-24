@@ -42,7 +42,7 @@ cb+="<input name=joku1 value='clan' type=button onclick='javascript:top.chatmod(
 if(chatmode==3)
 cb+=" class='c'";
 cb+=">";
-top.chat.chanbut.innerHTML=cb;
+showChat(top.chat.chanbut,cb);
   oldchatx=0;oldrolex=0;oldsalex=0;oldclanx=0;
   if(chatmode!=0&&chatsize>0){
     chat1new=1;
@@ -276,8 +276,7 @@ top.chat.chanbut.innerHTML=cb;
       }
     }
   }
-  top.chat.chatstr.innerHTML=chatstuff;
-  chatsent=0;
+  showChat(top.chat.chatstr,chatstuff);
 }
 function upd_fight(){
 }
@@ -294,36 +293,6 @@ function mform(xa,xk,xm,xn){
     alert("Please wait for previous action to complete!");
   }
   top.chat.msg.target.focus();
-}
-function getnewchat(){
-  if (top.checkLoginCookieForChat()){
-    if(chatonly<100){
-      if(chatsent==0){
-        chatsent=1;
-        chatonly++;
-        top.chat.newchat.submit();
-        setTimeout("cset0()",1000);
-      }
-      setTimeout("getnewchat()",cdel);
-    }else{
-        alert("You seem to be Away or not Playing. Please login again :)");
-        top.location.href=gUrl+"/justchat.php";
-    }
-  } else {
-      alert ('Abusing loophole, heh? \nOnce again and you will get banned!');	
-  }
-}
-function chatsend(){
-  top.chat.msg.btn_chat.disabled = true;
-  if (top.checkLoginCookieForChat()){
-    if(chatsent==0){
-    chatsent=1;
-    top.chat.msg.submit();
-    setTimeout("cset0()",1000);
-    }
-  } else {
-    alert ('Abusing loophole, heh? \nOnce again and you will get banned!');	
-  }
 }
 function chatmod(x){
   chatmode=x;
@@ -356,13 +325,6 @@ tcm.target.value="/m "+tname+": ";
 }
 }
 tcm.target.focus();
-}
-function refdel(dx){
-  cdel=dx*4000;
-}
-function cset0(){
-  top.chat.msg.btn_chat.disabled = false;
-  chatsent=0;
 }
 function dsub1(){
   dx1=0;
@@ -586,9 +548,9 @@ zkoko=0,zshop=0,zshrine=0,zmage=0,zbank=0,zexit=0,zhunt=0,zbname="";
 titem=0,trader="",tprice=0,sb_here=0,tradex=0,questz=0,mname="";
 invlist=0,lhand=0,rhand=0,spellone=0,spelltwo=0,armor=0,accx=0,statmode=0,chatmode=0;
 lastmon=0,lastmonx=0,lastfight=0,battlestr=".",actionmsg="x",actionmsg2="z",mnum=1,mlist=0;
-chatsize=0,chatr="x",rolesize=0,pmsize=0,salesize=0,clansize=0,chatsent=0;
-duelnames=0,duelalign=0,duelid=0,chat1new=1,chat2new=1,chat3new=1,chat4new=1,chatonly=0;
-cdel=24000,drop_s=0,dx1=0,turns=0,tstatus=0;
+chatsize=0,chatr="x",rolesize=0,pmsize=0,salesize=0,clansize=0;
+duelnames=0,duelalign=0,duelid=0,chat1new=1,chat2new=1,chat3new=1,chat4new=1;
+drop_s=0,dx1=0,turns=0,tstatus=0;
 hslist=0,hsdesc="",hsname="",hsname2="",h_status=0,h_flag="";
 clan="",cleader="",cleader2="",cpower=0,cbonus=0;
 kdclan="",kddef=0,kdmine=0,kdmisc=0,kdbles=0,kdtax=0,kdgold=0,kddesc="",kdflag="",kdhealth=0;

@@ -26,26 +26,31 @@ if(enemyWaits||lastaction!="m"&&lastaction!="t"&&lastaction!="o"&&lastaction!="v
     		}   	
     	} else {
     	*/
-      	top.toiminta.attb.innerHTML="<input type=button value=' use weapon ' id='btn_attack' name='btn_attack' onclick='top.delNF();top.s_c();this.disabled=true;top.fightAction();'>"; 
-      	top.toiminta.casb.innerHTML="<input type=button value=' cast spell ' id='btn_cast' name='btn_cast' onclick='top.delNF();top.s_c();this.disabled=true;top.castAction();'>";
+      	top.toiminta.attb.innerHTML="<input type=button value=' use weapon ' id='btn_attack' name='btn_attack' onclick='top.delNF();this.disabled=true;top.fightAction();'>"; 
+      	top.toiminta.casb.innerHTML="<input type=button value=' cast spell ' id='btn_cast' name='btn_cast' onclick='top.delNF();this.disabled=true;top.castAction();'>";
     	// }
     }
-    top.toiminta.nefb.innerHTML="<input type=button value=' new fight ' onclick='this.disabled=true;top.s_c();top.newFightAction();'>";
-    // the answer comes fast: a double click must not skip the enemy
-    var nf=top.toiminta.nefb.firstChild;
-    nf.disabled=true;
-    setTimeout(function(){ nf.disabled=false; },600);
+    top.toiminta.nefb.innerHTML="<input type=button value=' new fight ' onclick='this.disabled=true;top.newFightAction();'>";
+    // the answer comes fast: a double click must not skip the enemy. A dead one cannot be skipped.
+    if(mx==1){
+      var nf=top.toiminta.nefb.firstChild;
+      nf.disabled=true;
+      setTimeout(function(){ nf.disabled=false; },600);
+    }
     placeButtons();
   // }
   // bdelay-=30;
 }
 } 
 function delNF() {
-	top.toiminta.nefb.innerHTML="<input type=button value=' new fight ' onclick='void(#);'>";
+	top.toiminta.nefb.innerHTML="<input type=button value=' new fight ' disabled>";
+	lockHits();
 }
 
-function s_c() {
-	top.chat.document.msg.btn_chat.disabled=true;
+// one action at a time: a second one would lose the answer of the first
+function lockHits() {
+	var doc=top.toiminta.document, names=["btn_attack","btn_cast"];
+	for(var i=0;i<2;i++) if(doc.getElementById(names[i])) doc.getElementById(names[i]).disabled=true;
 }
 
 function getRandomButtonText(nbr) {

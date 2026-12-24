@@ -8,7 +8,7 @@
 <style>
 html, body { margin:0; height:100%; overflow:hidden; background:#000000; }
 iframe { position:absolute; border:0; }
-#f_arvot, #f_arvot2 { width:0; height:0; left:0; top:0; visibility:hidden; }
+#f_arvot, #f_arvot2, #f_arvot3 { width:0; height:0; left:0; top:0; visibility:hidden; }
 <?php if (!empty($chat_only)) { ?>
 #f_chat { left:0; top:0; width:100%; height:100%; }
 <?php } else { ?>
@@ -34,7 +34,7 @@ html.mobile, .mobile body { height:auto; overflow:visible; }
 </HEAD>
 <BODY class="login">
 <?php
-$frames = array("arvot" => "empty.htm", "arvot2" => "empty.htm");
+$frames = array("arvot" => "empty.htm", "arvot2" => "empty.htm", "arvot3" => "empty.htm");
 if (!empty($chat_only)) {
   $frames["chat"] = "logonc.htm";
 } else {

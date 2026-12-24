@@ -2,12 +2,12 @@
 
 $btlstr="";$damage=0;
 
-// The least time between two fight actions of one player: SHIMLAR_FIGHT_WAIT seconds, 1.75 without it.
+// The least time between two fight actions of one player: SHIMLAR_FIGHT_WAIT seconds, 1 without it.
 // Who clicks slower gets the answer at once. False when a player has too many clicks waiting.
 // Until 2026 every action waited 2.5 seconds, but many at the same time all went through.
 function fightTurn($id){
 	$wait=setting("SHIMLAR_FIGHT_WAIT");
-	$wait=is_numeric($wait) ? min(10,max(0,(float)$wait)) : 1.75;
+	$wait=is_numeric($wait) ? min(10,max(0,(float)$wait)) : 1;
 	$fp=@fopen(sys_get_temp_dir()."/shimlar_fight_".md5(__DIR__)."_".(int)$id,"c+");
 	if(!$fp || !flock($fp,LOCK_EX)){
 		usleep((int)($wait*1000000));

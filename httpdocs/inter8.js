@@ -1309,7 +1309,7 @@ cb+=" class='c'";
 
 cb+=">";
 
-setHtml(top.chat.chanbut,cb);
+showChat(top.chat.chanbut,cb);
 
 oldchatx=0;oldrolex=0;oldsalex=0;oldclanx=0;
 
@@ -1737,9 +1737,8 @@ chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='0099DD'>"+
 
 }
 
-setHtml(top.chat.chatstr,chatstuff);
+showChat(top.chat.chatstr,chatstuff);
 
-chatsent=0;
 
 }
 
@@ -2106,9 +2105,6 @@ mx=enemyWaits;
 enemyWaits=mx;
 
 setHtml(top.toiminta.act_bstuff,ab);
-
-// the answer is there: Send need not wait for the next look at the chat
-top.chat.msg.btn_chat.disabled=false;
 
 fightdelay(tstatus);
 
@@ -2481,64 +2477,6 @@ if(foe>=0&&foe<tts.k.length) lastmonx=foe;
 tts.k.options.selectedIndex=lastmonx;
 
 }
-
-}
-
-function getnewchat(){
-
-if(top.checkLoginCookieForChat()){
-
-if(chatonly<50){
-
-if(chatsent==0){
-
-chatsent=1;
-
-chatonly++;
-
-top.chat.newchat.submit();
-
-setTimeout("cset0()",1000);
-
-}
-
-setTimeout("getnewchat()",cdel);
-
-}else{
-
-top.location.href=gUrl+"/game.php";
-
-alert("Please login again :)");
-
-}
-
-}else{
-
-alert('Logged out!');
-
-top.location.href=gUrl;}
-
-}
-
-function chatsend(){
-
-if(top.checkLoginCookieForChat()){
-
-if(chatsent==0){
-
-chatsent=1;
-top.chat.msg.k.value=chatmode;
-top.chat.msg.submit();
-
-setTimeout("cset0()",1000);
-
-}
-
-}else{
-
-alert('Logged out!');
-
-top.location.href=gUrl;}
 
 }
 
@@ -2975,20 +2913,6 @@ tcm.target.value="/m "+tname+": ";
 }
 
 tcm.target.focus();
-
-}
-
-function refdel(dx){
-
-cdel=dx*4000;
-
-}
-
-function cset0(){
-
-top.chat.msg.btn_chat.disabled=false;
-
-chatsent=0;
 
 }
 
@@ -3488,6 +3412,8 @@ foeChosen();
 
 if(top.checkLoginCookie()){
 
+lockHits();
+
 top.toiminta.stuph.submit();
 
 }
@@ -3610,11 +3536,11 @@ invlist=0,lhand=0,rhand=0,spellone=0,spelltwo=0,armor=0,accx=0,statmode=0,chatmo
 
 lastmon=0,lastmonx=0,lastfight=0,battlestr=".",actionmsg="x",actionmsg2="z",mnum=1,mlist=0;
 
-chatsize=0,chatr="x",rolesize=0,pmsize=0,salesize=0,clansize=0,chatsent=0;
+chatsize=0,chatr="x",rolesize=0,pmsize=0,salesize=0,clansize=0;
 
-duelnames=0,duelalign=0,duelid=0,chat1new=1,chat2new=1,chat3new=1,chat4new=1,chatonly=0;
+duelnames=0,duelalign=0,duelid=0,chat1new=1,chat2new=1,chat3new=1,chat4new=1;
 
-cdel=24000,drop_s=0,dx1=0,turns=0,tstatus=0;
+drop_s=0,dx1=0,turns=0,tstatus=0;
 
 hslist=0,hsdesc="",hsname="",hsname2="",h_status=0,h_flag="";
 
