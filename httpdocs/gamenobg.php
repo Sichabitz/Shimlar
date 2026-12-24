@@ -118,10 +118,10 @@ if (top != self) {
 	var dirs="<td align='right'><a href='javascript:top.mform(\"m\",3,0,0)'><img name='mW' border='0'></a></td><td align='center'><a href='javascript:top.mform(\"m\",2,0,0)'><img name='mS' border='0'></a></td><td align='left'><a href='javascript:top.mform(\"m\",4,0,0)'><img name='mE' border='0'></a></td></form></tr></table>";
 	function wm() {};
 	function zz() {};
+	// always in the same order: in 2007 they were shuffled against macros, and players took the wrong one
 	function strs() 
 	{
 		var strs_array = new Array(new Array(1,"+STR+"), new Array(2,"+DEX+"), new Array(3,"+NTL+"), new Array(4,"+WIS+"), new Array(5,"+VIT+"), new Array(6,"+ALL+"));
-		strs_array.sort(randOrd);
 		var strs = "";
 		for(i_str=0;i_str<6;i_str++) 
 		{

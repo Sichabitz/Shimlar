@@ -329,6 +329,15 @@ async function play(browser) {
       await p.press("chat", "text=Log In");
       await p.login();
       check("new player: starts at level 1", /level 1 .*Gold: 100 /.test(await p.text("invent")), await p.text("invent"));
+      // a new level: the stats are always in the same place
+      const orders = new Set();
+      for (let i = 0; i < 8; i++) {
+        await p.page.evaluate(() => { freelvl = 1; stuff_here = 0; upd_toiminta(); upd_level(); });
+        orders.add((await p.frame("toiminta").locator("a:text-matches('^\\\\+[A-Z]+\\\\+$')").allInnerTexts()).join(" "));
+      }
+      check("new player: the stats stay in the same order", same([...orders], ["+STR+ +DEX+ +NTL+ +WIS+ +VIT+ +ALL+"]), [...orders]);
+      await p.page.waitForTimeout(350); await p.fits("new level"); await p.shot("level");
+      await p.page.evaluate(() => { freelvl = 0; upd_level(); });
       // what the special squares show
       for (const [here, what] of [[1, "Shrine"], [3, "Magic Tower"], [4, "Bank"], [5, "Academy"]]) {
         await p.page.evaluate(h => { stuff_here = h; upd_toiminta(); }, here);
