@@ -4,7 +4,8 @@
 <META HTTP-EQUIV="cache-control" CONTENT="no-cache">
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE> Shimlar </TITLE>
-<script src="phone.js?3"></script>
+<script src="phone.js?4"></script>
+<script src="chat.js?1"></script>
 <script language="Javascript">
 if (top != self) {
 	top.location.href = self.location.href;
@@ -128,9 +129,9 @@ if (top != self) {
 	};
 	function c() {
 		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'>"+phoneCss()+"</head><body>" +			
-			"<center><font color='fffffa'><span id=chatres></span></font></center><table class='stack say' valign='center'><tr><td width='85%'><form method='POST' name=msg action='scx.php' target=arvot>"+
-			"<input type=text SIZE=70 MAXLENGTH=190 name=target value=''>"+lp()+"<input type=hidden name=k value='0'><input type=button value='Send' id=btn_chat name=btn_chat onclick='this.disabled=true;top.chatsend();'></td></form>"+
-			"<td><span id=chanbut></span></td></tr></table><table><tr><td class='chat'><span id=chatstr></span></td></tr></table>"+urls+"</tr></table><form method='POST' name=newchat action='cx.php' target=arvot2>"+lp()+"</form>"+
+			"<center><font color='fffffa'><span id=chatres></span></font></center><table class='stack say' valign='center'><tr><td width='85%'><form method='POST' name=msg action='scx.php' target=arvot3 onsubmit='top.chatsend();return false;'>"+
+			"<input type=text SIZE=70 MAXLENGTH=190 name=target value=''>"+lp()+"<input type=hidden name=k value='0'><input type=button value='Send' id=btn_chat name=btn_chat onclick='top.chatsend();'></td></form>"+
+			"<td><span id=chanbut></span></td></tr></table><table><tr><td class='chat'><span id=chatstr></span></td></tr></table>"+urls+"</tr></table>"+
 			"<form method='POST' name=xform action='main2.php' target=arvot>"+lp()+"<input type=hidden name=a value=''><input type=hidden name=k value=''><input type=hidden name=m value=''>"+
 			"<input type=hidden name=n value=''></form><script>document.body.background=top.bgpic[top.zone_bg[top.loc_zone]].src;<\/script></body></html>";
 	}

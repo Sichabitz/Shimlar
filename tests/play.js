@@ -392,10 +392,46 @@ async function play(browser) {
       }
       check("tablet: no popups", !p.dialogs.length, p.dialogs);
     })(),
+    (async () => { // chat while fighting; who only chats sees it soon, and stays where he reads
+      const p = new Player(browser, "chat", phone("Pixel 7"), "Chatty"), other = new Player(browser, "chat, other", { viewport: { width: 1280, height: 800 } }, "Listen");
+      await p.open(); await p.login(); await other.open(); await other.login();
+      const chat = p.frame("chat"), say = chat.locator("[name=target]"), send = chat.locator("#btn_chat");
+      const sees = (who, text) => who.frame("chat").locator(`#chatstr:has-text("${text}")`).waitFor({ timeout: 6000 }).then(() => true, () => false);
+      await p.fight();
+      // the second action waits for its turn on the server
+      const life = p.act("toiminta", "#btn_attack");
+      await p.until(async () => await p.frame("toiminta").locator("#btn_attack").isDisabled());
+      await p.shot("waiting");
+      check("chat: the attack is under way", await p.frame("toiminta").locator("#btn_attack").isDisabled());
+      check("chat: Send works while a fight is under way", await send.isEnabled());
+      check("chat: a locked button looks locked", await p.frame("toiminta").locator("#btn_attack").evaluate(e => !e.disabled || getComputedStyle(e).opacity < 0.6));
+      await say.fill("said in a fight"); await say.press("Enter");
+      check("chat: the box is free at once", await say.inputValue() == "", await say.inputValue());
+      await say.fill("typed meanwhile");
+      check("chat: Enter sends it", await sees(p, "said in a fight"));
+      const start = Date.now();
+      check("chat: others see it within seconds", await sees(other, "said in a fight") && Date.now() - start < 4500, Date.now() - start);
+      check("chat: the answer leaves the next line alone", await say.inputValue() == "typed meanwhile", await say.inputValue());
+      check("chat: the fight goes on", await life.then(() => true, () => false) && /You attack .*enemy for/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
+      await other.frame("chat").fill("[name=target]", "typing"); const steps = await other.page.evaluate(() => history.length);
+      await other.page.waitForTimeout(7000);
+      check("chat: reading adds no steps for Back", steps == await other.page.evaluate(() => history.length), steps);
+      check("chat: reading leaves the box alone", await other.frame("chat").inputValue("[name=target]") == "typing");
+      const at = await p.page.evaluate(() => {
+        const box = top.chat.chatstr, line = n => "line " + n + "<br>";
+        let all = ""; for (let i = 0; i < 40; i++) all += line(i);
+        showChat(box, all); box.scrollTop = 200; const was = box.scrollHeight - box.scrollTop;
+        showChat(box, line("new") + all); return [was, box.scrollHeight - box.scrollTop, box.scrollTop];
+      });
+      check("chat: who reads older lines stays there", at[2] > 200 && Math.abs(at[0] - at[1]) < 2, at);
+      check("chat: no popups", !p.dialogs.length && !other.dialogs.length, p.dialogs.concat(other.dialogs));
+    })(),
     (async () => { // the page with only the chat
       const p = new Player(browser, "just chat", phone("iPhone SE"), "Victor");
       await p.open("justchat.php"); await p.login(); await p.fits("chat");
       check("just chat: buttons", await p.frame("chat").locator("#chanbut input").count() >= 4);
+      await p.frame("chat").fill("[name=target]", "hello from just chat"); await p.press("chat", "#btn_chat");
+      check("just chat: a message", await p.frame("chat").locator('#chatstr:has-text("hello from just chat")').waitFor().then(() => true, () => false));
       await logout(p, "chat", "justchat.php");
     })(),
   ].map(t => t.catch(e => check("play", false, e.message.slice(0, 300)))));

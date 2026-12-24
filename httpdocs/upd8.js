@@ -151,7 +151,8 @@ function xA(chatr){
     top.chat.chatres.innerHTML="";
   }
   top.lastaction="h";
-  top.chat.msg.target.value="";
+  // a page from before chat.js does not have it
+  if(top.chatSent) top.chatSent(); else top.chat.msg.target.value="";
 }
 function c1(ms,nimi,tyyppi){
   top.chatgeneral[cx1]=ms;

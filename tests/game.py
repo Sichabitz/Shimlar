@@ -12,7 +12,8 @@ BASE = f"http://localhost:{PORT}/"
 PASSWORD = "secret-pass"
 # name: zone, x, y. Names without digits, as the game wants them.
 PLAYERS = {"Walka": (0, 5, 3), "Walkb": (38, 2, 3), "Walkc": (10, 6, 9), "Walkd": (10, 6, 9),
-           "Zappa": (16, 2, 2), "Victor": (0, 1, 1), "Richie": (0, 1, 1)}
+           "Zappa": (16, 2, 2), "Victor": (0, 1, 1), "Richie": (0, 1, 1),
+           "Chatty": (10, 6, 9), "Listen": (10, 6, 9)}
 http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 

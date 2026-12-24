@@ -18,8 +18,10 @@ if (window.parent==window) {
 	document.write("<meta name='viewport' content='width="+(MOBILE ? "device-width, initial-scale=1" : "1000")+"'>");
 }
 // the number: a phone keeps a file for a while, so change it with phone.css
+// in both versions a locked button looks locked, and tapping fast does not zoom in
 function phoneCss() {
-	return MOBILE ? "<link href='/phone.css?3' rel='stylesheet' type='text/css'>" : "";
+	return "<style>INPUT:disabled { opacity:.45; } INPUT, SELECT, A { touch-action:manipulation; }</style>"+
+		(MOBILE ? "<link href='/phone.css?3' rel='stylesheet' type='text/css'>" : "");
 }
 function isPhone() {
 	return MOBILE;
