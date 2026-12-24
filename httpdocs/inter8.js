@@ -2584,13 +2584,13 @@ function examine(exv){
 
 if(exv==1){
 
-ix=top.toiminta.sellitems.k.options.value;
+ix=top.toiminta.sellitems.k.value;
 
 exi=invlist[ix];
 
 }else if(exv==2){
 
-ix=top.toiminta.market1.k.options.value;
+ix=top.toiminta.market1.k.value;
 
 exi=invlist[ix];
 
