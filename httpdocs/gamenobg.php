@@ -5,15 +5,15 @@
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE> Shimlar </TITLE>
 <script language="Javascript">
-if (top.location.href != "http://www.shimlar.org/gamenobg.php") {
-  top.location.href = "http://www.shimlar.org/gamenobg.php";
+if (top != self) {
+	top.location.href = self.location.href;
 };
 	var login="",pword="",fsize=12;
 	function lp() 
 	{
 		if ((login=="")||(pword=="")) {
 			alert("Login or pass are empty");
-			top.location.href="http://www.shimlar.org/game.php";
+			top.location.href="/game.php";
 		} else {
 			return "<input type=hidden name=l value='"+login+"'><input type=hidden name=p value='"+pword+"'>";
 		}
@@ -41,14 +41,6 @@ if (top.location.href != "http://www.shimlar.org/gamenobg.php") {
 	function make_drop(a,b)
 	{
 		return "<option value=\""+a+"\">"+b+"</option>";
-	}
-		// browser detection
-	var browserName=navigator.appName; 
-	var browserVer=parseInt(navigator.appVersion); 
-	if ((browserName!="Microsoft Internet Explorer") || (browserVer>=5)) 
-	{
-		alert("You need Internet Explorer 5 or higher to play this game.");
-		top.location.href = "http://www.microsoft.com";
 	}
 </script>
 
@@ -108,7 +100,7 @@ if (top.location.href != "http://www.shimlar.org/gamenobg.php") {
 	var theDumbMods;
 	var showMac = false;
 	var version=29;
-	var gUrl="http://www.shimlar.org";
+	var gUrl="";
 	function strb() 
 	{
 		var strs_array = new Array(new Array("b","Deposit"), new Array("w","Withdraw"), new Array("b2","Deposit All"), new Array("w2","Withdraw All"));

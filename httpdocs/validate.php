@@ -13,7 +13,7 @@ if ((strlen($userid)>0) && (strlen($nr)>9)){
      			if ($this_ax_time==$nr) {
      				$query="update Players set lastaction='va',ax_time=now(),pstatus=1 where Id = $userid";
      				mysql_query($query);
-     				$output="Your character $this_name was validated.  You can now log in with $this_login and the password you have chosen.<br>Click <a href='http://www.shimlar.org' target='_self'>here</a> to go to the game.";
+     				$output="Your character $this_name was validated.  You can now log in with $this_login and the password you have chosen.<br>Click <a href='/' target='_self'>here</a> to go to the game.";
      			} else {
      				$query="update Players set banned=100 where Id = $userid";
      				mysql_query($query);

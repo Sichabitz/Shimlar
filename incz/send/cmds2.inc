@@ -83,7 +83,7 @@
               $chatresult="Click <a href='http://www.geocities.com/shimlarpguideline' target='_blank'>here</a> or/and <a href=\'http://shimrpguide.shadowwar.net\' target=\'_blank\'>here</a> for the Roleplay Guide</a>";
     break;
     case "help": //gives a link for manual
-              $chatresult="<a href='http://www.freewebs.com/mystshimlarguide/' target='_blank'>click here for Masmune Myst site</a> -- <a href='http://www.shimlar.org/manual.htm' target='_blank'>click here for Shimlar Manual</a>";
+              $chatresult="<a href='http://www.freewebs.com/mystshimlarguide/' target='_blank'>click here for Masmune Myst site</a> -- <a href='/manual.htm' target='_blank'>click here for Shimlar Manual</a>";
     break;
     case "sisco":
     case "lorda":

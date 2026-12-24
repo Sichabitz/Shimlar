@@ -4,7 +4,7 @@ require '../incz/mainx2.inc';
 
 global $HTTP_REFERER;
 
-$position = strpos($_SERVER['HTTP_REFERER'] , "http://www.shimlar.org/");
+$position = ownReferer();
 $doItAnyways = false;
 
 if (($doItAnyways==true) || ( $position !== false )) {
@@ -20,10 +20,10 @@ if (($doItAnyways==true) || ( $position !== false )) {
   print "<script language=\"javascript\">";
   mainproc($_POST["l"],$_POST["p"],$_POST["a"],$_POST["k"],$_POST["m"],$_POST["n"],$_POST["fonts"]);
  	$q_string = 'l=' . urlencode($_POST["l"]) . '&p=' . urlencode($_POST["p"]);
- 	print "if ( typeof(top.fightdelay2)==\"function\" ) { top.location.href=\"http://www.shimlar.org/error.php?" . htmlentities($q_string) . "&t=" . microtime() ."\"; }";
-  print "if ( typeof(top.makeDep1)==\"function\" ) { top.location.href=\"http://www.shimlar.org/error.php?" . htmlentities($q_string) . "&t=" . microtime() ."\"; }";
-  print "if ( typeof(window.goBank)==\"function\" ) { top.location.href=\"http://www.shimlar.org/error.php?" . htmlentities($q_string) . "&t=" . microtime() ."\"; }";
-  print "if ( typeof(top.goBank)==\"function\" ) { top.location.href=\"http://www.shimlar.org/error.php?" . htmlentities($q_string) . "&t=" . microtime() ."\"; }";
+ 	print "if ( typeof(top.fightdelay2)==\"function\" ) { top.location.href=\"/error.php?" . htmlentities($q_string) . "&t=" . microtime() ."\"; }";
+  print "if ( typeof(top.makeDep1)==\"function\" ) { top.location.href=\"/error.php?" . htmlentities($q_string) . "&t=" . microtime() ."\"; }";
+  print "if ( typeof(window.goBank)==\"function\" ) { top.location.href=\"/error.php?" . htmlentities($q_string) . "&t=" . microtime() ."\"; }";
+  print "if ( typeof(top.goBank)==\"function\" ) { top.location.href=\"/error.php?" . htmlentities($q_string) . "&t=" . microtime() ."\"; }";
   print "</script>";
   close_dbx();
 } else {

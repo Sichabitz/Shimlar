@@ -2,7 +2,7 @@
 include '../incz/constvars.inc'; 
 include '../incz/chatx.inc'; 
 global $HTTP_REFERER;
-$position = strpos($_SERVER['HTTP_REFERER'] , "http://www.shimlar.org/");
+$position = ownReferer();
 if ( $position !== false ) {
   init_dbx();
   $randomz = rand(1,50);

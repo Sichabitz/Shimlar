@@ -34,6 +34,7 @@
 
 		  $chatresult="You say to your leaders: $cinput";
 
+		}
 	} else {
 
 		$chatresult="You're not really in a clan?";

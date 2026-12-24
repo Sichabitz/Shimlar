@@ -5,15 +5,15 @@
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE> Shimlar </TITLE>
 <script language="Javascript">
-if (top.location.href != "http://www.shimlar.org/game.php") {
-	top.location.href = "http://www.shimlar.org/game.php";
+if (top != self) {
+	top.location.href = self.location.href;
 };
 	var login="", pword="", fsize=12;
 	function lp() 
 	{
 		if ((login=="")||(pword=="")) {
 			alert("Login or pass are empty");
-			top.location.href="http://www.shimlar.org/game.php";
+			top.location.href="/game.php";
 		} else {
 			return "<input type=hidden name=l value='"+login+"'><input type=hidden name=p value='"+pword+"'>";
 		}
@@ -31,14 +31,6 @@ if (top.location.href != "http://www.shimlar.org/game.php") {
 		fsize = Math.max(fsize,12);
 		fsize = Math.min(fsize,18);
 		return fsize;
-	}
-	// browser detection
-	var browserName=navigator.appName; 
-	var browserVer=parseInt(navigator.appVersion); 
-	if ((browserName!="Microsoft Internet Explorer") || (browserVer>=5)) 
-	{
-		alert("You need Internet Explorer 5 or higher to play this game.");
-		top.location.href = "http://www.microsoft.com";
 	}
 	function randOrd(a, b){
 		return (Math.round(Math.random())-0.5); 
@@ -108,7 +100,7 @@ if (top.location.href != "http://www.shimlar.org/game.php") {
 	var theDumbMods;
 	var showMac = false;
 	var version=29;
-	var gUrl="http://www.shimlar.org";
+	var gUrl="";
 	function strb() 
 	{
 		var strs_array = new Array(new Array("b","Deposit"), new Array("w","Withdraw"), new Array("b2","Deposit All"), new Array("w2","Withdraw All"));
@@ -136,8 +128,8 @@ if (top.location.href != "http://www.shimlar.org/game.php") {
 		}
 		return strs;
 	};
-	var oldmaterial = "<script language='javascript'>function keyWhat(e){if((event.ctrlKey) && (event.keyCode == 65)){ top.location.href=\"http://www.shimlar.org/error.php?l="+login+"&p="+pword+"\"; event.returnValue=false; } " +
-			"if((event.altKey)&&(event.keyCode==69)) { top.location.href=\"http://www.shimlar.org/error2.php?l="+login+"&p="+pword+"\"; event.returnValue=false; } }; document.onkeydown=keyWhat;<\/script>";
+	var oldmaterial = "<script language='javascript'>function keyWhat(e){if((event.ctrlKey) && (event.keyCode == 65)){ top.location.href=\"/error.php?l="+login+"&p="+pword+"\"; event.returnValue=false; } " +
+			"if((event.altKey)&&(event.keyCode==69)) { top.location.href=\"/error2.php?l="+login+"&p="+pword+"\"; event.returnValue=false; } }; document.onkeydown=keyWhat;<\/script>";
 	function c() {
 		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'></head><body>" +			
 			"<center><font color='fffffa'><span id=chatres></span></font></center><table valign='center'><tr><td width='85%'><form method='POST' name=msg action='scx.php' target=arvot>"+

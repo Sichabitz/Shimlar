@@ -5,15 +5,15 @@
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE>Shimlar (chat only)</TITLE>
 <script language="Javascript">
-if (top.location.href != "http://www.shimlar.org/justchat.php") {
-  top.location.href = "http://www.shimlar.org/justchat.php";
+if (top != self) {
+	top.location.href = self.location.href;
 };
 var login="", pword="", fsize=12;
 	function lp() 
 	{
 		if ((login=="")||(pword=="")) {
 			alert("Login or pass are empty");
-			top.location.href="http://www.shimlar.org/game.php";
+			top.location.href="/game.php";
 		} else {
 			return "<input type=hidden name=l value='"+login+"'><input type=hidden name=p value='"+pword+"'>";
 		}
@@ -22,14 +22,6 @@ var login="", pword="", fsize=12;
 		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'></head><body>"; 
 	}
 
-	// browser detection
-	var browserName=navigator.appName; 
-	var browserVer=parseInt(navigator.appVersion); 
-	if ((browserName!="Microsoft Internet Explorer") || (browserVer>=5)) 
-	{
-		alert("You need Internet Explorer 5 or higher to play this game.");
-		top.location.href = "http://www.microsoft.com";
-	}
 	function csInt() {
 		ChSum = parseInt(top.getCookie("fSize"));
 		if (isNaN(ChSum)) {
@@ -101,7 +93,7 @@ var login="", pword="", fsize=12;
 	var theDumbMods;
 	var showMac = false;
 	var version=29;
-	var gUrl="http://www.shimlar.org";
+	var gUrl="";
 	var urls="<table><tr><td><center><a href='faq.htm' target='_blank'>FAQ</a></td><td><center><a href='manual.htm' target='_blank'>Manual</a></td><td><center><a href='map.htm' target='_blank'>Outworld Map</a></td><td><center><a href='rules.htm' target='_blank'>Chat Rules</a></td><td><center><a href='tops.htm' target='_blank'>Top Lists</a></td><td><center><a href='topmod.htm' target='_blank'>Mods</a></td></tr><tr><td><center><b><a href='/donate/index.shtml' target='_blank'>Support the Game</a></b></td><td><center><a href='javascript:top.refdel(6)'>Average chat</a></td><td><center><a href='javascript:top.refdel(9)'>Slow chat</a></td><td><center><a href='javascript:top.refdel(3)'>Fast chat</a></td><td><center><i><a href='related.htm' target='_blank'>Related sites</a></i></td>";
 	var deletedCode = "<script language='javascript'>function keyWhat(e){ if(event.keyCode == 17){ alert('Not allowed.'); event.returnValue=false; } }; document.onkeydown=keyWhat;<\/script>";
 	function c() {

@@ -19,7 +19,7 @@ $rn2=$_POST["rn2"];
 $gn2=$_POST["gn2"];
 $statusType=$_POST["statusType"];
 
-if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3) && false){
+if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3)){
   if(cr_tarkista($newpl,1) && cr_tarkista($newpw,0) && cr_tarkista($newpw2,0) && cr_tarkista($maili,0) && cr_tarkista($newlogin,0)) {
     if ($newlogin != $newpl) {
     	$doContinue = true;
@@ -153,6 +153,10 @@ if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3) && false){
 (null,'$newpl','$newpw','$maili','',1,1,$zone,$newChannel,0,0,0,0,0,0,0,$fire_bonus,$cold_bonus,$air_bonus,$arcane_bonus,$sword_bonus,$axe_bonus,$staff_bonus,$mace_bonus,$armor_bonus,1,now(),'cr',now(),1,1,1,1,'".$_SERVER['REMOTE_ADDR']."',0,0,0,'$newlogin')";
             mysql_query($query2);
             $userid = mysql_insert_id();
+            if (getenv("SHIMLAR_AUTOVALIDATE")) {
+            	// no mail server: activate the character right away
+            	mysql_query("update Players set pstatus=1 where Id = $userid");
+            }
           
             $query4="Insert into Stats Values 
 ($userid,'$newpl',0,$rt,$r_str,$r_dex,$r_vit,$r_ntl,$r_wis,$r_vit,0,$newGold,0,1,$newLevel,0,0,1,0,0,now(),'',0,now(),now(),0,$stopSales,0,1080,$statusType,0)";
@@ -167,7 +171,7 @@ if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3) && false){
             $result=mysql_query($query5);
             extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");
                   
-            $link="http://www.shimlar.org/validate.php?u=$userid&nr=$tgt_ax_time";
+            $link="http://".$_SERVER["HTTP_HOST"]."/validate.php?u=$userid&nr=$tgt_ax_time";
             $subject = "Shimlar validation mail for character $newpl";
 						$message = "To validate your character, click $link or copy it to your browser.\r\n".
 							"Your login details after validation are $newlogin - $newpw.\r\n" .
@@ -179,7 +183,7 @@ if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3) && false){
        			"MIME-Version: 1.0\r\n" .
        			"Content-Type: text/html; charset=utf-8\r\n" .
        			"Content-Transfer-Encoding: 8bit\r\n\r\n";
-						mail($maili, $subject, $message, $headers); 
+						if (!getenv("SHIMLAR_AUTOVALIDATE")) mail($maili, $subject, $message, $headers); 
 		          
             crpage($newpl,$newlogin);
 

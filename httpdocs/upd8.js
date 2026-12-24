@@ -115,7 +115,7 @@ function xX (lastaction,statmode){
 function eX(errnum){
   switch(errnum){
   case(errnum==1||errnum==26||errnum==59):
-    top.location.href="http://www.shimlar.org";
+    top.location.href="/";
     break;
   case (errnum == 0):
     top.eraseLoginCookie();

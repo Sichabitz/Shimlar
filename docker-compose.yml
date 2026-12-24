@@ -1,0 +1,45 @@
+services:
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    image: shimlar
+    # Local only on purpose: see "Do not put this on the internet" in the README.
+    ports: ["127.0.0.1:${SHIMLAR_PORT:-8080}:80"]
+    environment: &env
+      SHIMLAR_DB_HOST: db
+      SHIMLAR_DB_USER: shimlar
+      SHIMLAR_DB_PASS: shimlar
+      # Skip the validation email. Set to "" if you configure a mail server.
+      SHIMLAR_AUTOVALIDATE: "1"
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+
+  jobs:
+    image: shimlar
+    build: { context: ., dockerfile: docker/Dockerfile }
+    command: shimlar-jobs
+    init: true
+    environment: *env
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+
+  db:
+    image: mariadb:10.6
+    # The code predates strict mode, utf8 defaults and case-sensitive table names.
+    command: --sql-mode="" --lower-case-table-names=1 --character-set-server=latin1 --collation-server=latin1_swedish_ci
+    environment:
+      MARIADB_DATABASE: shimlar_game
+      MARIADB_USER: shimlar
+      MARIADB_PASSWORD: shimlar
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      # TCP on purpose: the first-run init server only listens on the socket.
+      test: ["CMD", "mysqladmin", "ping", "-h127.0.0.1", "-ushimlar", "-pshimlar"]
+      interval: 3s
+      retries: 40
+    restart: unless-stopped
+
+volumes:
+  dbdata:

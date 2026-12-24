@@ -219,9 +219,9 @@ function HandOutTurns() {
 init_dbx();
 
 questproc($x);
-inschat("chat1","Shimlar","has new quests! Please <a href=\'http://www.shimlar.org/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
-inschat("chat3","Shimlar","has new quests! Please <a href=\'http://www.shimlar.org/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
-inschat("chat4","Shimlar","has new quests! Please <a href=\'http://www.shimlar.org/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
+inschat("chat1","Shimlar","has new quests! Please <a href=\'/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
+inschat("chat3","Shimlar","has new quests! Please <a href=\'/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
+inschat("chat4","Shimlar","has new quests! Please <a href=\'/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
 close_dbx();
   
 ?>

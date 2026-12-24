@@ -2,12 +2,13 @@
 
 /*$filename = "/home/shimlar/critical.inc";
 include($filename);*/
-$shim_user="shimlar";
-$shim_pass="WTF574Y!0Ut";
+$shim_host=getenv("SHIMLAR_DB_HOST") ? getenv("SHIMLAR_DB_HOST") : "localhost";
+$shim_user=getenv("SHIMLAR_DB_USER") ? getenv("SHIMLAR_DB_USER") : "shimlar";
+$shim_pass=getenv("SHIMLAR_DB_PASS");
 
 function init_dbx(){
-  global $dbx,$shim_user,$shim_pass;
-  $dbx=mysql_connect('localhost',$shim_user,$shim_pass);
+  global $dbx,$shim_host,$shim_user,$shim_pass;
+  $dbx=mysql_connect($shim_host,$shim_user,$shim_pass);
   if (!$dbx) {
   	die(print 'Could not connect: ' . mysql_error());
   }
@@ -19,6 +20,11 @@ function init_dbx(){
 function close_dbx(){
   global $dbx,$shim_user,$shim_pass;
   mysql_close($dbx);
+}
+// was this request sent from one of our own pages? (whatever the host name is)
+function ownReferer(){
+  $ref=isset($_SERVER["HTTP_REFERER"]) ? $_SERVER["HTTP_REFERER"] : "";
+  return (bool)preg_match("#^https?://".preg_quote($_SERVER["HTTP_HOST"],"#")."/#i",$ref);
 }
 function ep2($errnum){
   print "eX($errnum);\n";

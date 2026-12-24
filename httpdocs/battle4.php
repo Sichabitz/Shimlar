@@ -2,7 +2,7 @@
 include '../incz/constvars.inc';
 include '../incz/batx4.inc'; 
 global $HTTP_REFERER;
-$position = strpos($_SERVER['HTTP_REFERER'] , "http://www.shimlar.org/");
+$position = ownReferer();
 if ( $position !== false ) {
   init_dbx();
   sleep(1);

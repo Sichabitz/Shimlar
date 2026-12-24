@@ -1,0 +1,2 @@
+# must keep unix line endings, also on Windows checkouts
+docker/* text eol=lf

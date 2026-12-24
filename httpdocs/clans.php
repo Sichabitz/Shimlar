@@ -2,6 +2,8 @@
 
 include '../incz/constvars.inc'; 
 init_dbx();
+$cx=$_REQUEST["cx"];
+if (!tarkista($cx)) $cx="all";
 if($cx=="") {
   $cx="all";
 }
