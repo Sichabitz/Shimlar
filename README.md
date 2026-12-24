@@ -46,6 +46,8 @@ text are replaced by hashes. Make a copy first if you care about it: this cannot
    server: it is only for creating an empty game. Use PHP 8.2 or newer, on Apache (`.htaccess` is needed).
 3. Copy `incz/config.example.php` to `incz/config.local.php` and fill in the database name, user and password.
    The game only uses the database named there, and does not start without a name.
+   Without a 2007 database: make a new, empty one and import `db/01-schema.sql`, then `db/02-data.sql`, with
+   `SET SESSION sql_mode='';` in front. Databases of later versions of Shimlar do not work and are refused.
 4. Look, without changing anything: `php incz/upgrade.php`. It shows which database it found, how many characters
    are in it, and what is missing.
 5. If that is the right one: `php incz/upgrade.php apply`. It adds three tables and replaces plain text passwords
