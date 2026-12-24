@@ -10,17 +10,17 @@ init_dbx();
   	print "</script>";
   }
   print "<script language=\"javascript\">";
-$newpl=ucwords(trim($_POST["newpl"]));
-$newlogin=ucwords(trim($_POST["newlogin"]));
-$maili=str_replace("www.", "", $_POST["maili"]);
-$newpw=$_POST["newpw"];
-$newpw2 = $_POST["newpw2"];
-$rn2=$_POST["rn2"];
-$gn2=$_POST["gn2"];
-$statusType=$_POST["statusType"];
+$newpl=ucwords(trim(post("newpl")));
+$newlogin=ucwords(trim(post("newlogin")));
+$maili=trim(post("maili"));
+$newpw=post("newpw");
+$newpw2 = post("newpw2");
+$rn2=num(post("rn2"));
+$gn2=max(0,num(post("gn2")));
+$statusType=num(post("statusType"))==1 ? 1 : 0;
 
-if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3)){
-  if(cr_tarkista($newpl,1) && cr_tarkista($newpw,0) && cr_tarkista($newpw2,0) && cr_tarkista($maili,0) && cr_tarkista($newlogin,0)) {
+if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($newlogin)>3) && (strlen($newlogin)<21)){
+  if(nameAllowed($newpl) && cleanName($newlogin,true) && emailOk($maili)) {
     if ($newlogin != $newpl) {
     	$doContinue = true;
     	$newChannel=0;
@@ -110,7 +110,7 @@ if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3)){
       if (($doContinue)&&($result==TRUE and mysql_num_rows($result)==1 )) {
       	// there is a player with these details in the reservation table, let's now verify the rest
       	extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");
-      	if (($tgt_Password == $newpw) && ($tgt_Login == $newlogin)) {
+      	if (password_verify($newpw,$tgt_Password) && ($tgt_Login == $newlogin)) {
       		$doContinue = true;
       		$newChannel=$tgt_Channels;
       		// for mods
@@ -137,7 +137,7 @@ if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3)){
       
       if ($doContinue){
         if($newpw==$newpw2) {
-          if(strlen($newpw)>3) {
+          if(($pwerror=passwordError($newpw))==0) {
             if($rn2 < 0 || $rn2 > 8) {
               $rn2=0;
             }
@@ -150,7 +150,7 @@ if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3)){
             $newpl = better_ucwords($newpl);
           
             $query2="Insert into Players Values 
-(null,'$newpl','$newpw','$maili','',1,1,$zone,$newChannel,0,0,0,0,0,0,0,$fire_bonus,$cold_bonus,$air_bonus,$arcane_bonus,$sword_bonus,$axe_bonus,$staff_bonus,$mace_bonus,$armor_bonus,1,now(),'cr',now(),1,1,1,1,'".$_SERVER['REMOTE_ADDR']."',0,0,0,'$newlogin')";
+(null,'$newpl','".hashPassword($newpw)."','$maili','',1,1,$zone,$newChannel,0,0,0,0,0,0,0,$fire_bonus,$cold_bonus,$air_bonus,$arcane_bonus,$sword_bonus,$axe_bonus,$staff_bonus,$mace_bonus,$armor_bonus,1,now(),'cr',now(),1,1,1,1,'".$_SERVER['REMOTE_ADDR']."',0,0,0,'$newlogin')";
             mysql_query($query2);
             $userid = mysql_insert_id();
             if (getenv("SHIMLAR_AUTOVALIDATE")) {
@@ -166,29 +166,17 @@ if ((strlen($newpl)>3) && (strlen($maili)>6) && (strlen($newlogin)>3)){
 ($userid,'$newpl',1000000,5000000,$newOrb,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,$newOrbEquip,0,0)";
             mysql_query($query3);
           
-            // send email in the background
-            $query5="select UNIX_TIMESTAMP(ax_time) as ax_time from Players where Id = $userid";
-            $result=mysql_query($query5);
-            extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");
-                  
-            $link="http://".$_SERVER["HTTP_HOST"]."/validate.php?u=$userid&nr=$tgt_ax_time";
-            $subject = "Shimlar validation mail for character $newpl";
-						$message = "To validate your character, click $link or copy it to your browser.\r\n".
-							"Your login details after validation are $newlogin - $newpw.\r\n" .
-							"Do NOT reply to this message.\r\n" .
-							"\r\n" .
-							"Lord A";
-						$headers = "From: lorda@pandora.be\r\n" .
-       			"X-Mailer: PHP/" . phpversion() . "\r\n" .
-       			"MIME-Version: 1.0\r\n" .
-       			"Content-Type: text/html; charset=utf-8\r\n" .
-       			"Content-Transfer-Encoding: 8bit\r\n\r\n";
-						if (!getenv("SHIMLAR_AUTOVALIDATE")) mail($maili, $subject, $message, $headers); 
-		          
+            if (!getenv("SHIMLAR_AUTOVALIDATE")) {
+              // clanfix.php removes characters that are not validated in 5 days
+              $link=siteUrl()."/validate.php?u=$userid&t=".mailToken($userid,"validate",5*24);
+              sendMail($maili,"Shimlar validation mail for character $newpl",
+                "To validate your character, open this link:\r\n$link\r\n\r\nYour login name is $newlogin.");
+            }
+
             crpage($newpl,$newlogin);
 
           } else {
-            ep2(5);
+            ep2($pwerror);
           }
         } else {
           ep2(21);
@@ -212,73 +200,17 @@ function crpage($crname,$crlogin) {
 }
 
 function better_ucwords($string) {
-   $string = ucwords($string);
-   $string = preg_replace('#[\\/][a-z]#e', "strtoupper('$0')", $string);
-   return $string;
+  return ucwords($string);
 }
 
-function cr_tarkista($jono,$x) {
-  $jono=strtolower($jono);
-  if(strstr($jono,"\""))
-    return 0;
-  if(strstr($jono,"\'"))
-    return 0;
-  if(strstr($jono,"\\"))
-    return 0;
-  if(strstr($jono,"<"))
-    return 0;
-  if(strstr($jono,">"))
-    return 0;
-  if(strstr($jono,"&"))
-    return 0;
-  if(strstr($jono,"/"))
-    return 0;
-  if(strstr($jono,"%"))
-    return 0;
-  if(strstr($jono,"`"))
-    return 0;
-  if(strstr($jono,"´"))
-    return 0;
-  for($i=123;$i<256;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=0;$i<32;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=33;$i<46+$x*2;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=58;$i<64;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=91;$i<95;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-
-  if(strstr($jono,"fuck") || strstr($jono,"shit") || strstr($jono,"bitch") || 
-			strstr($jono,"vittu") || strstr($jono,"  ") || strstr($jono,"shimlar") ||
-	(strtoupper($jono)=="SLESAI") || 
-	(strtoupper($jono)=="JACK HANDY") || 
-	(strtoupper($jono)=="OZZYOLE" ) || 
-	(strtoupper($jono)=="SOULLESS KILLER") ||
-	(strtoupper($jono)=="KARI") ||
-	(strtoupper($jono)=="GRILAK") ||
-	(strtoupper($jono)=="BLIND_ANJEL") ||
-	(strtoupper($jono)=="NIGHTDEMON") ||
-	(strtoupper($jono)=="KRAGG THE GRIMM") || 
-	(strtoupper($jono)=="THERETURNOFKITYOMAN") ||
-	(strtoupper($jono)=="KOEN") ||
-	(strtoupper($jono)=="K0EN") ||
-	(strtoupper($jono)=="MICHEAL")){
-    return 0;
-  }
-return 1;
+// it ends up between quotes in a query and in a mail header
+function emailOk($mail) {
+  return strlen($mail) <= 60 && filter_var($mail, FILTER_VALIDATE_EMAIL) && preg_match('/^[A-Za-z0-9._%+@-]+$/D', $mail);
 }
 
+function nameAllowed($name) {
+  $taken=array("SLESAI","JACK HANDY","OZZYOLE","SOULLESS KILLER","KARI","GRILAK","BLIND_ANJEL","NIGHTDEMON",
+    "KRAGG THE GRIMM","THERETURNOFKITYOMAN","KOEN","K0EN","MICHEAL");
+  return cleanName($name) && stripos($name,"shimlar")===false && !in_array(strtoupper($name),$taken);
+}
 ?>
-

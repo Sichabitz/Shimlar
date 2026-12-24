@@ -520,7 +520,7 @@ function getRndSeq() {
       $exp_bonus+=gemgold($gz)*2;
     break;
     case 21:
-      $initb+=gemgold(gz)*5;
+      $initb+=gemgold($gz)*5;
     break;
     }
   }

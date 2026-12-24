@@ -23,23 +23,45 @@ If port 8080 is taken: `SHIMLAR_PORT=8090 docker compose up -d`.
 | Stop, keep characters | `docker compose down` |
 | Wipe everything and start over | `docker compose down -v` |
 | See errors | `docker compose logs web` |
-| Database prompt | `docker compose exec db mysql -ushimlar -pshimlar shimlar_game` |
+| Database prompt | `docker compose exec db mariadb -ushimlar -pshimlar shimlar_game` |
+| Forgot a password | `docker compose exec web php /var/www/shimlar/incz/setpassword.php "Character Name"` |
+
+The last one shows the login name and sets a new random password. If you have a mail server, "Forgot Password?"
+on the login page does the same with a link (set `SHIMLAR_URL` to the address of your game).
 
 Useful at the database prompt:
 
     -- make yourself an archwizard (log in again afterwards; chat also needs level 25)
     update Players set channels=20 where name='Yourname';
-    -- forgot a password (recovery needs mail)
-    select login, password from Players where name='Yourname';
-    -- "banned" after 10 wrong passwords (in Docker all players share one IP)
+    -- undo a ban, and an IP ban (in Docker all players share one IP: /sban locks everybody out)
+    update Players set banned=0 where name='Yourname';
     delete from Ipban;
 
-### Do not put this on the internet
-It is 2007 code: plain text passwords, SQL injection, `eval`-style page updates, and PHP 5.6, which no
-longer gets security fixes. That is why docker-compose.yml only listens on 127.0.0.1.
-The container also refuses to serve `httpdocs/toolz/` (player deletion with no login), the phpinfo
-pages, `!vitals.php` (hangs the browser) and `login.htm`, which redirects to a fake eBay sign-in page
-and looks like the leftovers of a break-in.
+An existing database is brought up to date when the web container starts. Passwords in it that were still plain
+text are replaced by hashes. Make a copy first if you care about it: this cannot be undone.
+
+### Security
+What was wrong with the 2007 code, and what happens now:
+
+| Then | Now |
+|---|---|
+| Passwords stored, emailed, logged and sent with every click as plain text | Stored as hashes; the browser gets a random session token that ends after 12 idle hours |
+| SQL injection and script injection through form fields, chat, cookies and links | Input is checked in one place (`incz/auth.inc`) before it reaches a query or a page |
+| `/jae` in chat made a character with one particular name administrator | Removed |
+| Anybody could get another player banned, or banned by guessing their password | Wrong passwords only make you wait 15 minutes; forged requests are just refused |
+| PHP 5.6 and MariaDB 10.6, without security updates | PHP 8.4 and MariaDB 11.4 |
+| Player deletion, phpinfo, quest generator and a fake eBay sign-in redirect on the website | Deleted (they are still in the git history) |
+
+It still only listens on 127.0.0.1, and that is the best place for it. Before you open it to others:
+
+* put it behind a web server with HTTPS, because passwords are typed into a plain HTTP page here;
+* let that server pass on the visitor's address (mod_remoteip), or all players count as one IP;
+* choose a database password: `SHIMLAR_DB_PASS=... docker compose up -d` before the first start;
+* set `SHIMLAR_AUTOVALIDATE` to "" and configure mail, or anybody can make any number of characters;
+* look at `httpdocs/donate/`: it still sends money to the PayPal account of the people who ran the game in 2007.
+
+Houses and kingdoms can show an image from any web address, as in the original. The owner of that address
+can see the IP address of whoever looks at it.
 
 ### What is original and what is not
 The database was never published, so `db/` was rebuilt:
@@ -52,8 +74,9 @@ The database was never published, so `db/` was rebuilt:
 
 Changes in `db/` only take effect on a fresh database (`docker compose down -v`).
 
-The code itself was changed as little as possible: links and checks tied to www.shimlar.org and to
-Internet Explorer, database settings from the environment, registration switched back on, and a few bugs.
+The game rules were left alone. What changed in the code: links and checks tied to www.shimlar.org and to
+Internet Explorer, database settings from the environment, registration switched back on, the security fixes
+above, support for PHP 8, and a few bugs.
 
 HOW TO RESET / INSTALL
 ----------------------

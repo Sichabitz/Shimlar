@@ -13,7 +13,7 @@
 CREATE TABLE Players (
   Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(20) NOT NULL,
-  password VARCHAR(20) NOT NULL,
+  password VARCHAR(255) NOT NULL,
   email VARCHAR(60) NOT NULL DEFAULT '',
   surname VARCHAR(20) NOT NULL DEFAULT '',
   loc_x INT NOT NULL DEFAULT 1,
@@ -342,7 +342,7 @@ CREATE TABLE Login (
 
 CREATE TABLE Reservation (
   Name VARCHAR(20) NOT NULL,
-  Password VARCHAR(20) NOT NULL,
+  Password VARCHAR(255) NOT NULL,
   Login VARCHAR(20) NOT NULL,
   Channels INT NOT NULL DEFAULT 0
 );
@@ -420,4 +420,27 @@ CREATE TABLE chat4 (
   msgname VARCHAR(60) NOT NULL DEFAULT '',
   msgtxt TEXT NOT NULL,
   msgtype INT NOT NULL DEFAULT 0
+);
+
+-- Not in the original. incz/upgrade.php creates these on older databases.
+CREATE TABLE Sessions (
+  token CHAR(64) NOT NULL PRIMARY KEY COMMENT 'sha256 of what the browser has',
+  Id INT NOT NULL,
+  seen INT NOT NULL,
+  KEY Id (Id)
+);
+
+CREATE TABLE MailTokens (
+  token CHAR(64) NOT NULL PRIMARY KEY COMMENT 'sha256 of what was emailed',
+  Id INT NOT NULL,
+  kind VARCHAR(10) NOT NULL,
+  expires INT NOT NULL,
+  KEY Id (Id)
+);
+
+CREATE TABLE LoginFail (
+  Id INT NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  failed INT NOT NULL,
+  KEY ip (ip)
 );

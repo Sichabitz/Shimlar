@@ -579,7 +579,7 @@ function rb(xn){
   return xs;
 }
 pname="",lastname="",lastaction="",mx=1,fmt=1,opname=""; //bdelay=0,
-str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=0;
+str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=["?","?","?","?","?","?","?","?","?","?"];
 race=".",lvl=0,freelvl=0,exp=0,loc_x=0,loc_y=0,loc_zone=0,nxlvl=0,alignx=0;
 zone_here=0,stuff_here=0,max_eq=0,max_wep=0,max_spells=0;
 zkoko=0,zshop=0,zshrine=0,zmage=0,zbank=0,zexit=0,zhunt=0,zbname="";

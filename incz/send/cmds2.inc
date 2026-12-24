@@ -80,17 +80,10 @@
               $chatresult=date("D j M G:i:s");
     break;
     case "helprp": //gives a link for manual rp guideline
-              $chatresult="Click <a href='http://www.geocities.com/shimlarpguideline' target='_blank'>here</a> or/and <a href=\'http://shimrpguide.shadowwar.net\' target=\'_blank\'>here</a> for the Roleplay Guide</a>";
+              $chatresult="<a href='/rpguide.htm' target='_blank'>Click here for the Roleplay guide</a>.";
     break;
     case "help": //gives a link for manual
-              $chatresult="<a href='http://www.freewebs.com/mystshimlarguide/' target='_blank'>click here for Masmune Myst site</a> -- <a href='/manual.htm' target='_blank'>click here for Shimlar Manual</a>";
-    break;
-    case "sisco":
-    case "lorda":
-    case "gilian":
-    case "lobo":
-    case "morph": //Contact the crew link
-              $chatresult="<a href='http://www.sofia.be/galatai/contact.asp' target='_blank'>Click here to contact Shimlar Administration.</a>";
+              $chatresult="<a href='/manual.htm' target='_blank'>click here for Shimlar Manual</a> -- <a href='/faq.htm' target='_blank'>click here for the FAQ</a>";
     break;
     case "newrp ": //sends rp guideline address to a player(modaction)
     require_once "newrp.inc";
@@ -164,9 +157,6 @@
     break;
     case "pk":
     require_once "nextpk.inc";
-    break;
-    case "jae":
-    require_once "jae.inc";
     break;
     case "norp ":
     require_once "blockrp.inc";

@@ -128,8 +128,6 @@ if (top != self) {
 		}
 		return strs;
 	};
-	var oldmaterial = "<script language='javascript'>function keyWhat(e){if((event.ctrlKey) && (event.keyCode == 65)){ top.location.href=\"/error.php?l="+login+"&p="+pword+"\"; event.returnValue=false; } " +
-			"if((event.altKey)&&(event.keyCode==69)) { top.location.href=\"/error2.php?l="+login+"&p="+pword+"\"; event.returnValue=false; } }; document.onkeydown=keyWhat;<\/script>";
 	function c() {
 		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'></head><body>" +			
 			"<center><font color='fffffa'><span id=chatres></span></font></center><table valign='center'><tr><td width='85%'><form method='POST' name=msg action='scx.php' target=arvot>"+

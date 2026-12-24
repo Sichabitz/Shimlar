@@ -3,27 +3,19 @@
 $btlstr="";$damage=0;
 
 function batproc($l,$p,$a,$k,$m){
-
-global $REMOTEADDR,$REQUESTURI,$btlstr,$damage,$lastmon,$lvl,$spec_ma;
+global $REMOTEADDR,$btlstr,$damage,$lastmon,$lvl,$spec_ma;
 $REMOTEADDR = $_SERVER['REMOTE_ADDR'];
-$REQUESTURI = $_SERVER['REQUEST_URI'];
-if($REMOTEADDR==""){
- $REMOTEADDR=$l;
-}
-
-if(is_numeric($l) && $REQUESTURI=="/battle4.php"){
-
-	if(tarkista($p) && tarkista($a) && tarkista($m) && $k != -1){
+$l=sessionPlayer($l,$p);
+if($l==0) return;
+$k=num($k);
+if(in_array($a,array("n","d","f","c")) && tarkista($m) && $k>=0){
 		$fmt=1;$kd_tax=0;$action=$a;
 		$query="Lock Tables Players WRITE,Stats WRITE,Inventory WRITE,Zones WRITE,Messages WRITE,Quests WRITE,Races WRITE,Hunts WRITE,chat1 WRITE,chat4 WRITE,Clans WRITE,Kingdoms WRITE,Modactions WRITE,PKTag READ, PKLog WRITE";
 		mysql_query($query);
-		
-		$query="Select Id,password,loc_zone,loc_x,loc_y,lastaction,banned,name as pname from Players where Id = $l";
+		$query="Select Id,loc_zone,loc_x,loc_y,lastaction,banned,name as pname from Players where Id = $l";
 		if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
 			extract(mysql_fetch_array($result));
-			
-			if($p==$password && $banned !=100){
-				srand(make_seed());
+			if($banned !=100){
 				$bdelay=0;$aika=100;$lastfight=0;$x=0;$y=0;$special1=0;$drop_bonus=0;
 				
 				$query="Select freelvl,lvl,exp,fmt,status,turns,tstatus,health,e_health,gold,align from Stats where Id=$Id";
@@ -103,48 +95,15 @@ if(is_numeric($l) && $REQUESTURI=="/battle4.php"){
 				print "x2($lastmon,$lastfight,\"$oppname\",\"$btlstr\");";
 				print "xX(\"$action\",0);";
 			
-			}else if($p !=$password){
-				++$wrong_pw;
-				$l = tarkista(getName($l));
-				$query="Update Players set wrong_pw=$wrong_pw where name='$l'";
-				mysql_query($query);
-			
-				if($wrong_pw>9){
-					$ip=$REMOTEADDR;
-					if($ip !=''){
-						$query="Insert into Ipban values('$ip',now(),'$l')";
-						mysql_query($query);
-						$query="Update Players set wrong_pw=0 where name='$l'";
-						mysql_query($query);
-					}else{
-						print "javascript:alert(\"Stop guessing passwords, your IP will be banned.\");\n";
-					}
-				}
-				ep2(0);
-			
-			}else if($banned==100){
+			}else{
 				ep2(1);
 			}
 		}else{
 			ep2(2);
 		}
-	}else{
-		ep2(3);
-	}
-}else if(strlen($l)<4){
-	ep2(4);
-}else if($REQUEST_URI!="/battle4.php"){
-	ep2(38);
+}else{
+	ep2(3);
 }
 	usleep(1500000);
 }
-
-function make_seed(){
-
-  list($usec,$sec)=explode(' ',microtime());
-
-  return(float) $sec +((float) $usec * 100000);
-
-}
-
 ?>

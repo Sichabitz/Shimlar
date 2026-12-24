@@ -43,7 +43,19 @@ else{
 }
 }
 function eX(errnum){
-    alert(top.ob(top.va[errnum]));
+  alert(top.ob(top.va[errnum]));
+  switch(errnum){
+  case 0:
+    top.eraseLoginCookie();
+    break;
+  case 1:
+  case 26:
+  case 59:
+  case 92:
+    top.eraseLoginCookie();
+    top.location.href=top.location.pathname;
+    break;
+  }
 }
 function Z(){
   top.chatsize=cx1;

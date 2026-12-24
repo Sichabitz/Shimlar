@@ -1,75 +1,71 @@
 <?php
-function mainproc($l,$p,$a,$k,$m,$n,$fontsize){
-  global $on_limit,$REMOTEADDR,$REQUESTURI;
+function mainproc($l,$p,$a,$k,$m,$n){
+  global $REMOTEADDR,$token;
   $REMOTEADDR = $_SERVER['REMOTE_ADDR'];
-  $REQUESTURI = $_SERVER['REQUEST_URI'];
-  if($REMOTEADDR==""){
-    $REMOTEADDR="0";
+  if($a=="o"){
+    // login: $l is the login name, $p the password and $k a new password, if any
+    $pid=loginPlayer($l,$p,$k);
+    $k="";
+  }else{
+    // everything else: $l is the player's Id and $p the token from startSession()
+    $pid=sessionPlayer($l,$p);
+    $token=$p;
   }
-  if($REQUESTURI=="/main2.php"){
-    if(tarkista($l) && tarkista($p) && tarkista($a) && tarkista($k) && tarkista($m) && tarkista($n)){
-      $loginok = true;
-      if($a=="o"){
-        $loginok = false;
-        $query="Select banned_ip from Ipban where banned_ip='$REMOTEADDR' limit 1";
-        $result=mysql_query($query);
-        if($result==TRUE and mysql_num_rows($result)==0){
-          $pid = getIdByLogin($l);
-          if ($pid != -1) {
-            $l = (int)$pid;
-            $loginok = true;            
-          }          
-        }
-      }
-      
-      if(($loginok) && (is_numeric($l))){
-        $query="Select p.name as nimi,p.password,p.channels,p.banned,p.wrong_pw,i.checked,p.Id,p.pstatus from Players p, Inventory i where p.Id=$l and p.Id=i.Id";
-        if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
-          extract(mysql_fetch_array($result));
-          if($p==$password && $banned !=100 && $pstatus !=0){
-            srand(make_seed());
-            valmista_stats($Id,$nimi,$a,$k,$m,$n);
-          }else if($p !=$password){
-            ++$wrong_pw;
-            sqlP(wrong_pw,$wrong_pw,$Id);
-            if($wrong_pw>9){
-              $ip=$REMOTEADDR;
-              if($ip !=''){
-                $query="Insert into Ipban values('$ip',now(),'$nimi')";
-                mysql_query($query);
-                sqlP(wrong_pw,0,$Id);
-              }else {
-                myPrint("alert(\"Stop guessing passwords,your IP will be banned.\");\n");
-              }
-            }
-            ep2(0);
-          }else if($banned==100){
-            ep2(1);
-          }else if($pstatus==0){
-            ep2(68);
-          }
-        }else {
-          ep2(2);
-        }
-      }else {
-      	if ($loginok) {
-        	ep2(26);
-        } else {
-        	ep2(69);
-        }
-      }
-    }else {
-      ep2(3);
+  if($pid==0) return;
+  if(!preg_match('/^[a-z][a-z0-9]?$/D',$a) || !tarkista($k) || !tarkista($m) || !tarkista($n)){
+    ep2(3);
+    return;
+  }
+  $row=sqlRow("select name,banned,pstatus from Players where Id=?",array($pid));
+  if($row["banned"]==100){
+    ep2(1);
+  }else if($row["pstatus"]==0){
+    ep2(68);
+  }else{
+    // What is not text in the list below ends up in queries as a number.
+    // (amounts in b, w, x and k2 can be like 10k or 2m: bankfix() makes those a number)
+    $text=array("b"=>"k","w"=>"k","x"=>"km","i"=>"k","k2"=>"mn","h6"=>"k","h7"=>"k","h8"=>"k",
+      "c1"=>"k","c2"=>"k","c3"=>"k","c4"=>"k","d4"=>"k","d5"=>"k");
+    $fields=isset($text[$a]) ? $text[$a] : "";
+    if(strpos($fields,"k")===false) $k=num($k);
+    if(strpos($fields,"m")===false) $m=num($m);
+    if(strpos($fields,"n")===false) $n=num($n);
+    if($a=="o"){
+      $token=startSession($pid);
     }
-  }else if(! (is_numeric($l))){
-    ep2(4);
-  }else if($REQUESTURI!="/main2.php"){
-    ep2(38);
+    valmista_stats($pid,$row["name"],$a,$k,$m,$n);
   }
 }
-
-function valmista_stats ($pid,$pname,$action,$c1,$c2,$c3){
+// the player's Id, or 0 after printing why not
+function loginPlayer($login,$password,$newpassword){
   global $REMOTEADDR;
+  if(sqlRow("select banned_ip from Ipban where banned_ip=? limit 1",array($REMOTEADDR))){
+    ep2(69);
+    return 0;
+  }
+  $pid=max(0,getIdByLogin($login));
+  if(tooManyTries($pid,$REMOTEADDR)){
+    ep2(93);
+    return 0;
+  }
+  noteTry($pid,$REMOTEADDR);
+  if(!passwordOk($pid,$password)){
+    ep2(0);
+    return 0;
+  }
+  forgetTries($pid,$REMOTEADDR);
+  if($newpassword!=""){
+    if($error=passwordError($newpassword)){
+      ep2($error);
+    }else{
+      setPassword($pid,$newpassword);
+      myPrint("mX(12);");
+    }
+  }
+  return $pid;
+}
+function valmista_stats ($pid,$pname,$action,$c1,$c2,$c3){
+  global $REMOTEADDR,$token;
   $REMOTEADDR=$_SERVER['REMOTE_ADDR'];
   $query="Lock Tables Players WRITE,Modactions WRITE,Stats WRITE,Inventory WRITE,Zones WRITE,Housing WRITE,Messages WRITE,Transfers WRITE,Market WRITE,Quests WRITE,Races WRITE,Hunts WRITE,Clans WRITE,Kingdoms WRITE,chat4 WRITE, PKLog READ";
   mysql_query($query);
@@ -85,7 +81,7 @@ if($action=="o"||$action=="r"||$action=="he"||$action=="v"||$action=="nc"||$acti
   $rname=$rnamea[$race];
 }
 if($action=="o"||$action=="a"||$action=="nc"||$action=="pr"){
-  $query="Select password,surname,fire_m,cold_m,air_m,arcane_m,sword_m,axe_m,staff_m,mace_m,armor_m,double_m from Players where Id = $pid";
+  $query="Select surname,fire_m,cold_m,air_m,arcane_m,sword_m,axe_m,staff_m,mace_m,armor_m,double_m from Players where Id = $pid";
   $result=mysql_query($query);extract(mysql_fetch_array($result));
 }
 if($action=="o"||$action=="h2"||$action=="h3"||$action=="u"||$action=="s"||$action=="k3"||$action=="k2"||$action=="e"||$action=="q2"||$action=="q"||$action=="gp"||$action=="my"||$action=="nc"){
@@ -128,17 +124,7 @@ if($action=="o"||$action[0]=="c"||$action[0]=="d"||$action=="pr"){
 $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   $query="Update Players set lastaction='$action',ax_time=now() where Id = $pid";
   mysql_query($query);
-  if($action=="o" && $c1 !=""){
-    if(strlen($c1)<4){
-      ep2(5);
-    }else if(strlen($c1)>10){
-      ep2(6);
-    }else {
-      myPrint("mX(12);");
-      $password=$c1;
-      sqlP(password,$c1,$pid);
-    }
-  }else if($action=="m"){
+  if($action=="m"){
   	if($e_health==0 || $health==0)
   	{
     	if($c1==1){
@@ -355,7 +341,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     	{
       	if($howned==1 && $gold>=20000000){
         	$gold-=20000000;
-        	sqlS(gold,$gold,$pid);
+        	sqlS("gold",$gold,$pid);
         	$query="Insert into Housing values($pid,null,'$pname','',$loc_x*10+$loc_y,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,'','')";
         	mysql_query($query);
         	$hslist=array(0,0,0,0,0,0,0,0,0,0);$hi_max=10;
@@ -412,8 +398,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   }else if($action=="h6"){
     if($stuff_here==8 && $howned==2 && $hint==$pid && ($h_status%8)>=4){
       $h_desc=$c1;
-      if (cr_tarkista($h_desc,1,false)) {
-        sqlH(h_desc,$h_desc,$loc_x*10+$loc_y);
+      if (cleanName($h_desc)) {
+        sqlH("h_desc",$h_desc,$loc_x*10+$loc_y);
       } else {
       	ep2(65);
       }
@@ -421,8 +407,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   }else if($action=="h7"){
     if($stuff_here==8 && $howned==2 && $hint==$pid && ($h_status%16)>=8){
       $h_flag=$c1;
-      if (is_url($h_flag))
-      	sqlH(h_flag,$h_flag,$loc_x*10+$loc_y);
+      if ($h_flag=="" || is_url($h_flag))
+      	sqlH("h_flag",$h_flag,$loc_x*10+$loc_y);
     }
   }else if($action=="h8"){
     if($stuff_here==8 && $howned==2 && $hint==$pid && ($h_status%32)>=16){
@@ -435,7 +421,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     	} else {
       	if($c1=="" && $tstatus==0) {
        	 	$hname2=$c1;
-        	if (cr_tarkista($hname2,1,true)) {
+        	if (cleanName($hname2)) {
           	$query="update Housing set pname2='', hint2=null where h_loc=($loc_x*10+$loc_y)";
   	  			mysql_query($query);
         	} else {
@@ -456,7 +442,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   	    						mysql_query($query);
   	    						if ($tstatus==1) {
         							$gold-=20000000;
-        							sqlS(gold,$gold,$pid);
+        							sqlS("gold",$gold,$pid);
         						}
         					}
         				}
@@ -478,8 +464,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if(($h_status%4)!=2 && ($h_status%2)==0){
           if($gold>=20000000){
             $h_status+=1;$gold-=20000000;
-            sqlH(h_status,$h_status,$loc_x*10+$loc_y);
-            sqlS(gold,$gold,$pid);
+            sqlH("h_status",$h_status,$loc_x*10+$loc_y);
+            sqlS("gold",$gold,$pid);
           }else {
             ep2(16);
           }
@@ -495,8 +481,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
           }
           if($gold>=$cost){
             $h_status+=2-($h_status%2);$gold-=$cost;
-            sqlH(h_status,$h_status,$loc_x*10+$loc_y);
-            sqlS(gold,$gold,$pid);
+            sqlH("h_status",$h_status,$loc_x*10+$loc_y);
+            sqlS("gold",$gold,$pid);
           }else {
             ep2(16);
           }
@@ -507,8 +493,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if(($h_status%8)<4){
           if($gold>=12000000){
             $h_status+=4;$gold-=12000000;
-            sqlH(h_status,$h_status,$loc_x*10+$loc_y);
-            sqlS(gold,$gold,$pid);
+            sqlH("h_status",$h_status,$loc_x*10+$loc_y);
+            sqlS("gold",$gold,$pid);
           }else {
             ep2(16);
           }
@@ -519,8 +505,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if(($h_status%16)<8){
           if($gold>=12000000){
             $h_status+=8;$gold-=12000000;
-            sqlH(h_status,$h_status,$loc_x*10+$loc_y);
-            sqlS(gold,$gold,$pid);
+            sqlH("h_status",$h_status,$loc_x*10+$loc_y);
+            sqlS("gold",$gold,$pid);
           }else {
             ep2(16);
           }
@@ -531,8 +517,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if(($h_status%32)<16){
           if($gold>=4000000){
             $h_status+=16;$gold-=4000000;
-            sqlH(h_status,$h_status,$loc_x*10+$loc_y);
-            sqlS(gold,$gold,$pid);
+            sqlH("h_status",$h_status,$loc_x*10+$loc_y);
+            sqlS("gold",$gold,$pid);
           }else {
             ep2(16);
           }
@@ -601,13 +587,13 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       				extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");
         			if($tgt_Id==$pid){
           			ep2(14);
-          		} else if (($tgt_tstatus==1)&&($pname!="J.NicoletteCanne")) {
+          		} else if (($tgt_tstatus==1)) {
           			ep2(81);
         			}else {
           			$banked=$banked-$c1;
           			$tgt_banked=$tgt_banked+$c1;
-          			sqlS(banked,$banked,$pid);
-          			sqlS(banked,$tgt_banked,$tgt_Id);
+          			sqlS("banked",$banked,$pid);
+          			sqlS("banked",$tgt_banked,$tgt_Id);
           			$query="Insert into Messages values($tgt_Id,'$pname',$c1,21,now())";
           			mysql_query($query);
           			$query="update Stats set e_health=0 where e_health = -1 and Id = $pid";
@@ -653,7 +639,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
           if($tgt_loc_zone==29){
             $tgt_loc_x="?";$tgt_loc_y="?";
           }
-          sqlS(gold,$gold,$pid);
+          sqlS("gold",$gold,$pid);
         }else {
           ep2(16);$spec_find=0;
         }
@@ -672,7 +658,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     $cost=$lvl*100;
     if($cost<=$gold && $stuff_here==5){
       $gold=$gold-$cost;
-      sqlS(gold,$gold,$pid);
+      sqlS("gold",$gold,$pid);
       myPrint("mX(5);");
       $statmode=2;
       myPrint("x9($sword_m,$axe_m,$staff_m,$mace_m,$fire_m,$cold_m,$air_m,$arcane_m,$armor_m,$double_m);");
@@ -726,7 +712,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         $query="Select cpower from Clans where cid=$clan";
         $result=mysql_query($query);
         extract(mysql_fetch_array($result));
-        sqlC(cpower,$cpower+$cpowerx,$clan);
+        sqlC("cpower",$cpower+$cpowerx,$clan);
       }
     }
     if($freelvl>0){
@@ -776,7 +762,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         $iy=($c1*100+$iclass)*10000;
         $invlist[$x-1]=$iy;
         $gold=$gold-$price;
-        sqlS(gold,$gold,$pid);
+        sqlS("gold",$gold,$pid);
         $sqlix="i$x";sqlI($sqlix,$iy,$pid);
         $statmode=1;
         debugText("Shop-buy from $pname item :$iy Price :$price :c1=$c1:c2=$c2");
@@ -789,7 +775,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         $iy=($c1*100+$iclass)*10000;
         $invlist[$x-1]=$iy;
         $gold=$gold-$price;
-        sqlS(gold,$gold,$pid);
+        sqlS("gold",$gold,$pid);
         $sqlix="i$x";sqlI($sqlix,$iy,$pid);
         $statmode=1;
         debugText("Shop-buy from $pname item :$iy Price :$price :c1=$c1:c2=$c2");
@@ -802,7 +788,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         $iy=($c1*100+$iclass)*10000;
         $invlist[$x-1]=$iy;
         $gold=$gold-$price;
-        sqlS(gold,$gold,$pid);
+        sqlS("gold",$gold,$pid);
         $sqlix="i$x";sqlI($sqlix,$iy,$pid);
         $statmode=1;
         debugText("Shop-buy from $pname item :$iy Price :$price :c1=$c1:c2=$c2");
@@ -821,7 +807,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         $iy=($c1*100+$c2)*10000;
         $invlist[$x-1]=$iy;
         $gold=$gold-$price;
-        sqlS(gold,$gold,$pid);
+        sqlS("gold",$gold,$pid);
         $sqlix="i$x";sqlI($sqlix,$iy,$pid);
         $statmode=1;
         debugText("Shop-buy from $pname item :$iy Price :$price :c1=$c1:c2=$c2");
@@ -892,7 +878,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if($rhand !=$x && $lhand !=$x && $spellone !=$x && $spelltwo !=$x && $armor !=$x && $accx !=$x){
           $invlist[$c1]=0;
           $gold=$gold+$price;
-          sqlS(gold,$gold,$pid);
+          sqlS("gold",$gold,$pid);
           $sqlix="i$x";sqlI($sqlix,0,$pid);
           debugText("Shop-sale from ".$pname." item : ".$debugItem." Price : ".$price);
           myPrint("mX(9);");
@@ -924,7 +910,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         }
       	if(($banked>=$tgt_tprice) && ($x>0) && ($itsforme)){
           $banked=$banked-$tgt_tprice; // bank player
-          sqlS(banked,$banked,$pid);                                                                        
+          sqlS("banked",$banked,$pid);                                                                        
           $invlist[$x-1]=$tgt_titem;   // give item                                                                        
           $sqlix="i$x";sqlI($sqlix,$tgt_titem,$pid);                                                           
           $query="Select pname, tradex from Inventory where Id = $tgt_tfrom";                                         
@@ -999,7 +985,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
                   if($tradex==$x){
                     $query="delete from Market where tfrom=$pid";
                     mysql_query($query);
-                    sqlI(tradex,0,$pid);$tspecial=1;
+                    sqlI("tradex",0,$pid);$tspecial=1;
                   }
                 	myPrint("mX(10);");
                 }
@@ -1022,7 +1008,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
                 if($rhand !=$x && $lhand !=$x && $spellone !=$x && $spelltwo !=$x && $armor !=$x && $accx !=$x && $iy>0){
                   $query="delete from Market where tfrom=$pid";
                   mysql_query($query);
-                  sqlI(tradex,$x,$pid);$tradex=$x;$tspecial=1;
+                  sqlI("tradex",$x,$pid);$tradex=$x;$tspecial=1;
                   $query="Insert into Market values(null,$tgt_Id,$pid,$iy,$c3)";
                   mysql_query($query);
                   $query="Insert into Messages values($tgt_Id,'$pname','offers you a trade',26,now())";
@@ -1091,7 +1077,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         extract(mysql_fetch_array($result));
         if($qstatus==0 && $qlevel>=$lvl && $qhd==0 && $qminlvl<=$lvl){
           $qnum=$c1;
-          sqlP(qnum,$qnum,$pid);
+          sqlP("qnum",$qnum,$pid);
           myPrint("mX(18);");
         }else if($qlevel<$lvl){
           ep2(41);$qnum=0;
@@ -1187,40 +1173,40 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if(($i_type%10)<5 && $i_type<41){
           if($eq_req==0){
             if($rhand==0 && $lhand !=$ipl){
-              sqlI(rhand,$ipl,$pid);$rhand=$ipl;
+              sqlI("rhand",$ipl,$pid);$rhand=$ipl;
             }else if($rhand==$ipl){
-              sqlI(rhand,0,$pid);$rhand=0;
+              sqlI("rhand",0,$pid);$rhand=0;
             }else if($lhand==0){
-              sqlI(lhand,$ipl,$pid);$lhand=$ipl;
+              sqlI("lhand",$ipl,$pid);$lhand=$ipl;
             }else if($lhand==$ipl){
-              sqlI(lhand,0,$pid);$lhand=0;
+              sqlI("lhand",0,$pid);$lhand=0;
             }
           }
         }else if(($i_type%10)<9 && $i_type<41){
           if($eq_req==0){
             if($spellone==0 && $spelltwo !=$ipl){
-              sqlI(spellone,$ipl,$pid);$spellone=$ipl;
+              sqlI("spellone",$ipl,$pid);$spellone=$ipl;
             }else if($spellone==$ipl){
-              sqlI(spellone,0,$pid);$spellone=0;
+              sqlI("spellone",0,$pid);$spellone=0;
             }else if($spelltwo==0){
-              sqlI(spelltwo,$ipl,$pid);$spelltwo=$ipl;
+              sqlI("spelltwo",$ipl,$pid);$spelltwo=$ipl;
             }else if($spelltwo==$ipl){
-              sqlI(spelltwo,0,$pid);$spelltwo=0;
+              sqlI("spelltwo",0,$pid);$spelltwo=0;
             }
           }
         }else if(($i_type%10)==9){
           if($eq_req==0){
             if($armor==0){
-              sqlI(armor,$ipl,$pid);$armor=$ipl;
+              sqlI("armor",$ipl,$pid);$armor=$ipl;
             }else if($armor==$ipl){
-              sqlI(armor,0,$pid);$armor=0;
+              sqlI("armor",0,$pid);$armor=0;
             }
           }
         }else if($i_type==41){
           if($accx==0){
-            sqlI(accx,$ipl,$pid);$accx=$ipl;
+            sqlI("accx",$ipl,$pid);$accx=$ipl;
           }else if($accx==$ipl){
-            sqlI(accx,0,$pid);$accx=0;
+            sqlI("accx",0,$pid);$accx=0;
           }
         }
       }
@@ -1229,7 +1215,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   }else if($action=="he"){             //action house healing
     if($stuff_here==8 && $howned==2 && ($hint==$pid||$hint2==$pid)){
       $health=$vit;
-      sqlS(health,$health,$pid);
+      sqlS("health",$health,$pid);
       myPrint("mX(24);");
     }else {
       ep2(36);
@@ -1251,7 +1237,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         $query="Select cpower from Clans where cid=$clan";
         $result=mysql_query($query);
         extract(mysql_fetch_array($result));
-        sqlC(cpower,$cpower-$cpowerx,$clan);
+        sqlC("cpower",$cpower-$cpowerx,$clan);
         $freelvl=$freelvl+$lvl-5;$exp=0;$gold-=100000;$lvl=1;
         $query="Select race from Stats where Id = $pid";
         $result=mysql_query($query);
@@ -1332,7 +1318,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       	} else {
         	$gold-=100000;
       	}
-        sqlS(gold,$gold,$pid);
+        sqlS("gold",$gold,$pid);
         $sqlix="i$x";sqlI($sqlix,$invlist[$x-1],$pid);
         $sqliy="i$y";sqlI($sqliy,$invlist[$y-1],$pid);
         myPrint("mX(26);");
@@ -1351,15 +1337,15 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     } else { 
     	$price=400000+($lvl+$freelvl)*1000;
     }
-    if($stuff_here==10 && $gold>=$price && freelvl==0){
+    if($stuff_here==10 && $gold>=$price){
       if(($loc_zone==31) && ($align >= 0)){
         $align = round($align - min(abs($align)*10/100,50));
-        sqlS(align,$align,$pid);
+        sqlS("align",$align,$pid);
      // }else if($loc_zone==33){
      //   $align= round($align-($align/abs($align))*min((abs($align)*10/100),50));
       }else if (($loc_zone==24)&&($align <= 0)) {
         $align = round($align + min(abs($align)*10/100,50));
-        sqlS(align,$align,$pid);
+        sqlS("align",$align,$pid);
       }
       $prayeff=rand(1,15);
       if($cbonus==7){
@@ -1370,63 +1356,63 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         $doLvl=false;
         if($blessx==1){
           if($sword_m<150){ ++$sword_m;
-          sqlP(sword_m,$sword_m,$pid);
+          sqlP("sword_m",$sword_m,$pid);
           myPrint("mX(13);");
           }else{
           	$doLvl=true;
           }
         }else if($blessx==2){
           if($axe_m<150){ ++$axe_m;
-          sqlP(axe_m,$axe_m,$pid);
+          sqlP("axe_m",$axe_m,$pid);
           myPrint("mX(13);");
           }else{
             $doLvl=true;
           }
         }else if($blessx==3){
           if($staff_m<150){ ++$staff_m;
-          sqlP(staff_m,$staff_m,$pid);
+          sqlP("staff_m",$staff_m,$pid);
           myPrint("mX(13);");
           }else{
             $doLvl=true;
           }
         }else if($blessx==4){
           if($mace_m<150){ ++$mace_m;
-          sqlP(mace_m,$mace_m,$pid);
+          sqlP("mace_m",$mace_m,$pid);
           myPrint("mX(13);");
           }else{
            	$doLvl=true;
           }
         }else if($blessx==5){
           if($fire_m<150){ ++$fire_m;
-          sqlP(fire_m,$fire_m,$pid);
+          sqlP("fire_m",$fire_m,$pid);
           myPrint("mX(15);");
           }else{
             $doLvl=true;
           }
         }else if($blessx==6){
           if($cold_m<150){ ++$cold_m;
-          sqlP(cold_m,$cold_m,$pid);
+          sqlP("cold_m",$cold_m,$pid);
           myPrint("mX(15);");
           }else{
             $doLvl=true;
           }
         }else if($blessx==7){
           if($air_m<150){ ++$air_m;
-          sqlP(air_m,$air_m,$pid);
+          sqlP("air_m",$air_m,$pid);
           myPrint("mX(15);");
           }else{
             $doLvl=true;
           }
         }else if($blessx==8){
           if($arcane_m<150){ ++$arcane_m;
-          sqlP(arcane_m,$arcane_m,$pid);
+          sqlP("arcane_m",$arcane_m,$pid);
           myPrint("mX(15);");
           }else{
             $doLvl=true;
           }
         }else if($blessx==9){
           if($armor_m<150){ ++$armor_m;
-          sqlP(armor_m,$armor_m,$pid);
+          sqlP("armor_m",$armor_m,$pid);
           myPrint("mX(17);");
           }else{
             $doLvl=true;
@@ -1435,7 +1421,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if ($doLvl && (rand(0,10)==5))
         { 
             myPrint("mX(29);");
-            sqlS(freelvl,1,$pid);
+            sqlS("freelvl",$freelvl+1,$pid);
         }
       }else if($prayeff==9){
         myPrint("mX(28);");
@@ -1451,7 +1437,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         myPrint("mX(27);");
       }
       $gold-=$price;
-      sqlS(gold,$gold,$pid);
+      sqlS("gold",$gold,$pid);
     }else if($gold<$price){
       ep2(16);
     }
@@ -1469,7 +1455,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
           $invlist[$c1]+=10000000;
           $x=$c1+1;$gold-=$price;
           $sqlix="i$x";sqlI($sqlix,$invlist[$c1],$pid);
-          sqlS(gold,$gold,$pid);
+          sqlS("gold",$gold,$pid);
           myPrint("mX(30);");
         }else{
           ep2(16);
@@ -1495,11 +1481,11 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if($tfc>10 && $c1<7){
           $tfc=10;
           if($channels<10){
-            sqlP(channels,8,$pid);
+            sqlP("channels",8,$pid);
           }
         }else if($c1==7){
           if($channels==8){
-            sqlP(channels,0,$pid);
+            sqlP("channels",0,$pid);
           }
         }
         $query="Update Stats set tef=$tef,tfc=$tfc,gold=$gold where Id = $pid";
@@ -1512,7 +1498,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   }else if($action=="c1"){
     if($stuff_here==12){
       $c1=ucwords(trim($c1));
-      if (cr_tarkista($c1,1,false)) {
+      if (cleanName($c1)) {
       if($cpower==0 && strlen($c1)>3 && strlen($c1)<31){
         if($gold>=10000000 && $lvl>299){
           $query="Select cname from Clans where cname='$c1'";
@@ -1575,7 +1561,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   }else if($action=="c3"){
     if($stuff_here==12){
       $c1 = trim($c1);
-      if (cr_tarkista($c1,1,false)) {
+      if (cleanName($c1)) {
       if($cpower>0 && ($cint==$pid || $cint2==$pid) && $gold>=1000000){
         $query="Select Id,name,lvl,clan,tstatus from Stats where name='$c1'";
         if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
@@ -1583,10 +1569,10 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
           if($tgt_clan==1 && $tgt_lvl>99){
           	if ($tgt_tstatus==$tstatus) {
             	$gold-=1000000;
-            	sqlS(gold,$gold,$pid);
+            	sqlS("gold",$gold,$pid);
             	$cpower+=clanp($tgt_lvl);
-            	sqlS(clan,$clan,$tgt_Id);
-            	sqlC(cpower,$cpower,$clan);
+            	sqlS("clan",$clan,$tgt_Id);
+            	sqlC("cpower",$cpower,$clan);
             	$query="Insert into Messages values($tgt_Id,'$pname','accepted you into clan $cname',26,now())";
             	mysql_query($query);
             	myPrint("mX(33);");
@@ -1622,15 +1608,15 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
           extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");
           if($tgt_clan==$clan && $tgt_Id !=$pid && $tgt_Id !=$cint && $tgt_Id != $cint2){
             $cpower-=clanp($tgt_lvl);
-            sqlS(clan,0,$tgt_Id);
-            sqlC(cpower,$cpower,$clan);
+            sqlS("clan",0,$tgt_Id);
+            sqlC("cpower",$cpower,$clan);
             if($tgt_Id==$cint2){
               $query="update Clans set cint2 = null, cleader2 = '' where cid = $clan";
               mysql_query($query);
             }
             if((15*$cbonus)>$cpower){
               $cbonus=0;
-              sqlC(cbonus,$cbonus,$clan);
+              sqlC("cbonus",$cbonus,$clan);
             }
             $query="Insert into Messages values($tgt_Id,'$pname','removed you from clan $cname',26,now())";
             mysql_query($query);
@@ -1653,8 +1639,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       if($cpower>0 && ($cint==$pid || $cint2==$pid) && $gold>=1000000){
         if((15*$c1)<=$cpower){
           $gold-=1000000;$cbonus=$c1;
-          sqlS(gold,$gold,$pid);
-          sqlC(cbonus,$cbonus,$clan);
+          sqlS("gold",$gold,$pid);
+          sqlC("cbonus",$cbonus,$clan);
           myPrint("mX(36);");
         }else{
           ep2(50);
@@ -1675,8 +1661,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
             	$query="update Clans set cint=$cint2, cleader = '$cleader2', cint2 = null, cleader2 = '' where cid = $clan";
             	mysql_query($query);
             	$cpower-=clanp($lvl);$cleader=$cleader2;$cleader2="";
-            	sqlS(clan,0,$pid);
-            	sqlC(cpower,$cpower,$clan);
+            	sqlS("clan",0,$pid);
+            	sqlC("cpower",$cpower,$clan);
             	$query="Insert into Messages values($cint2,'$pname','has left the clan $cname, making you the leader',26,now())";
             	mysql_query($query);
             	myPrint("mX(38);");
@@ -1702,8 +1688,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
             	$query="update Clans set cint2 = null, cleader2 = '' where cid = $clan";
             	mysql_query($query);
             	$cpower-=clanp($lvl);$cleader2="";
-            	sqlS(clan,"",$pid);
-            	sqlC(cpower,$cpower,$clan);
+            	sqlS("clan","",$pid);
+            	sqlC("cpower",$cpower,$clan);
             	myPrint("mX(38);");
             	$clan=0;
             } else {
@@ -1711,8 +1697,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
             }
           }else{
             $cpower-=clanp($lvl);
-            sqlS(clan,0,$pid);
-            sqlC(cpower,$cpower,$clan);
+            sqlS("clan",0,$pid);
+            sqlC("cpower",$cpower,$clan);
             myPrint("mX(38);");
             $clan=0;
           }
@@ -1726,7 +1712,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if ($clan==0) {
         	if((15*$cbonus)>$cpower){
           	$cbonus=0;
-          	sqlC(cbonus,$cbonus,$clan_old);
+          	sqlC("cbonus",$cbonus,$clan_old);
         	}
         }
       }
@@ -1735,8 +1721,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     if($stuff_here==12){
       if($cpower==0 && $gold>=1000000 && $lvl>99){
         $gold-=1000000;$clan=1;
-        sqlS(gold,$gold,$pid);
-        sqlS(clan,1,$pid);
+        sqlS("gold",$gold,$pid);
+        sqlS("clan",1,$pid);
         myPrint("mX(37);");
       }else if($gold<1000000){
         ep2(16);
@@ -1753,7 +1739,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         $result=mysql_query($query);
         if($result==TRUE and mysql_num_rows($result)==0){
           $gold-=1000000;
-          sqlS(gold,$gold,$pid);
+          sqlS("gold",$gold,$pid);
           $query="Insert into Kingdoms values($loc_x*10+$loc_y,$clan,'','',0,0,0,0,1,0,10000000)";
           mysql_query($query);
           $kdclan=$cname;$kd_def=0;$kd_mine=0;$kd_tax=0;$kd_gold=0;$kd_desc="";$kd_flag="";
@@ -1778,7 +1764,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       $c1=min($c1,49);
       $c1=max($c1,0);
       $kd_tax=$c1;
-      sqlK(kd_tax,$kd_tax,$loc_x*10+$loc_y);
+      sqlK("kd_tax",$kd_tax,$loc_x*10+$loc_y);
       inschat("chat4","<b>-=Kingdom=-</b>","<b><i>new tax is $kd_tax %</i></b>",$clan);
       myPrint("mX(41);");
     }
@@ -1791,8 +1777,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       if($c1>0 && $c1<=$kd_gold && $health>0){
         $kd_gold=$kd_gold-$c1;
         $gold=$gold+$c1;
-        sqlK(kd_gold,$kd_gold,$loc_x*10+$loc_y);
-        sqlS(gold,$gold,$pid);
+        sqlK("kd_gold",$kd_gold,$loc_x*10+$loc_y);
+        sqlS("gold",$gold,$pid);
         myPrint("mX(2);");
       }else if($c1>$kd_gold){
         ep2(56);
@@ -1803,8 +1789,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   }else if($action=="d4"){
     if($stuff_here==13 && $kd_clan==$clan && ($pid==$cint || $pid==$cint2)){
       $kd_desc=trim($c1);
-      if (cr_tarkista($kd_desc,1,false)) {
-        sqlK(kd_desc,$kd_desc,$loc_x*10+$loc_y);
+      if (cleanName($kd_desc)) {
+        sqlK("kd_desc",$kd_desc,$loc_x*10+$loc_y);
       } else {
       	ep2(65);
       }
@@ -1812,8 +1798,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   }else if($action=="d5"){
     if($stuff_here==13 && $kd_clan==$clan && ($pid==$cint || $pid==$cint2)){
       $kd_flag=trim($c1);
-      if ((cr_tarkista($kd_flag,1,true)) && (is_url($kd_flag))) {
-        sqlK(kd_flag,$kd_flag,$loc_x*10+$loc_y);
+      if ($kd_flag=="" || is_url($kd_flag)) {
+        sqlK("kd_flag",$kd_flag,$loc_x*10+$loc_y);
       } else {
       	ep2(65);
       }
@@ -1832,9 +1818,9 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
           if($c2<(($cpower-7)/15)){
             $kd_def=$c2;$kd_health=($c2+1)*5000000;
             $gold-=$price;
-            sqlK(kd_def,$kd_def,$loc_x*10+$loc_y);
-            sqlK(kd_health,$kd_health,$loc_x*10+$loc_y);
-            sqlS(gold,$gold,$pid);
+            sqlK("kd_def",$kd_def,$loc_x*10+$loc_y);
+            sqlK("kd_health",$kd_health,$loc_x*10+$loc_y);
+            sqlS("gold",$gold,$pid);
             myPrint("mX(40);");
           }else{
             ep2(50);
@@ -1842,14 +1828,14 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         }else if($c1==2){
           $kd_mine=$c2;
           $gold-=$price;
-          sqlK(kd_mine,$kd_mine,$loc_x*10+$loc_y);
-          sqlS(gold,$gold,$pid);
+          sqlK("kd_mine",$kd_mine,$loc_x*10+$loc_y);
+          sqlS("gold",$gold,$pid);
           myPrint("mX(40);");
       }else if($c1==3){
           $kd_misc=$c2;
           $gold-=$price;
-          sqlK(kd_misc,$kd_misc,$loc_x*10+$loc_y);
-          sqlS(gold,$gold,$pid);
+          sqlK("kd_misc",$kd_misc,$loc_x*10+$loc_y);
+          sqlS("gold",$gold,$pid);
           myPrint("mX(40);");
         }
       }else{
@@ -1860,23 +1846,21 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   $REMOTEADDR=$_SERVER['REMOTE_ADDR'];
   $query="Update Players set wrong_pw=0,last_ip='$REMOTEADDR' where Id = $pid";
   mysql_query($query);
-  $query="Update Stats set status=$lastmon where Id = $pid";
-  mysql_query($query);
   if(($action=="e"||$action=="s"||$action=="q"||$action=="h2"||$action=="gp"||$action=="my") && $c1==($tradex-1)){
     $query="delete from Market where tfrom=$pid";
     mysql_query($query);$tspecial=1;$tradex=0;
-    sqlI(tradex,0,$pid);
+    sqlI("tradex",0,$pid);
   }
   if($action=="e" && $c2==($tradex-1)){
     $query="delete from Market where tfrom=$pid";
     mysql_query($query);$tspecial=1;$tradex=0;
-    sqlI(tradex,0,$pid);
+    sqlI("tradex",0,$pid);
   }
   $query="Unlock Tables";
   mysql_query($query);
   if($action=="o"||$action=="nc"){
-    myPrint("x0(\"$pname\",\"$password\",\"$rname\",\"$surname\",\"$pid\",$turns,$tstatus);");
-    sqlS(fmt,1,$pid);
+    myPrint("x0(\"$pname\",\"$token\",\"$rname\",\"$surname\",\"$pid\",$turns,$tstatus);");
+    sqlS("fmt",1,$pid);
   }
   if($action=="o"||$action=="r"||$action=="q2"||$action=="he"||$action=="nc"||$action=="pr"){
     myPrint("x1($exp,$gold,$health,$align);");
@@ -2045,25 +2029,11 @@ function valmista_quest($signedQuest){
     }
   }
 }
-function make_seed(){
-  list($usec,$sec)=explode(' ',microtime());
-  return (float) $sec + ((float) $usec * 100000);
-}
 function bankfix($jono){
-  $jono=str_replace(" ","",$jono);
-  $jono=str_replace("-","",$jono);
-  $jono=str_replace(",","",$jono);
-  $jono=str_replace(".","",$jono);
-  $jono=str_replace("k","000",$jono);
-  $jono=str_replace("K","000",$jono);
-  $jono=str_replace("m","000000",$jono);
-  $jono=str_replace("M","000000",$jono);
-  $jono=str_replace("b","000000000",$jono);
-  $jono=str_replace("B","000000000",$jono);
-  $jono=round($jono);
-  //$jono=min($jono,4294967295);
-  $jono=max($jono,0);
-  return $jono;
+  // "10k", "2m", "1,000,000"
+  $jono=str_replace(array(" ","-",",","."),"",strtolower($jono));
+  $jono=str_replace(array("k","m","b"),array("000","000000","000000000"),$jono);
+  return num($jono);
 }
 
 function myPrint($aText)
@@ -2077,53 +2047,4 @@ function myAlert($text) {
 	print("\r\n");
 }
 
-function cr_tarkista($jono,$x,$http) {
-  $jono=strtolower($jono);
-  if(strstr($jono,"\""))
-    return 0;
-  if(strstr($jono,"\'"))
-    return 0;
-  if(strstr($jono,"\\"))
-    return 0;
-  if(strstr($jono,"<"))
-    return 0;
-  if(strstr($jono,">"))
-    return 0;
-  if(strstr($jono,"&"))
-    return 0;
-  if((strstr($jono,"/")) && ($http))
-    return 0;
-  if(strstr($jono,"%"))
-    return 0;
-  if(strstr($jono,"`"))
-    return 0;
-  if(strstr($jono,"´"))
-    return 0;
-  for($i=123;$i<256;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=0;$i<32;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=33;$i<46+$x*2;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=58;$i<64;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=91;$i<95;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-
-  if(strstr($jono,"fuck") || strstr($jono,"shit") || strstr($jono,"bitch") || 
-strstr($jono,"vittu") || strstr($jono,"  ")){
-    return 0;
-  }
-return 1;
-}
 ?>

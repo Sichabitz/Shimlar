@@ -1,12 +1,12 @@
 <?php
-function chat_mute($channels, $pname, $cinput){
+function chat_mute($channels, $pname, $cinput, $luku1){
   if($channels==10 || $channels==11 || $channels==12 || $channels==20){
     $spammer=strstr($cinput," ");
     $mhd=strstr($spammer,":");
     $mhd=substr($mhd,2);
     $spammer=substr($spammer,0,(strlen($spammer)-strlen($mhd)-2));
     $spammer=ucwords(trim($spammer));
-    $mhd=min($mhd,24);$mhd=max($mhd,0);
+    $mhd=min(num($mhd),24);$mhd=max($mhd,0);
     if (($mhd==0) || ($mhd=="")) {
       $mhd=48; $qhd=72;
     } else {
@@ -55,5 +55,5 @@ function chat_mute($channels, $pname, $cinput){
   }
   return $chatresult;
 }
-$chatresult=chat_mute($channels, $pname, $cinput);
+$chatresult=chat_mute($channels, $pname, $cinput, $luku1);
 ?>

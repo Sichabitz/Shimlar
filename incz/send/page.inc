@@ -4,7 +4,7 @@
               $result=mysql_query($query);
               $paget=date("M j G:i:s T");
               while($row=mysql_fetch_array($result)){
-                $query="Insert into Messages values($row[spId],'$pname','DISTRESS CALL: ARCH NEEDED! - $paget',5)";
+                $query="Insert into Messages values($row[spId],'$pname','DISTRESS CALL: ARCH NEEDED! - $paget',5,now())";
                 mysql_query($query);
               }
               $query="Insert into Modactions values('$pname','distress','distress',now())";

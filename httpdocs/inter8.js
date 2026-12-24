@@ -3507,7 +3507,7 @@ return ic;
 
 lastname="",pname="",lastaction="",mx=0,fmt=1,fmc=0,opname=""; //bdelay=0,
 
-str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=0;
+str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=["?","?","?","?","?","?","?","?","?","?"];
 
 race=".",lvl=0,freelvl=0,exp=0,loc_x=0,loc_y=0,loc_zone=0,nxlvl=0,alignx=0;
 

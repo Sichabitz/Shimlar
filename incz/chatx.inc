@@ -6,11 +6,10 @@ $REMOTEADDR=$_SERVER['REMOTE_ADDR'];
 if($REMOTEADDR==""){
  $REMOTEADDR=$l;
 }
-if(is_numeric($l)){
-  if(tarkista($p)){
+$l=sessionPlayer($l,$p);
+if($l==0) return;
     $special1=0;$special2=0;
-    srand(make_seed());
-    $query="Select Id,name,password,channels,banned,wrong_pw,lastaction from Players where Id=$l";
+    $query="Select Id,name,channels,banned,lastaction from Players where Id=$l";
     if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
       extract(mysql_fetch_array($result));
       $query="Select clan,race from Stats where Id = $Id";
@@ -24,7 +23,7 @@ if(is_numeric($l)){
         $clan=0;
       }
       $cx_size=0;
-      if($p==$password && $banned !=100){
+      if($banned !=100){
         $cx_size=valmista_msg($Id);
         valmista_chat($name,$cx_size,$channels,$clan,$race,$Id);
         if($special2==1 || $special3==1){
@@ -64,34 +63,12 @@ if(is_numeric($l)){
           }
         }
         print "Z();";
-      }else if($p !=$password){
-        ++$wrong_pw;
-        $query="Update Players set wrong_pw=$wrong_pw where Id = $Id";
-        mysql_query($query);
-        if($wrong_pw>9){
-          if($REMOTEADDR !=''){
-            global $REMOTEADDR;
-            $query="Insert into Ipban values('$REMOTEADDR',now(),'$name')";
-            mysql_query($query);
-            $query="Update Players set wrong_pw=0 where Id = $Id";
-            mysql_query($query);
-          }else {
-          print "javascript:alert(\"Stop guessing passwords,your IP will be banned.\");\n";
-          }
-        }
-        ep2(0);
-      }else if($banned==100){
+      }else{
         ep2(1);
       }
     }else {
       ep2(2);
     }
-  }else {
-    ep2(3);
-  }
-}else {
-  ep2(4);
-}
 }
 function valmista_msg($pid){
   $a1=0;
@@ -136,7 +113,7 @@ function valmista_msg($pid){
 	  break;
       }
       $msgn[$i]=cfix($msgn[$i]);
-      $cookieValue = $_COOKIE["pIgnore"];
+      $cookieValue = cookieText("pIgnore");
       if(!strstr($cookieValue,strtolower(trim($msgn[$i])))){
       	if ($thisischecked[$i] == 1) {
       		print "ct(\"$msgtxt[$i]\",\"$msgn[$i]\",$msgtype[$i]);";
@@ -163,8 +140,8 @@ function valmista_chat($pname,$cmax,$channels,$clan,$race,$pid){
   $lastrole=$row[1];
   $lastsale=$row[2];
   $lastclan=$row[3];
-    $chatx=0;$gmax=10-$cmax;
-    $cookieValue = $_COOKIE["pIgnore"];
+    $chatx=0;$gmax=max(0,10-$cmax);
+    $cookieValue = cookieText("pIgnore");
     
     $query="Select msgname,msgtxt,msgtype,msgnum from chat1 where msgnum>$lastchat and msgtype !=$mod_s and (msgname !='$pname' or (msgtype>20 and msgtype<30)) order by msgnum desc limit $gmax";
     if(($result=mysql_query($query))==TRUE &&($a1=mysql_num_rows($result))>0){
@@ -258,7 +235,7 @@ function valmista_chat($pname,$cmax,$channels,$clan,$race,$pid){
           $lastclan=$row[3];
         }
       }
-      $cookieValue = $_COOKIE["noRaceChat"];
+      $cookieValue = cookieText("noRaceChat");
       for($i=0;$i<$chatx;$i++){
         if((!strstr($cookieValue,'true'))||(((int)$chattype[$i])>140)||(((int)$chattype[$i])<39)){
         	if(!strstr($cookieValue,strtolower(trim($chatnames[$i])))) {
@@ -285,9 +262,5 @@ function cfix($jono){
     }
   }
   return $newjono;
-}
-function make_seed(){
-  list($usec,$sec)=explode(' ',microtime());
-  return(float) $sec +((float) $usec * 100000);
 }
 ?>

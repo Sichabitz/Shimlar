@@ -1,6 +1,8 @@
 <?php
-include '../incz/constvars.inc'; 
-include '../incz/sendx.inc'; 
+require '../incz/constvars.inc';
+require '../incz/sendx.inc';
+
+if (ownReferer()) {
   init_dbx();
   $randomz = rand(1,50);
   if ($randomz != 25) {
@@ -11,8 +13,14 @@ include '../incz/sendx.inc';
   	print "</script>";
   }
   print "<script language=\"javascript\">";
-  sproc($_POST["l"],$_POST["p"],$_POST["k"],$_POST["target"]);
+  sproc(post("l"),post("p"),post("k"),post("target"));
   print "Z();";
   print "</script>";
   close_dbx();
+} else {
+  logText("scx.php from REMOTE_ADDR = ".$_SERVER['REMOTE_ADDR']);
+  print "<script language=\"javascript\" src=\"upd8.js\"></script><script language=\"javascript\">";
+  ep2(59);
+  print "</script>";
+}
 ?>

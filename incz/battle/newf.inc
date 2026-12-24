@@ -37,14 +37,14 @@
       	$query="Select zmonsters, zhunt from Zones where znum=$loc_zone";
 	      $result=mysql_query($query);
   	    extract(mysql_fetch_array($result));
-    	if($lastmon !=999||$zhunt=0){
+    	if($lastmon !=999||$zhunt<=0){
       	if($lastmon>=$zmonsters){
         	$lastmon=$zmonsters-1;
 	      }
   	    $mspec=rand(0,100);
   	    if (($mspec > 1) && ($mspec < 29) && ($mspec%2==0)) 
   	    {
-  	    	$lastmon=$k+($mspec*10);
+  	    	$lastmon=$lastmon+($mspec*10);
   	    }
     	}
       $e_health=-1;

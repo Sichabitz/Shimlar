@@ -3,11 +3,11 @@
 include '../incz/constvars.inc'; 
 init_dbx();
 
-$toplist = $_POST["toplist"];
-$rt = $_POST["rt"];
+$toplist = post("toplist");
+$rt = num(post("rt")=="" ? -1 : post("rt"));
 
 if($toplist=="") {
-	$toplist=$_GET["toplist"];
+	$toplist=get("toplist");
 }
 if($toplist=="") {	
   $toplist="fame";

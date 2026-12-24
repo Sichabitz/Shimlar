@@ -1,10 +1,11 @@
 <?php
+include '../incz/constvars.inc';
+$id = num(get("id"));
 
-$id = $_GET["id"];
-if (is_numeric($id)) {
+
+if ($id != 0) {
 	if ($id > 1) {
 
-		include '../incz/constvars.inc'; 
 
 		init_dbx();
 

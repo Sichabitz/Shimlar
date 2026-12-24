@@ -1,7 +1,8 @@
 <?php
 
-/*$filename = "/home/shimlar/critical.inc";
-include($filename);*/
+require_once __DIR__."/mysql.inc";
+require_once __DIR__."/auth.inc";
+
 $shim_host=getenv("SHIMLAR_DB_HOST") ? getenv("SHIMLAR_DB_HOST") : "localhost";
 $shim_user=getenv("SHIMLAR_DB_USER") ? getenv("SHIMLAR_DB_USER") : "shimlar";
 $shim_pass=getenv("SHIMLAR_DB_PASS");
@@ -10,11 +11,13 @@ function init_dbx(){
   global $dbx,$shim_host,$shim_user,$shim_pass;
   $dbx=mysql_connect($shim_host,$shim_user,$shim_pass);
   if (!$dbx) {
-  	die(print 'Could not connect: ' . mysql_error());
+  	error_log('Could not connect: ' . mysql_error());
+  	die('The database is not available. Please try again in a minute.');
   }
   $db_selected = mysql_select_db ("shimlar_game",$dbx);
 	if (!$db_selected) {
-   	die(print 'Can not use db : ' . mysql_error());
+   	error_log('Can not use db : ' . mysql_error());
+   	die('The database is not available. Please try again in a minute.');
 	}
 }
 function close_dbx(){
@@ -58,6 +61,7 @@ function inumdropRandom($xcode) {
 	}
 }
 function tarkista($jono){
+  $jono=(string)$jono;
   if(strlen($jono)==0)
     return 1;
   if(strlen($jono)>100)
@@ -204,14 +208,8 @@ function getIdByLogin($bylogin){
   if (trim($bylogin) == ""){
   	$playerid = -1;
   } else {
-  	$query="select Id from Players where login = '$bylogin'";
- 	$result=mysql_query($query);
- 	if (mysql_num_rows($result)==1) {
- 		$row=mysql_fetch_row($result);
- 		$playerid=$row[0];
- 	} else {
- 		$playerid=-1;
- 	} 	
+  	$row=sqlRow("select Id from Players where login = ?",array($bylogin));
+  	$playerid=$row ? $row["Id"] : -1;
  }
  return $playerid;
 }
@@ -229,7 +227,8 @@ function kingdomGifts($logtext) {
 }
 
 function writeLogFile($logtext, $filename) {
-   $fp = fopen("/var/www/shimlar.com/logs/".$filename,"a");
+   $logtext=preg_replace('/[\r\n]+/'," ",$logtext);
+   $fp = @fopen("/var/www/shimlar.com/logs/".$filename,"a");
    // $fp = false;
    if ($fp)
    {
@@ -245,20 +244,15 @@ function writeLogFile($logtext, $filename) {
    }
 }
 
-function checkCookie($pname)
-{
-    $cookieName = $_COOKIE["loginName"];
-    if (trim(strtolower($cookieName)) != trim(strtolower($pname))){
-       writeLogFile("cookieLogin =".$cookieName,"cookiedata.txt");
-       writeLogFile("Pname       =".$pname,"cookiedata.txt");    	
-    }
+// Letters, digits, spaces and _ @ only, and no swearing. $dot also allows a full stop.
+// (cr_tarkista, which looked for forbidden characters, needed PHP 5 to work)
+function cleanName($jono,$dot=false){
+  if(!preg_match($dot ? '/^[ .0-9@A-Z_a-z]*$/D' : '/^[ 0-9@A-Z_a-z]*$/D',$jono))
+    return false;
+  return !preg_match('/fuck|shit|bitch|vittu|  /i',$jono);
 }
 function is_url($url) { 
-    if (!preg_match('#^http\\:\\/\\/[a-z0-9\-]+\.([a-z0-9\-]+\.)?[a-z]+#i', $url)) { 
-        return false; 
-    } else { 
-        return true; 
-    } 
+    return (bool)preg_match('#^https?://[a-z0-9-]+(\.[a-z0-9-]+)+(:[0-9]+)?(/[a-z0-9/._~%?=+,;:@!*-]*)?$#iD', $url);
 }
 
 

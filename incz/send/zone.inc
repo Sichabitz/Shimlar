@@ -1,7 +1,7 @@
 <?php
             $zname=strstr($cinput," ");
             $zname=ucwords(trim($zname));
-            $query="Select Nnum from Names where Nname='$zname'";
+            $query="Select Nnum from Names where Nname='".mysql_real_escape_string(str_replace("\x92","'",$zname))."'";
             if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
               extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");
               if ((int)$tgt_Nnum != 10) {
