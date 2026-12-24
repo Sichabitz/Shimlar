@@ -1971,6 +1971,9 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     $tradeprice.="0";
     myPrint("xT(\"$tradenames\",\"$tradeitem\",\"$tradeprice\",\"$tradeids\");");
   }
+  // an enemy that was met and not yet beaten: it can still be attacked, whatever the player did in between
+  $waits=$e_health!=0 && $health>0 && $stuff_here==0 ? 1 : 0;
+  myPrint("xF($waits,".(int)$status.");");
   myPrint("xX(\"$action\",$statmode);");
 }
 function valmista_duel($pid,$tstatus){

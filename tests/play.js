@@ -48,6 +48,11 @@ class Player {
     await this.page.waitForFunction(() => window.drawn > 1, null, { polling: 10 });
     return await this.page.evaluate(() => window.drawn) - start;
   }
+  // some enemies survive the first hit, and then there is no way to walk on
+  async beat(button = "#btn_attack") {
+    await this.act("toiminta", button);
+    for (let i = 0; i < 20 && await this.frame("toiminta").locator(button).count(); i++) await this.act("toiminta", button);
+  }
   async login() {
     await this.frame("chat").fill("[name=l]", this.name + "login");
     await this.frame("chat").fill("[name=p]", PASSWORD);
@@ -148,11 +153,11 @@ async function play(browser) {
     await choose("New Fight", "Left");
     check(`${p.tag}: buttons change sides in a fight`, await p.until(async () => same(await side(p), ["left", "right", true])), await side(p));
     await p.shot("settings"); await p.fits("settings");
-    await p.act("toiminta", "#btn_cast");
+    await p.beat("#btn_cast");
     check(`${p.tag}: a spell hits`, /You attack .*enemy for/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
     await p.page.waitForTimeout(700); // New Fight is locked for a moment
     await p.act("toiminta", "#nefb input");
-    await p.act("toiminta", "#btn_attack");
+    await p.beat();
     check(`${p.tag}: a weapon hits`, /You attack .*enemy for/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
     await p.shot("fight"); await p.fits("fight");
 
@@ -184,9 +189,27 @@ async function play(browser) {
         await p.page.touchscreen.tap(x, y); await p.page.waitForTimeout(gap); await p.page.touchscreen.tap(x, y);
         await p.page.waitForTimeout(2200);
         check(`double tap on New Fight after ${gap} ms keeps the gold`, gold > 0 && gold == await p.page.evaluate(() => window.gold), gold);
-        await p.act("toiminta", "#btn_attack"); await p.page.waitForTimeout(800);
+        await p.beat(); await p.page.waitForTimeout(800);
       }
     })(),
+    ...[all[1], all[3]].map(async p => { // an enemy that waits: no way to walk on, but always a way to fight
+      const waits = async what => {
+        check(`${p.tag}: ${what}: the enemy can still be attacked`, await p.until(async () => await p.frame("toiminta").locator("#btn_attack").count() == 1));
+        check(`${p.tag}: ${what}: its name`, /You aim for An? \w/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
+        check(`${p.tag}: ${what}: the gold is still there`, gold > 0 && gold == await p.page.evaluate(() => window.gold), gold);
+      };
+      const gold = await p.page.evaluate(() => window.gold), place = () => p.page.evaluate(() => [loc_zone, loc_x, loc_y].join());
+      const start = await place();
+      await p.act("toiminta", "#nefb input");
+      await p.act("toiminta", "a:has(img[name=mN])"); await waits("walking away");
+      check(`${p.tag}: walking away is refused`, p.dialogs.some(d => /chicken run/.test(d)) && start == await place(), p.dialogs);
+      await p.act("toiminta", "input[value=Refresh]"); await waits("Refresh");
+      await p.open(); await p.login(); await waits("loading the page again");
+      await p.beat();
+      check(`${p.tag}: no attack on a dead enemy`, await p.frame("toiminta").locator("#btn_attack").count() == 0);
+      await p.act("toiminta", "a:has(img[name=mN])");
+      check(`${p.tag}: walking on after the fight`, start != await place() && await p.frame("toiminta").locator("#btn_attack").count() == 0);
+    }),
     (async () => { // walking faster than the answers come
       const p = all[2];
       for (let i = 0; i < 6; i++) { await p.press("toiminta", "a:has(img[name=mW])").catch(() => {}); await p.page.waitForTimeout(150); }

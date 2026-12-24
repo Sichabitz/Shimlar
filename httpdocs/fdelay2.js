@@ -1,6 +1,6 @@
 <!--
 function fightdelay(tstatus){
-if(lastaction!="m"&&lastaction!="t"&&lastaction!="o"&&lastaction!="v"&&lastaction!="k2"&&lastaction!="k3"&&lastaction!="rf"&&lastaction!="q"){
+if(enemyWaits||lastaction!="m"&&lastaction!="t"&&lastaction!="o"&&lastaction!="v"&&lastaction!="k2"&&lastaction!="k3"&&lastaction!="rf"&&lastaction!="q"){
   /* if(bdelay>0){
   	random_num = (Math.round((Math.random()*1000)+1));
     setTimeout("fightdelay("+tstatus+")",random_num);
