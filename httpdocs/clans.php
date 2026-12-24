@@ -2,6 +2,8 @@
 
 include '../incz/constvars.inc'; 
 init_dbx();
+$cx=post("cx")!="" ? post("cx") : get("cx");
+if (!tarkista($cx)) $cx="all";
 if($cx=="") {
   $cx="all";
 }
@@ -9,6 +11,7 @@ if($cx!="all") {
   if($cx!="a"){
     $query="Select cid from Clans where cname='$cx'";
     $result=mysql_query($query);
+    $cid=0;
     extract(mysql_fetch_array($result));
     $query="Select name,lvl from Stats where clan=$cid order by lvl desc,exp desc limit 150";
   }else{

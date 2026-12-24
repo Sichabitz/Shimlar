@@ -1,7 +1,6 @@
 RewriteEngine on
 RewriteCond %{HTTP_REFERER} !^$
-RewriteCond %{HTTP_REFERER} !^http://shimlar.org/.*$ [NC]
-RewriteCond %{HTTP_REFERER} !^http://www.shimlar.org/.*$ [NC]
+RewriteCond %{HTTP_HOST}@@%{HTTP_REFERER} !^([^@]*)@@https?://\1/ [NC]
 RewriteRule .*\.(gif|GIF|jpg|JPG|BMP|bmp|ico)$ - [F]
 
 order allow,deny 

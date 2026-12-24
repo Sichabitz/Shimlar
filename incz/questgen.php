@@ -5,7 +5,6 @@ include 'constvars.inc';
 function questproc($qdiff){
 
 for($lx=0;$lx<6;$lx++){
-  srand(make_seed());
   $query="select max(isqzone)as maximum from Zones";
   $result=mysql_query($query);
   $row = mysql_fetch_array($result, MYSQL_ASSOC);
@@ -174,11 +173,6 @@ function resetPlayers() {
 }
 
 //for the random function
-function make_seed(){
-  list($usec, $sec) = explode(' ', microtime());
-  return (float) $sec + ((float) $usec * 100000);
-}
-
 //generate numbered array of znum
 
 function generateLayer($layerNum){
@@ -219,9 +213,9 @@ function HandOutTurns() {
 init_dbx();
 
 questproc($x);
-inschat("chat1","Shimlar","has new quests! Please <a href=\'http://www.shimlar.org/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
-inschat("chat3","Shimlar","has new quests! Please <a href=\'http://www.shimlar.org/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
-inschat("chat4","Shimlar","has new quests! Please <a href=\'http://www.shimlar.org/donate/\' target=\'_blank\'>donate</a> to keep the game alive!",32);
+inschat("chat1","Shimlar","has new quests!",32);
+inschat("chat3","Shimlar","has new quests!",32);
+inschat("chat4","Shimlar","has new quests!",32);
 close_dbx();
   
 ?>

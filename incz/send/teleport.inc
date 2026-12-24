@@ -1,14 +1,14 @@
 <?php
             if($channels==20 || $channels==12){
               $loc_x=strstr($cinput," ");
-              $loc_y=split(":",$loc_x);
-              $zname=ereg_replace( "'", "\'", ucwords(trim($loc_y[0])));
-              if(($loc_y[1]==null)||strlen($loc_y[1]<3)) {
+              $loc_y=explode(":",$loc_x);
+              $zname=mysql_real_escape_string(str_replace("\x92","'",ucwords(trim($loc_y[0]))));
+              if(!isset($loc_y[1])||strlen($loc_y[1])<3) {
                 $loc_y[1]="1,1";
               }
-              $loc_z=split(",",$loc_y[1]);
-              $loc_x=trim($loc_z[0]);
-              $loc_y=trim($loc_z[1]);
+              $loc_z=explode(",",$loc_y[1]);
+              $loc_x=$loc_z[0];
+              $loc_y=isset($loc_z[1]) ? $loc_z[1] : 1;
               $query="Select Nnum as loc_zone from Names where Nname='$zname'";
               if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
                 extract(mysql_fetch_array($result));
@@ -16,7 +16,7 @@
               }else{
                 $loc_zone=15;
               }
-              $loc_x=max($loc_x,0);$loc_y=max($loc_y,0);
+              $loc_x=max(num($loc_x),0);$loc_y=max(num($loc_y),0);
               $query="Select * from Zones where znum=$loc_zone";
               $result=mysql_query($query);
               extract(mysql_fetch_array($result));

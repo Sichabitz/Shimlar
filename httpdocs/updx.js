@@ -105,7 +105,7 @@ function xX (lastaction,statmode){
 }
 function eX(errnum){
   if(errnum==1||errnum==26){
-    top.location.href="http://www.shimlar.org";
+    top.location.href="/";
   }
     alert(top.ob(top.va[errnum]));
 }

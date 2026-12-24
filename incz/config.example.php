@@ -1,0 +1,11 @@
+<?php
+// Only for servers without Docker. Copy to config.local.php (which git ignores) and fill in.
+return array(
+  "SHIMLAR_DB_HOST" => "localhost:3306",
+  "SHIMLAR_DB_NAME" => "",
+  "SHIMLAR_DB_USER" => "",
+  "SHIMLAR_DB_PASS" => "",
+  "SHIMLAR_URL" => "https://www.example.com",   // used in the links in mails
+  "SHIMLAR_MAIL_FROM" => "",
+  "SHIMLAR_AUTOVALIDATE" => "",                 // "1": no validation mail for new characters
+);

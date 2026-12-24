@@ -1,24 +1,53 @@
 <?php
 
-/*$filename = "/home/shimlar/critical.inc";
-include($filename);*/
-$shim_user="shimlar";
-$shim_pass="WTF574Y!0Ut";
+require_once __DIR__."/mysql.inc";
+require_once __DIR__."/auth.inc";
+
+// docker/php.ini, for servers where that file is not used
+ini_set("default_charset","windows-1252");
+ini_set("display_errors","0");
+error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_WARNING);
+
+$shim_host=setting("SHIMLAR_DB_HOST") ? setting("SHIMLAR_DB_HOST") : "localhost";
+$shim_user=setting("SHIMLAR_DB_USER");
+$shim_pass=setting("SHIMLAR_DB_PASS");
+$shim_name=setting("SHIMLAR_DB_NAME");
+
+// from the environment (Docker), or else from config.local.php (see config.example.php)
+function setting($name){
+  static $file=null;
+  if($file===null) $file=is_file(__DIR__."/config.local.php") ? include __DIR__."/config.local.php" : array();
+  $value=getenv($name);
+  if($value!==false) return $value;
+  return isset($file[$name]) ? $file[$name] : "";
+}
 
 function init_dbx(){
-  global $dbx,$shim_user,$shim_pass;
-  $dbx=mysql_connect('localhost',$shim_user,$shim_pass);
-  if (!$dbx) {
-  	die(print 'Could not connect: ' . mysql_error());
+  global $dbx,$shim_host,$shim_user,$shim_pass,$shim_name;
+  // no default on purpose: never guess which database to change
+  if ($shim_name=="") {
+  	error_log('SHIMLAR_DB_NAME is not set');
+  	die('The database is not available. Please try again in a minute.');
   }
-  $db_selected = mysql_select_db ("shimlar_game",$dbx);
+  $dbx=mysql_connect($shim_host,$shim_user,$shim_pass);
+  if (!$dbx) {
+  	error_log('Could not connect: ' . mysql_error());
+  	die('The database is not available. Please try again in a minute.');
+  }
+  $db_selected = mysql_select_db ($shim_name,$dbx);
 	if (!$db_selected) {
-   	die(print 'Can not use db : ' . mysql_error());
+   	error_log('Can not use db : ' . mysql_error());
+   	die('The database is not available. Please try again in a minute.');
 	}
 }
 function close_dbx(){
   global $dbx,$shim_user,$shim_pass;
   mysql_close($dbx);
+}
+// was this request sent from one of our own pages? (whatever the host name is)
+function ownReferer(){
+  $ref=isset($_SERVER["HTTP_REFERER"]) ? $_SERVER["HTTP_REFERER"] : "";
+  return (bool)preg_match("#^https?://".preg_quote($_SERVER["HTTP_HOST"],"#")."/#i",$ref);
 }
 function ep2($errnum){
   print "eX($errnum);\n";
@@ -52,6 +81,7 @@ function inumdropRandom($xcode) {
 	}
 }
 function tarkista($jono){
+  $jono=(string)$jono;
   if(strlen($jono)==0)
     return 1;
   if(strlen($jono)>100)
@@ -198,14 +228,8 @@ function getIdByLogin($bylogin){
   if (trim($bylogin) == ""){
   	$playerid = -1;
   } else {
-  	$query="select Id from Players where login = '$bylogin'";
- 	$result=mysql_query($query);
- 	if (mysql_num_rows($result)==1) {
- 		$row=mysql_fetch_row($result);
- 		$playerid=$row[0];
- 	} else {
- 		$playerid=-1;
- 	} 	
+  	$row=sqlRow("select Id from Players where login = ?",array($bylogin));
+  	$playerid=$row ? $row["Id"] : -1;
  }
  return $playerid;
 }
@@ -223,7 +247,8 @@ function kingdomGifts($logtext) {
 }
 
 function writeLogFile($logtext, $filename) {
-   $fp = fopen("/var/www/shimlar.com/logs/".$filename,"a");
+   $logtext=preg_replace('/[\r\n]+/'," ",$logtext);
+   $fp = @fopen("/var/www/shimlar.com/logs/".$filename,"a");
    // $fp = false;
    if ($fp)
    {
@@ -239,20 +264,15 @@ function writeLogFile($logtext, $filename) {
    }
 }
 
-function checkCookie($pname)
-{
-    $cookieName = $_COOKIE["loginName"];
-    if (trim(strtolower($cookieName)) != trim(strtolower($pname))){
-       writeLogFile("cookieLogin =".$cookieName,"cookiedata.txt");
-       writeLogFile("Pname       =".$pname,"cookiedata.txt");    	
-    }
+// Letters, digits, spaces and _ @ only, and no swearing. $dot also allows a full stop.
+// (cr_tarkista, which looked for forbidden characters, needed PHP 5 to work)
+function cleanName($jono,$dot=false){
+  if(!preg_match($dot ? '/^[ .0-9@A-Z_a-z]*$/D' : '/^[ 0-9@A-Z_a-z]*$/D',$jono))
+    return false;
+  return !preg_match('/fuck|shit|bitch|vittu|  /i',$jono);
 }
 function is_url($url) { 
-    if (!preg_match('#^http\\:\\/\\/[a-z0-9\-]+\.([a-z0-9\-]+\.)?[a-z]+#i', $url)) { 
-        return false; 
-    } else { 
-        return true; 
-    } 
+    return (bool)preg_match('#^https?://[a-z0-9-]+(\.[a-z0-9-]+)+(:[0-9]+)?(/[a-z0-9/._~%?=+,;:@!*-]*)?$#iD', $url);
 }
 
 

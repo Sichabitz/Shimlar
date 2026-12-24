@@ -1,7 +1,7 @@
 <?php
             $cinput=strstr($cinput," ");
             $cinput=trim($cinput);
-            if (cr_tarkista($cinput,1)) {
+            if (cleanName(str_replace(":","",$cinput))) {
               if($lvl>=100 && strlen($cinput)>=3 && strlen($cinput)<=150){
                 if($cinput=="null") {
               	  $chatresult="PK tag removed";
@@ -47,60 +47,4 @@ function is_substr($needle, $haystack){
         } 
 } 
             
-function cr_tarkista($jono,$x) {
-  $jono=strtolower($jono);
-  if(strstr($jono,"\""))
-    return 0;
-  if(strstr($jono,"\'"))
-    return 0;
-  if(strstr($jono,"\\"))
-    return 0;
-  if(strstr($jono,"<"))
-    return 0;
-  if(strstr($jono,">"))
-    return 0;
-  if(strstr($jono,"&"))
-    return 0;
-  if(strstr($jono,"/"))
-    return 0;
-  if(strstr($jono,"%"))
-    return 0;
-  if(strstr($jono,"`"))
-    return 0;
-  if(strstr($jono,"´"))
-    return 0;
-  for($i=123;$i<256;$i++) {
- 		if($i!=126) {
-    	if(strstr($jono,$i))
-      	return 0;
-    }
-  }
-  for($i=0;$i<32;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-  for($i=34;$i<40;$i++) {
-  	if ($i!=35) {
-    	if(strstr($jono,$i))
-      	return 0;
-    }
-  }
-  for($i=60;$i<64;$i++) {
-  	if (($i!=61)&&($i!=63)) {
-    	if(strstr($jono,$i))
-      	return 0;
-    }
-  }
-  for($i=91;$i<95;$i++) {
-    if(strstr($jono,$i))
-      return 0;
-  }
-
-  if(strstr($jono,"fuck") || strstr($jono,"shit") || strstr($jono,"bitch") || 
-strstr($jono,"vittu") || strstr($jono,"  ")){
-    return 0;
-  }
-return 1;
-}
-
 ?>

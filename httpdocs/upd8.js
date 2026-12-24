@@ -113,15 +113,19 @@ function xX (lastaction,statmode){
   }
 }
 function eX(errnum){
+  alert(top.ob(top.va[errnum]));
   switch(errnum){
-  case(errnum==1||errnum==26||errnum==59):
-    top.location.href="http://www.shimlar.org";
-    break;
-  case (errnum == 0):
+  case 0:
     top.eraseLoginCookie();
     break;
+  case 1:
+  case 26:
+  case 59:
+  case 92:
+    top.eraseLoginCookie();
+    top.location.href=top.location.pathname;
+    break;
   }
-  alert(top.ob(top.va[errnum]));
 }
 function mX(msnum){
   atxt=top.msa[msnum];

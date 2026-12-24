@@ -4,7 +4,7 @@ function crp(nimi,login){
   top.toiminta.document.writeln('<html><head><title>Main</title></head>');
   top.toiminta.document.writeln('<body bgcolor="#000000" text="#DDDDDD">');
   top.toiminta.document.writeln('<center>Character <strong>',nimi,'</strong> created successfully!<br>');
-  top.toiminta.document.writeln('You received an email with a link you have to click before you can access your character.');  
+  top.toiminta.document.writeln('You can log in now. If the server sends validation mails, click the link in yours first.');  
   top.toiminta.document.writeln('</center></body></html>');
   top.toiminta.document.close();
   top.chat.enter.l.value=login;

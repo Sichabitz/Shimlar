@@ -4,7 +4,7 @@ init_dbx();
 
 $query="Unlock Tables";
 mysql_query($query);
-$query="Lock Tables Players,Inventory,Stats WRITE";
+$query="Lock Tables Players WRITE,Inventory WRITE,Stats WRITE";
 mysql_query($query);
 $query="Update Players set channels=0 where mhd=1";
 mysql_query($query);
@@ -31,7 +31,7 @@ mysql_query($query);
 $query="Select count(Id) as pon from Players where (now()-ax_time)<200";
 $result=mysql_query($query); 
 extract(mysql_fetch_array($result));
-inschat("chat1","Shimlar","has $pon players online! Please <a href=\'http://www.shimlar.org/donate/\' target=\'_blank\'>support</a> the game!",32);
+inschat("chat1","Shimlar","has $pon players online! Welcome!",32);
 inschat("chat3","Shimlar","has $pon players online!",32);
 
 // $query="delete from Ipban where banned_ip like '211.%' or banned_ip like '172.%' or banned_ip like '202.%' or banned_ip like '62.%' or banned_ip like '24.%' or banned_ip like '213.%' or banned_ip like '65.%' or banned_ip like '216.%' or banned_ip like '203.%' or banned_ip like '210.%'";

@@ -4,7 +4,7 @@
   $spammer=strtolower(trim($spammer));
   $query="Select name from Players where name='$spammer'";
   if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
-    $cookieValue = $_COOKIE["pIgnore"];
+    $cookieValue = cookieText("pIgnore");
     if(!(strstr($cookieValue,$spammer))){
       $spammer=ucwords(trim($spammer));
       $chatresult="You are not ignoring $spammer";

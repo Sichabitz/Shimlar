@@ -1,5 +1,5 @@
 <?php
-    $cookieValue = $_COOKIE["noRaceChat"];
+    $cookieValue = cookieText("noRaceChat");
     if(strstr($cookieValue,'true')){
       $chatresult="You are already ignoring racechat";
     } else {

@@ -11,7 +11,7 @@
                   $query="Insert into Modactions values('$pname','$spammer','lc-cursed',now())";
                   mysql_query($query);
                   $chatresult="$spammer has been Lowercase-cursed!";
-                  $query="Insert into Messages values('$spammer','$pname','lowercase-cursed you for one hour.',26,now())";
+                  $query="Insert into Messages values($tgt_Id,'$pname','lowercase-cursed you for one hour.',26,now())";
                   mysql_query($query);
                 }else if($tgt_channels==66) {
                   $chatresult="Player already Muted!";

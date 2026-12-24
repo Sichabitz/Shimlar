@@ -6,7 +6,7 @@
 <!-- <body text="#FFFF00" bgcolor="#000000" link="#FF99FF" vlink="#FF99FF" alink="#0000FF" > -->
 <body>
 <script language="javascript">
-	if (top.location.href == "http://www.shimlar.org/game.php") {
+	if (top.location.pathname == "/game.php") {
 		document.body.background=top.bgpic[0].src;
 	};
 </script>
@@ -23,7 +23,7 @@
 </tr>
 <tr>
 <td>Password:</td>
-<td><input type=password SIZE="10" MAXLENGTH="10" name="p" value="" onFocus="enabler();"></td>
+<td><input type=password SIZE="10" MAXLENGTH="64" name="p" value="" onFocus="enabler();"></td>
 </tr>
 <tr>
 	<td>Font size:</td>
@@ -55,7 +55,7 @@ document.write('<input type=button value="Enter Shimlar" id="btn_enter" name="bt
 <td></td><td><a href="recover.htm" target="_blank">Forgot Password?</a></td>
 </tr><tr>
 <td>New Password:</td>
-<td><input type=password SIZE="10" MAXLENGTH="10" name="k" value=""></td>
+<td><input type=password SIZE="10" MAXLENGTH="64" name="k" value=""></td>
 </td>
 </tr>
 <tr>
@@ -84,7 +84,7 @@ document.write('<input type=button value="Change Password" onClick="loginPlayer(
 <li><font color="red">Don't share</font> your password.</li>
 <li>Use a <font color="red">unique password</font> for each char.</li>
 <li>Don't use your password anywhere else.</li>
-<li>Remember you can always retrieve a password.</li>
+<li>If you forget it you can choose a new one with a link sent to your email address.</li>
 <br>
 <b><i>Character name</i></b>
 <li>Choose an <font color="red">appropriate</font> name.</li>
@@ -96,7 +96,7 @@ document.write('<input type=button value="Change Password" onClick="loginPlayer(
 <b><i>Email</i></b>
 <li>Use a <font color="red">valid email</font> address.</li>
 <li>You'll receive a mail with a link you'll have to click before you can enter the game (email validation).</li>
-<li>If you lost your password, an email address is the ONLY way to retrieve it.</li>
+<li>If you lost your password, an email address is the ONLY way to get back in.</li>
 <br>
 <b><i>Security</i></b>
 <li>You need a valid email to log in.</li>
@@ -119,11 +119,11 @@ You can find more info in the manual, but the main differences are here:
 </tr>
 <tr>
 <td><font size=-1>Password:</font></td>
-<td><input type=password SIZE="10" MAXLENGTH="10" name="newpw" value=""> <font size=-1>(4-10 symbols)</font></td>
+<td><input type=password SIZE="10" MAXLENGTH="64" name="newpw" value=""> <font size=-1>(8-64 symbols)</font></td>
 </tr>
 <tr>
 <td><font size=-1>Re-type password:</font></td>
-<td><input type=password SIZE="10" MAXLENGTH="10" name="newpw2" value=""></td>
+<td><input type=password SIZE="10" MAXLENGTH="64" name="newpw2" value=""></td>
 </tr>
 <tr>
 <td><font size=-1>Character Name<br>(displayed IN GAME)</font></td>

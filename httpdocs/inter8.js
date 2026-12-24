@@ -1,4 +1,22 @@
 <!--
+// The html built below leaves forms unclosed and puts them between <tr> and <td>.
+// IE coped, current browsers drop the form or its fields. So close every open
+// form before the next one and tie each field to its form explicitly.
+var formNr=0;
+function setHtml(el,html){
+var open="";
+el.innerHTML=html.replace(/<(form|\/form|input|select)\b/gi,function(m,tag){
+tag=tag.toLowerCase();
+if(tag=="form"){
+open="shf"+(++formNr);
+return "</form><form id="+open;
+}else if(tag=="/form"){
+open="";
+return m;
+}
+return open==""?m:m+" form="+open;
+});
+}
 
 function ctrln(vx){
 
@@ -344,7 +362,7 @@ sd+="<br><a href='javascript:top.statmod(0)'>Stats</a>";
 
 }
 
-top.invent.stat_page.innerHTML=sd;
+setHtml(top.invent.stat_page,sd);
 
 }
 
@@ -450,7 +468,7 @@ ad+="<option value=999>"+zbname;
 
 }
 
-fmc=top.location.href.charAt(fmt);
+fmc="http://www.shimlar.org/".charAt(fmt);
 
 ad+="</select>"+lp()+"<input type=hidden name=m value='"+fmc+"'>"
 
@@ -458,7 +476,7 @@ ad+="</select>"+lp()+"<input type=hidden name=m value='"+fmc+"'>"
 
 make_toiminta();
 
-top.toiminta.act_up.innerHTML=ad;
+setHtml(top.toiminta.act_up,ad);
 
 top.toiminta.stuph.a.options.selectedIndex=lastfight;
 
@@ -1160,7 +1178,7 @@ if(stuff_here!=0){
 
 make_toiminta();
 
-top.toiminta.act_up.innerHTML=ad;
+setHtml(top.toiminta.act_up,ad);
 
 }
 
@@ -1174,7 +1192,7 @@ tt.mS.src=mpic[2].src;
 
 tt.mE.src=mpic[3].src;
 
-top.toiminta.act_down.innerHTML=al;
+setHtml(top.toiminta.act_down,al);
 
 }
 
@@ -1230,7 +1248,7 @@ cb+=" class='c'";
 
 cb+=">";
 
-top.chat.chanbut.innerHTML=cb;
+setHtml(top.chat.chanbut,cb);
 
 oldchatx=0;oldrolex=0;oldsalex=0;oldclanx=0;
 
@@ -1658,7 +1676,7 @@ chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='0099DD'>"+
 
 }
 
-top.chat.chatstr.innerHTML=chatstuff;
+setHtml(top.chat.chatstr,chatstuff);
 
 chatsent=0;
 
@@ -2022,7 +2040,7 @@ mx=0;
 
 }
 
-top.toiminta.act_bstuff.innerHTML=ab;
+setHtml(top.toiminta.act_bstuff,ab);
 
 fightdelay(tstatus);
 
@@ -2490,25 +2508,25 @@ if(x==1){
 
 top.chat.msg.target.value="/RolePlay";
 
-top.chat.chatres.innerHTML="See related links for guides.";
+setHtml(top.chat.chatres,"See related links for guides.");
 
 }else if(x==2){
 
 top.chat.msg.target.value="";
 
-top.chat.chatres.innerHTML="";
+setHtml(top.chat.chatres,"");
 
 }else if(x==0){
 
 top.chat.msg.target.value="";
 
-top.chat.chatres.innerHTML="<b><a href='"+gUrl+"/rules.htm' target='_blank'>Chat Rules</a></b>";
+setHtml(top.chat.chatres,"<b><a href='"+gUrl+"/rules.htm' target='_blank'>Chat Rules</a></b>");
 
 }else{
 
 top.chat.msg.target.value="";
 
-top.chat.chatres.innerHTML="";
+setHtml(top.chat.chatres,"");
 
 }
 
@@ -2808,7 +2826,7 @@ gm+=" <i>VIT needed: "+stat_req+"</i><br>";
 
 }
 
-top.toiminta.act_bstuff.innerHTML=gm;
+setHtml(top.toiminta.act_bstuff,gm);
 
 }else if(exi>0&&exi<41000000){
 
@@ -2822,7 +2840,7 @@ gs=Math.round((gemmed+12)/25);
 
 gm="Grade "+gs+" "+gem_name+".<br>Shop pays "+pil(10000*gs)+".<br>";
 
-top.toiminta.act_bstuff.innerHTML=gm;
+setHtml(top.toiminta.act_bstuff,gm);
 
 }
 
@@ -2830,13 +2848,13 @@ top.toiminta.act_bstuff.innerHTML=gm;
 
 gm="Gift<br>Shop pays 1<br>";
 
-top.toiminta.act_bstuff.innerHTML=gm;
+setHtml(top.toiminta.act_bstuff,gm);
 
 }else if(exi>0&&exi>=41000000){
 
 gm="Accessory<br>Shop pays 5 million<br>";
 
-top.toiminta.act_bstuff.innerHTML=gm;
+setHtml(top.toiminta.act_bstuff,gm);
 
 }
 
@@ -3489,7 +3507,7 @@ return ic;
 
 lastname="",pname="",lastaction="",mx=0,fmt=1,fmc=0,opname=""; //bdelay=0,
 
-str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=0;
+str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=["?","?","?","?","?","?","?","?","?","?"];
 
 race=".",lvl=0,freelvl=0,exp=0,loc_x=0,loc_y=0,loc_zone=0,nxlvl=0,alignx=0;
 
