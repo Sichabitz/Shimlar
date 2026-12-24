@@ -39,8 +39,8 @@ if(!fightTurn($l)){
 }
 if(in_array($a,array("n","d","f","c")) && tarkista($m) && $k>=0){
 		$fmt=1;$kd_tax=0;$action=$a;
-		$query="Lock Tables Players WRITE,Stats WRITE,Inventory WRITE,Zones WRITE,Messages WRITE,Quests WRITE,Races WRITE,Hunts WRITE,chat1 WRITE,chat4 WRITE,Clans WRITE,Kingdoms WRITE,Modactions WRITE,PKTag READ, PKLog WRITE";
-		mysql_query($query);
+		$tables="Players WRITE,Stats WRITE,Inventory WRITE,Zones WRITE,Messages WRITE,Quests WRITE,Races WRITE,Hunts WRITE,chat1 WRITE,chat4 WRITE,Clans WRITE,Kingdoms WRITE,Modactions WRITE,PKTag READ, PKLog WRITE";
+		lockGame($l,$action,$tables);
 		$query="Select Id,loc_zone,loc_x,loc_y,lastaction,banned,name as pname from Players where Id = $l";
 		if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
 			extract(mysql_fetch_array($result));
@@ -93,8 +93,7 @@ if(in_array($a,array("n","d","f","c")) && tarkista($m) && $k>=0){
 				$query="Update Players set lastaction='$action',wrong_pw=0,last_ip='$ip'$seen where Id=$Id";
 				mysql_query($query);
 				
-				$query="Unlock Tables";
-				mysql_query($query);
+				unlockGame();
 				
 				if($action=="n")
 					print "x10($turns);";

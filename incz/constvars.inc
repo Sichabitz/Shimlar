@@ -2,6 +2,7 @@
 
 require_once __DIR__."/mysql.inc";
 require_once __DIR__."/auth.inc";
+require_once __DIR__."/locks.inc";
 
 // docker/php.ini, for servers where that file is not used
 ini_set("default_charset","windows-1252");
