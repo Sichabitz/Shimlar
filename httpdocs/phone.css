@@ -14,6 +14,12 @@ TD > FONT > I > A { display: inline; padding: 0; }
 
 /* the character panel */
 .who H4 { display: inline; }
+/* Log out takes no room of its own: beside the name. The finger may be a little below or left of it. */
+.out { position: absolute; top: 0; right: 0; padding: 4px 6px 12px 12px; }
+.out INPUT { font-size: 14px; min-height: 24px; height: 24px; margin: 0; padding: 0 8px; }
+.who { display: block; text-align: left; padding: 0 78px 0 2px; }
+#chanbut ~ .out { position: static; padding: 0; }
+#chanbut ~ .out INPUT { min-height: 40px; height: 40px; margin: 2px; }
 .numbers { table-layout: fixed; border-spacing: 0; font-size: 15px; }
 .numbers TD { padding: 0 2px; line-height: 20px; font-size: 15px; }
 .menu { display: flex; flex-wrap: wrap; justify-content: space-evenly; column-gap: 4px; font-size: 15px; }

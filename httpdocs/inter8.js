@@ -216,7 +216,7 @@ sd+=" <a href='javascript:top.statmod(3)'>Zone Map</a>";
 
 }
 
-sd+=" <a href='javascript:top.statmod(4)'>Settings</a>";
+sd+=" <a href='javascript:top.statmod(4)'>Settings</a> "+logOutButton();
 }else if(statmode==1){
 
 sd+="<center><h4>"+pname+" "+lastname+"</h4></center>";
