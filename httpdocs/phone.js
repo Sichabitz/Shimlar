@@ -35,31 +35,30 @@ function phoneFit() {
 }
 if (window.parent==window) setInterval(phoneFit,200);
 
-// The character panel: name, level, life, the menu; all numbers folded away under Full Stats.
-var phoneOpen=false;
+// The character panel: the name and all numbers, the menu, and below it what was chosen there.
 function phoneStats(page) {
-	var part=Math.max(0,Math.min(100,vit>0 ? 100*health/vit : 0));
-	var colour=part>=100 ? "43F4FF" : part>=60 ? "00CA18" : part>=20 ? "E5FF39" : "FF017F";
+	var part=vit>0 ? health/vit : 0;
+	var life=part>=1 ? "43F4FF" : part>=0.6 ? "00CA18" : part>=0.2 ? "E5FF39" : part>0 ? "FF017F" : "D2D0D0";
+	var side=alignx>100 ? "43F4FF" : alignx<-100 ? "FF017F" : "D2D0D0";
+	var row=function(a,b) { return "<tr><td>"+a+"</td><td>"+b+"</td></tr>"; };
 	var link=function(mode,name) {
-		return statmode==mode ? "<b>"+name+"</b>" : "<a href='javascript:top.statmod("+mode+")'>"+name+"</a>";
+		return statmode==mode ? "<a href='javascript:top.statmod(0)'><b>"+name+"</b></a>" : "<a href='javascript:top.statmod("+mode+")'>"+name+"</a>";
 	};
-	var menu=[link(0,"Stats"),link(1,"Items")];
+	var menu=[link(1,"Items")];
 	// the school in 2007 asks gold to tell them
 	if (masteries[0]!="?") menu.push(link(2,"Skills"));
 	if (loc_zone!=10&&loc_zone!=21&&loc_zone!=22) menu.push(link(3,"Zone Map"));
 	menu.push("<a href='map.htm' target='_blank'>Map</a>","<a href='manual.htm' target='_blank'>Manual</a>","<a href='commands.htm' target='_blank'>Commands</a>");
-	var top_="<center><h4>"+pname+" "+lastname+"</h4>"+race+", level "+lvl+(clan!=""&&clan!="a" ? " ("+clan+" clan)" : "")+
-		"<div class=life><i style='width:"+part+"%;background:#"+colour+"'></i></div>"+
-		"<font color="+colour+">Life: <b>"+pil(health)+" ("+pil(vit)+")</b></font> &nbsp; Gold: "+pil(gold)+
-		(freelvl>0 ? " &nbsp; <b>Free levels: "+freelvl+"</b>" : "")+
-		"<div class=menu>"+menu.join(" | ")+"</div></center>";
-	if (statmode==0) page="<a href='javascript:top.phoneFull()'>"+(phoneOpen ? "&#9660;" : "&#9654;")+" Full Stats</a>"+(phoneOpen ? page : "");
-	return top_+"<div class=page>"+page+"</div>";
-}
-
-function phoneFull() {
-	phoneOpen=!phoneOpen;
-	upd_stats();
+	return "<center><h4>"+pname+" "+lastname+"</h4>"+race+", level "+lvl+(clan!=""&&clan!="a" ? " ("+clan+" clan)" : "")+"</center>"+
+		"<table class=numbers>"+
+		row("Exp: "+pil(exp),freelvl>0 ? "<b>Free levels: "+freelvl+"</b>" : "Next: "+pil(nxlvl))+
+		row("Gold: "+pil(gold),"Bank: "+pil(banked))+
+		row("<font color="+life+">Life: <b>"+pil(health)+" ("+pil(vit)+")</b></font>","Vit: "+pil(vit))+
+		row("Str: "+pil(str),"Dex: "+pil(dex))+
+		row("Ntl: "+pil(ntl),"Wis: "+pil(wis))+
+		row("Alignment: <b><font color="+side+">"+pil(alignx)+"</font></b>",tstatus==1 ? "Turns: "+turns : "")+
+		"</table><div class=menu>"+menu.join(" ")+"</div>"+
+		(statmode==0 ? "" : "<div class=page>"+page+"</div>");
 }
 
 // Where you are on the left, the direction signs around Refresh on the right.

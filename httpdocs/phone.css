@@ -13,9 +13,9 @@ A { display: inline-block; padding: 6px 4px; }
 TD > FONT > I > A { display: inline; padding: 0; }
 
 /* the character panel */
-.life { height: 6px; margin: 4px 15%; border: 1px solid #CCCCCC; background: #000000; }
-.life I { display: block; height: 100%; }
-.menu { margin: 4px 0; }
+.numbers { table-layout: fixed; }
+.menu { margin: 4px 0; text-align: center; }
+.menu A { padding: 8px 6px; }
 .menu B { color: #FFFFFF; }
 /* the menu above has these, and the name is there too */
 .page H4, .page A[href*="top.statmod"] { display: none; }

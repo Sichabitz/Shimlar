@@ -166,12 +166,13 @@ function getRndSeq() {
       extract(mysql_fetch_array($result));
     }
   }
-  // anti macro: send blank pm
+  // anti macro: a private message of random signs from a made up sender, 1 in 200 attacks.
+  // Off unless SHIMLAR_MACRO_PMS is set: players take it for a bot that sends spam.
   $macroRand = rand(1,1000);
   // to test
   // $macroRand = 26;
   
-  if ($macroRand > 24 && $macroRand < 30) {
+  if (setting("SHIMLAR_MACRO_PMS") && $macroRand > 24 && $macroRand < 30) {
   $macroSend=array("a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"," ","!","?","|","+","=");
   shuffle($macroSend);
 	$rand_key1=array_rand($macroSend);
