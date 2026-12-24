@@ -504,7 +504,7 @@ ad+=dirs;
 
 if(stuff_here==0){
 
-ad+="<center><table><tr><form method=POST name=stuph action=battle4.php target=arvot><td><center><select name=a onchange='top.tlist()'><option value='n'>Fight Creatures";
+ad+="<center><table class=fight><tr><form method=POST name=stuph action=battle4.php target=arvot><td><center><select name=a onchange='top.tlist()'><option value='n'>Fight Creatures";
 
 if(loc_zone>8&&loc_zone!=12&&loc_zone!=15&&loc_zone!=21&&loc_zone!=24&&loc_zone!=25&&loc_zone!=26&&loc_zone!=34&&loc_zone!=45&&loc_zone!=46&&loc_zone!=37){
 
@@ -545,11 +545,11 @@ upd_fight();
 
 }else if(stuff_here==4){
 
-ad+="<table valign='top'><tr><td>Bank.</td></tr><tr><td><form method=POST target=arvot onsubmit='top.chat.msg.target.focus();'>"
+ad+="<table class=rows valign='top'><tr><td>Bank.</td></tr><tr><td><form class=row method=POST target=arvot onsubmit='top.chat.msg.target.focus();'>"
 
 +"<input type=text SIZE=15 MAXLENGTH=20 name=k value=''>&nbsp;"+strb()+"&nbsp;"+lp()+"<input type=button value='OK' onclick='this.disabled=true;top.mform(this.form.a.value,this.form.k.value,0,0);'></form></td></tr>"
 
-+"<tr><form><td>Transfer <input type=text SIZE=10 MAXLENGTH=10 name=k value=''> Gold to <input type=text SIZE=16 MAXLENGTH=20 name=m value=''>"
++"<tr><form><td class=transfer>Transfer <input type=text SIZE=10 MAXLENGTH=10 name=k value=''> Gold to <input type=text SIZE=16 MAXLENGTH=20 name=m value=''>"
 
 +"<input type=button value='Transfer' onclick='this.disabled=true;top.mform(\"x\",this.form.k.value,this.form.m.value,0);'></td></form></tr></table>";
 
@@ -563,7 +563,7 @@ ad+="<form><input type=button value='Rise!' onclick='this.disabled=true;top.mfor
 
 }
 
-ad+="<form>"
+ad+="<form class='row teleport'>"
 
 +"<select name=k>";
 
@@ -591,7 +591,7 @@ ad+="<input type=button value='Teleport ("+cost+")' onclick='this.disabled=true;
 
 }else if(stuff_here==2){
 
-ad+="Welcome to the Shop.<form name=buyitems>Buy Items: <select name=k onchange='top.shop()'><option value=1>Swords<option value=2>Axes<option value=3>Staves<option value=4>Maces<option value=9>Body Armor<option value=10>Shields";
+ad+="Welcome to the Shop.<form class=row name=buyitems>Buy Items: <select name=k onchange='top.shop()'><option value=1>Swords<option value=2>Axes<option value=3>Staves<option value=4>Maces<option value=9>Body Armor<option value=10>Shields";
 
 if(loc_zone==17||loc_zone==24){
 
@@ -611,7 +611,7 @@ ad+="</select>"
 
 +"<input type=button value='Buy' onclick='this.disabled=true;top.mform(\"u\",this.form.k.value,this.form.m.value,0);'>"
 
-+"&nbsp;&nbsp;<input type=button value='Examine' onclick='javascript:top.examine(4)'></form><form name=sellitems>Sell Items: <select name=k>";
++"&nbsp;&nbsp;<input type=button value='Examine' onclick='javascript:top.examine(4)'></form><form class=row name=sellitems>Sell Items: <select name=k>";
 
 for(i=0;i<30;++i){
 
@@ -639,7 +639,7 @@ ad+="</select>"
 
 }else if(stuff_here==3){
 
-ad+="You enter the Magic Tower.<form name=buyspells>Buy Items: <select name=k onchange='top.mage()'><option value=5>Fire<option value=6>Cold<option value=7>Air<option value=8>Arcane</select><select name=m>";
+ad+="You enter the Magic Tower.<form class=row name=buyspells>Buy Items: <select name=k onchange='top.mage()'><option value=5>Fire<option value=6>Cold<option value=7>Air<option value=8>Arcane</select><select name=m>";
 
 for(i=0;i<max_spells;++i){
 
@@ -651,7 +651,7 @@ ad+="</select>"
 
 +"<input type=button value='Buy Spell' onclick='this.disabled=true;top.mform(\"u\",this.form.k.value,this.form.m.value,0);'>"
 
-+"&nbsp;&nbsp;<input type=button value='Examine' onclick='javascript:top.examine(5)'></form><form method=POST>Enchant Items: <select name=k>";
++"&nbsp;&nbsp;<input type=button value='Examine' onclick='javascript:top.examine(5)'></form><form class=row method=POST>Enchant Items: <select name=k>";
 
 for(i=0;i<30;++i){
 
@@ -689,7 +689,7 @@ ad+="</select>"
 
 +"<input type=button value='Enchant' onclick='this.disabled=true;top.enchantScript(this.form.k.options[this.form.k.selectedIndex].value,this.form.m.options[this.form.m.selectedIndex].value,escape(this.form.k.options[this.form.k.selectedIndex].text),escape(this.form.m.options[this.form.m.selectedIndex].text));'></form>"
 
-+"<form method=POST target=arvot onsubmit='top.chat.msg.target.focus();'>Locate Player: <input type=text SIZE=16 MAXLENGTH=20 name=k value=''>&nbsp;";
++"<form class=row method=POST target=arvot onsubmit='top.chat.msg.target.focus();'>Locate Player: <input type=text SIZE=16 MAXLENGTH=20 name=k value=''>&nbsp;";
 
 if(accx>0&&invlist[accx-1]==41180000){
 
@@ -713,7 +713,7 @@ ad+="Royal Academy.<form><input type=button value='View Masteries ("+cost+")' on
 
 }else if(stuff_here==6){
 
-ad+="<table valign='top'><tr><td>Trade.</td><form><td><input type=button value='Check Items' onclick='this.disabled=true;top.mform(\"k1\",0,0,0);'></td></form></tr><tr><form name=market1><td colspan=2>Offer <select name=k>";
+ad+="<table class=rows valign='top'><tr><td>Trade.</td><form><td><input type=button value='Check Items' onclick='this.disabled=true;top.mform(\"k1\",0,0,0);'></td></form></tr><tr><form name=market1><td colspan=2>Offer <select name=k>";
 
 for(i=0;i<30;++i){
 

@@ -14,8 +14,11 @@ TD > FONT > I > A { display: inline; padding: 0; }
 
 /* the character panel */
 .numbers { table-layout: fixed; }
-.menu { margin: 4px 0; text-align: center; }
-.menu A { padding: 8px 6px; }
+.menu { display: flex; flex-wrap: wrap; justify-content: space-evenly; column-gap: 4px; font-size: 15px; }
+.menu A { padding: 10px 0; }
+@media (max-width: 350px) { .menu A { flex: 1 1 30%; } }
+/* with Skills there are seven: four and three */
+.menu A:first-child:nth-last-child(n+7), .menu A:first-child:nth-last-child(n+7) ~ A { flex: 1 1 22%; }
 .menu B { color: #FFFFFF; }
 /* the menu above has these, and the name is there too */
 .page H4, .page A[href*="top.statmod"] { display: none; }
@@ -24,24 +27,44 @@ TD > FONT > I > A { display: inline; padding: 0; }
 .move { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
 .where { flex: 1; min-width: 0; }
 .where .enter { display: block; padding: 10px 4px; font-weight: bold; }
-.pad { display: grid; grid-template-areas: ". n ." "w c e" ". s ."; justify-items: center; align-items: center; }
+/* the middle keeps its size without Refresh: the signs stay where the thumb is */
+.pad { display: grid; grid-template-areas: ". n ." "w c e" ". s ."; grid-template-columns: auto 78px auto; grid-template-rows: auto 40px auto; justify-items: center; align-items: center; }
 .pad A { padding: 6px 3px; line-height: 0; }
 .pad IMG { width: 75px; height: auto; }
 .pad INPUT { margin: 0; }
 @media (max-width: 380px) { .pad IMG { width: 62px; } }
 
 /* New Fight stands beside the box with the enemies */
-.kind { display: block; margin: 2px auto; }
-.foe { max-width: calc(100% - 125px); }
+.fight { width: 100%; max-width: 420px; }
+.fight CENTER { display: flex; flex-wrap: wrap; }
+.kind { flex: 1 1 100%; }
+.foe { flex: 1 1 0; min-width: 0; }
+
+/* bank, shops, shrine and trade: the boxes fill the rows, the buttons stand at the end */
+.rows, .rows > TBODY { display: block; }
+.rows > TBODY > TR, .rows > TBODY > TR > TD { display: flex; }
+.rows > TBODY > TR > TD { flex: 1 1 auto; column-gap: 4px; }
+.row, .rows, .rows > TBODY > TR > TD { max-width: 420px; flex-wrap: wrap; align-items: center; }
+.row { display: flex; column-gap: 3px; }
+.rows .row { flex: 1; }
+.row SELECT, .rows SELECT { flex: 1 1 auto; min-width: 50px; }
+.row INPUT[type=text], .rows INPUT[type=text] { flex: 1 1 90px; min-width: 0; }
+.row INPUT[type=button], .rows INPUT[type=button] { padding: 4px 7px; margin-left: auto; }
+.teleport SELECT { flex-basis: 150px; }
+.transfer INPUT[name=m] { flex-basis: calc(100% - 100px) !important; }
 
 /* the chat: the lines scroll in their own box */
-.say INPUT[type=text] { width: calc(100% - 90px); }
+.say FORM { display: flex; }
+.say INPUT[type=text] { flex: 1; min-width: 0; }
 #chatstr { display: block; max-height: 300px; min-height: 90px; overflow-y: auto; }
 TD.chat { line-height: 1.35; }
 TD.chat A { padding: 3px 0; }
 #chanbut { display: flex; }
 #chanbut INPUT { flex: 1 1 auto; padding: 4px; }
-.links TD { display: inline-block; padding: 0 8px; }
+.links, .links TBODY { display: block; }
+.links TR { display: flex; flex-wrap: wrap; justify-content: space-evenly; }
+.links TD { flex: 1 1 30%; padding: 0; text-align: center; }
+.links TR + TR TD:first-child { display: none; }
 
 /* the login page: one form at a time */
 .stack, .stack > TBODY, .stack > TBODY > TR, .stack > TBODY > TR > TD { display: block; width: auto; }
