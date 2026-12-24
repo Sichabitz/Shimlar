@@ -19,6 +19,8 @@ if ($token!="") {
     page("This link is not valid (any more). <a href='recover.htm'>Ask for a new one</a>.");
   } else if ($new!="" && $new==post("newpw2") && passwordError($new)==0) {
     setPassword($userid,$new);
+    // whoever has this link owns the address, so it also helps if the validation mail got lost
+    sqlRun("update Players set lastaction='va',pstatus=1 where Id = ? and pstatus = 0",array($userid));
     page("Your password was changed. <a href='/game.php'>Log in</a>");
   } else {
     page(($new!="" ? "The passwords must be the same and have ".PW_MIN." to ".PW_MAX." symbols.<br><br>" : "").
@@ -36,13 +38,11 @@ if ($token!="") {
   } else {
     noteTry(-1,$ip);
     $player=sqlRow("select Id, name, email, login from Players where ".($byname ? "name" : "login")." = ?",array($given));
-    $sent=true;
     if ($player) {
-      $sent=sendMail($player["email"],"Shimlar recovery: $player[name]",
+      sendMail($player["email"],"Shimlar recovery: $player[name]",
         "Your login name is: $player[login]\r\n\r\nTo choose a new password, open this link within 2 hours:\r\n".
         siteUrl()."/recover.php?u=$player[Id]&t=".mailToken($player["Id"],"recover",2)."\r\n\r\n".
         "If you did not ask for this, you can ignore it.");
-      if (!$sent) error_log("password recovery: the mail could not be sent");
     }
     // the same answer in all cases, so this page does not tell who exists
     page("If this character exists, its owner receives a mail with a link to choose a new password.<br>".

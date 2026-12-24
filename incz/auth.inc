@@ -128,7 +128,11 @@ function siteUrl() {
 }
 function sendMail($to, $subject, $text) {
   $from = setting("SHIMLAR_MAIL_FROM");
-  return @mail($to, $subject, $text."\r\n\r\nDo NOT reply to this message.\r\n",
-    "From: ".($from ? $from : "shimlar@localhost")."\r\nContent-Type: text/plain; charset=utf-8");
+  if (!preg_match('/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$/D', $from)) $from = "shimlar@localhost";
+  // -f: the return address. Mail whose return address is of another domain is often taken for spam.
+  $sent = @mail($to, $subject, $text."\r\n\r\nDo NOT reply to this message.\r\n",
+    "From: Shimlar <$from>\r\nContent-Type: text/plain; charset=utf-8", "-f$from");
+  if (!$sent) error_log("A mail could not be sent (from $from): $subject");
+  return $sent;
 }
 ?>
