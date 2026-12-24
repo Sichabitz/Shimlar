@@ -3412,6 +3412,8 @@ foeChosen();
 
 if(top.checkLoginCookie()){
 
+lockHits();
+
 top.toiminta.stuph.submit();
 
 }

@@ -44,6 +44,13 @@ if(enemyWaits||lastaction!="m"&&lastaction!="t"&&lastaction!="o"&&lastaction!="v
 } 
 function delNF() {
 	top.toiminta.nefb.innerHTML="<input type=button value=' new fight ' disabled>";
+	lockHits();
+}
+
+// one action at a time: a second one would lose the answer of the first
+function lockHits() {
+	var doc=top.toiminta.document, names=["btn_attack","btn_cast"];
+	for(var i=0;i<2;i++) if(doc.getElementById(names[i])) doc.getElementById(names[i]).disabled=true;
 }
 
 function getRandomButtonText(nbr) {

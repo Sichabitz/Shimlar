@@ -403,6 +403,7 @@ async function play(browser) {
       await p.until(async () => await p.frame("toiminta").locator("#btn_attack").isDisabled());
       await p.shot("waiting");
       check("chat: the attack is under way", await p.frame("toiminta").locator("#btn_attack").isDisabled());
+      check("chat: one hit at a time", await p.frame("toiminta").locator("#btn_cast").isDisabled());
       check("chat: Send works while a fight is under way", await send.isEnabled());
       check("chat: a locked button looks locked", await p.frame("toiminta").locator("#btn_attack").evaluate(e => !e.disabled || getComputedStyle(e).opacity < 0.6));
       await say.fill("said in a fight"); await say.press("Enter");
