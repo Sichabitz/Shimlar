@@ -33,9 +33,6 @@ if (top != self) {
 		fsize = Math.min(fsize,18);
 		return fsize;
 	}
-	function randOrd(a, b){
-		return (Math.round(Math.random())-0.5); 
-	}
 	function make_str(a,b)	{
 			return "<a href='javascript:top.mform(\"v\","+a+",0,0)'>"+b+"</a>";
 	} 
@@ -102,10 +99,10 @@ if (top != self) {
 	var showMac = false;
 	var version=29;
 	var gUrl="";
+	// always in the same order, as the stats below: the first one is chosen already
 	function strb() 
 	{
-		var strs_array = new Array(new Array("b","Deposit"), new Array("w","Withdraw"), new Array("b2","Deposit All"), new Array("w2","Withdraw All"));
-		strs_array.sort(randOrd);
+		var strs_array = new Array(new Array("b2","Deposit All"), new Array("b","Deposit"), new Array("w","Withdraw"), new Array("w2","Withdraw All"));
 		var strb = "<select name=a>";
 		for(i_str=0;i_str<4;i_str++) 
 		{
@@ -118,10 +115,10 @@ if (top != self) {
 	var dirs="<td align='right'><a href='javascript:top.mform(\"m\",3,0,0)'><img name='mW' border='0'></a></td><td align='center'><a href='javascript:top.mform(\"m\",2,0,0)'><img name='mS' border='0'></a></td><td align='left'><a href='javascript:top.mform(\"m\",4,0,0)'><img name='mE' border='0'></a></td></form></tr></table>";
 	function wm() {};
 	function zz() {};
+	// always in the same order: in 2007 they were shuffled against macros, and players took the wrong one
 	function strs() 
 	{
 		var strs_array = new Array(new Array(1,"+STR+"), new Array(2,"+DEX+"), new Array(3,"+NTL+"), new Array(4,"+WIS+"), new Array(5,"+VIT+"), new Array(6,"+ALL+"));
-		strs_array.sort(randOrd);
 		var strs = "";
 		for(i_str=0;i_str<6;i_str++) 
 		{
