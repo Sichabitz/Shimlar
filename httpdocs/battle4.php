@@ -4,15 +4,10 @@ require '../incz/batx4.inc';
 
 if (ownReferer()) {
   init_dbx();
-  sleep(1);
-  $randomz = rand(1,50);
-  if ($randomz != 25) {
-  	print "<script language=\"javascript\" src=\"upd8.js\"></script>";
-  } else {
-  	print "<script language=\"javascript\">";
-  	include 'upd8.js';
-  	print "</script>";
-  }
+  // in the reply itself: a file of its own costs a phone one more trip to the server
+  print "<script language=\"javascript\">";
+  include 'upd8.js';
+  print "</script>";
   print "<script language=\"javascript\">";
   batproc(post("l"),post("p"),post("a"),post("k"),post("m"));
   print "</script>";

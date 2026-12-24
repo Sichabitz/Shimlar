@@ -89,6 +89,7 @@ function xK(kdclan,kddef,kdhealth,kdmine,kdmisc,kdtax,kdgold,kddesc,kdflag){
 }
 
 function xX (lastaction,statmode){
+  if(top.dsub1) top.dsub1();
   top.questz=qx1;
   if(loc_msg != "")
     top.actionmsg=loc_msg;
@@ -110,9 +111,11 @@ function xX (lastaction,statmode){
 				
     top.upd_stats();
     top.upd_toiminta();
+    if(top.phoneFit) top.phoneFit();
   }
 }
 function eX(errnum){
+  if(top.dsub1) top.dsub1();
   alert(top.ob(top.va[errnum]));
   switch(errnum){
   case 0:
