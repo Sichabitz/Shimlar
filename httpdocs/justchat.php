@@ -4,6 +4,7 @@
 <META HTTP-EQUIV="cache-control" CONTENT="no-cache">
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE>Shimlar (chat only)</TITLE>
+<script src="phone.js"></script>
 <script language="Javascript">
 if (top != self) {
 	top.location.href = self.location.href;
@@ -19,7 +20,7 @@ var login="", pword="", fsize=12;
 		}
 	}
 	function cs() {
-		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'></head><body>"; 
+		return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'>"+phoneCss()+"</head><body>"; 
 	}
 
 	function csInt() {
@@ -29,7 +30,7 @@ var login="", pword="", fsize=12;
 		} else {
 			fsize = ChSum;
 		}
-		fsize = Math.max(fsize,12);
+		fsize = Math.max(fsize,isPhone() ? 16 : 12);
 		fsize = Math.min(fsize,18);
 		return fsize;
 	}
@@ -94,12 +95,12 @@ var login="", pword="", fsize=12;
 	var showMac = false;
 	var version=29;
 	var gUrl="";
-	var urls="<table><tr><td><center><a href='faq.htm' target='_blank'>FAQ</a></td><td><center><a href='manual.htm' target='_blank'>Manual</a></td><td><center><a href='map.htm' target='_blank'>Outworld Map</a></td><td><center><a href='rules.htm' target='_blank'>Chat Rules</a></td><td><center><a href='tops.htm' target='_blank'>Top Lists</a></td><td><center><a href='topmod.htm' target='_blank'>Mods</a></td></tr><tr><td><center>&nbsp;</td><td><center><a href='javascript:top.refdel(6)'>Average chat</a></td><td><center><a href='javascript:top.refdel(9)'>Slow chat</a></td><td><center><a href='javascript:top.refdel(3)'>Fast chat</a></td><td><center><i><a href='related.htm' target='_blank'>Related sites</a></i></td>";
+	var urls="<table class='links'><tr><td><center><a href='faq.htm' target='_blank'>FAQ</a></td><td><center><a href='manual.htm' target='_blank'>Manual</a></td><td><center><a href='map.htm' target='_blank'>Outworld Map</a></td><td><center><a href='rules.htm' target='_blank'>Chat Rules</a></td><td><center><a href='tops.htm' target='_blank'>Top Lists</a></td><td><center><a href='topmod.htm' target='_blank'>Mods</a></td></tr><tr><td><center>&nbsp;</td><td><center><a href='javascript:top.refdel(6)'>Average chat</a></td><td><center><a href='javascript:top.refdel(9)'>Slow chat</a></td><td><center><a href='javascript:top.refdel(3)'>Fast chat</a></td><td><center><i><a href='related.htm' target='_blank'>Related sites</a></i></td>";
 	var deletedCode = "<script language='javascript'>function keyWhat(e){ if(event.keyCode == 17){ alert('Not allowed.'); event.returnValue=false; } }; document.onkeydown=keyWhat;<\/script>";
 	function c() {
-			return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'></head><body>" +
+			return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'>"+phoneCss()+"</head><body>" +
 			"<center><font color='fffffa'><span id=chatres></span></font></center>" +
- 			"<table CELLSPACING=0 CELLPADDING=0 border=0 width='100%' valign='center'><tr>" +
+ 			"<table class='stack say' CELLSPACING=0 CELLPADDING=0 border=0 width='100%' valign='center'><tr>" +
  			"<td width='85%'><form method=POST name=msg id=msg action=scx.php target=arvot onsubmit='return false;'>" +
   		"<input type=text SIZE=70 MAXLENGTH=190 name=target value=''>" + lp() + "<input type=hidden name=k value=0><input type=button value='Speak as " + pname + "' id='btn_chat' name='btn_chat' onclick='top.chatsend();'></td></form>" +
   		"<td><span id=chanbut></span>" +
@@ -118,15 +119,4 @@ var login="", pword="", fsize=12;
   		"</body></html>";
   	}  	
 </script>
-</HEAD>
-<FRAMESET ROWS="0,0,*" framespacing="0" border="0" frameborder="0">
-  <FRAME SRC="empty.htm" NAME="arvot" NORESIZE>
-  <FRAME SRC="empty.htm" NAME="arvot2" NORESIZE>
-  <FRAME SRC="logonc.htm" NAME="chat" NORESIZE>
-</FRAMESET>
-<NOFRAMES>
-<BODY>
-<P>
-</BODY>
-</NOFRAMES>
-</HTML>
+<?php $chat_only=true; include '../incz/frames.inc'; ?>

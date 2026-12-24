@@ -38,6 +38,8 @@ return 2;
 
 function make_stats(){
 
+if(document.body.className=="login") top.showTab("stats");
+
 var ti=top.invent.document;
 
 ti.open("text/html");
@@ -1253,6 +1255,8 @@ setHtml(top.chat.chanbut,cb);
 oldchatx=0;oldrolex=0;oldsalex=0;oldclanx=0;
 
 if(chatsize>0||pmsize>0){
+
+top.chatNews();
 
 for(i=40;i>=(pmsize+chatsize);i--){
 
@@ -2861,6 +2865,8 @@ setHtml(top.toiminta.act_bstuff,gm);
 }
 
 function tell(tname){
+
+top.showTab("chat");
 
 var tcm=top.chat.msg;
 

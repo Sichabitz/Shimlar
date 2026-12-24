@@ -16,6 +16,6 @@ if (mailTokenOk($userid,"validate",$token)) {
 }
 close_dbx();
 
-print "<html><head><title>Character validation</title></head>";
+print "<html><head><title>Character validation</title><meta name='viewport' content='width=device-width, initial-scale=1'></head>";
 print "<body><center>$output</center></body></html>";
 ?>
