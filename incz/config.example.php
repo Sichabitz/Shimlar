@@ -8,4 +8,5 @@ return array(
   "SHIMLAR_URL" => "https://www.example.com",   // used in the links in mails
   "SHIMLAR_MAIL_FROM" => "",
   "SHIMLAR_AUTOVALIDATE" => "",                 // "1": no validation mail for new characters
+  "SHIMLAR_MACRO_PMS" => "",                    // "1": now and then send fighters a random message, against macros
 );
