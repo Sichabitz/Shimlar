@@ -177,7 +177,7 @@ va[87]="You should not attempt to own everything.";
 va[88]="That player already has his bed spread elsewhere.";
 va[89]="This name contains a complete mod name.";
 va[90]="Already 5 not activated contacts on this IP!";
-va[91]="No time for the chicken run! The enemy is still there: fight it first.";
+va[91]="No time for the chicken run!";
 
 msa=new Array();
 msa[0]="You have teleported.";

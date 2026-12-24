@@ -512,7 +512,7 @@ ad+="<option value='d'>Players";
 
 }
 
-ad+="</select><select name=k>";
+ad+="</select><select name=k onchange='top.foeChosen()'>";
 
 for(i=0;i<mnum;++i){
 
@@ -2469,6 +2469,8 @@ lastmonx=mnum;
 
 }
 
+// the one the player chose stays, whatever happens in between
+if(foe>=0&&foe<tts.k.length) lastmonx=foe;
 tts.k.options.selectedIndex=lastmonx;
 
 }
@@ -3470,7 +3472,12 @@ top.location.href=gUrl;
 
 }
 
+function foeChosen(){
+var form=top.toiminta.document.forms["stuph"];
+if(form.a.selectedIndex!=1) foe=form.k.selectedIndex;
+}
 function newFightAction(){
+foeChosen();
 
 if(top.checkLoginCookie()){
 
@@ -3580,7 +3587,7 @@ return ic;
 
 }
 
-lastname="",pname="",lastaction="",mx=0,enemyWaits=0,fmt=1,fmc=0,opname=""; //bdelay=0,
+lastname="",pname="",lastaction="",mx=0,enemyWaits=0,foe=-1,lastfoe=0,fmt=1,fmc=0,opname=""; //bdelay=0,
 
 str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=["?","?","?","?","?","?","?","?","?","?"];
 

@@ -16,21 +16,7 @@
         $nxlvl=300000000+($lvl-999)*3700000;
       }
     }
-    // stop the pressing of new fight without repercussion
-    if ($e_health==-1) 
-    {
-    	// new fight has just been pressed - looses gold in hand
-    	$query="update Stats set gold = 0 where Id = $Id";
-    	mysql_query($query);
-    	$gold = 0;
-    } else if ($e_health > 0 && $health > 0) {
-    	// in the middle of a fight...
-    	$rateLoss = max($e_health,$health)/min($e_health,$health);
-			$gold = $gold - min(intval($gold/$rateLoss),$gold);
-			$query = "update Stats set gold = $gold where Id = $Id";
-			mysql_query($query);
-    }
-    
+    // until 2026 leaving an enemy for a new one cost gold ("the chicken run")
     if((($turns>0)&&($turns<5401))||($tstatus==0)){
     	if($exp<$nxlvl){
       	$lastmon=$k;$lastfight=0;

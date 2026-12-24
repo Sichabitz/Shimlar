@@ -125,8 +125,12 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   $query="Update Players set lastaction='$action',ax_time=now() where Id = $pid";
   mysql_query($query);
   if($action=="m"){
-  	if($e_health==0 || $health==0)
   	{
+    	// the enemy stays behind (until 2026: "No time for the chicken run!")
+    	if($e_health!=0){
+      	$e_health=0;
+      	mysql_query("update Stats set e_health=0 where Id = $pid");
+    	}
     	if($c1==1){
       	if($loc_y<$zkoko)
         	++$loc_y;
@@ -191,8 +195,6 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     	}
     	$query="Update Players set loc_x=$loc_x,loc_y=$loc_y,loc_zone=$loc_zone where Id = $pid";
     	mysql_query($query);
-  	} else {
-  		ep2(91);
   	}
   }
   

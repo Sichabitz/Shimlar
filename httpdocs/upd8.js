@@ -33,7 +33,7 @@ function x7(loc_zone,zkoko,zshop,zshrine,zmage,zbank,zexit,max_wep,max_eq,max_sp
   top.loc_zone=loc_zone;top.zkoko=zkoko;
   top.zshop=zshop;top.zshrine=zshrine;top.zmage=zmage;top.zbank=zbank;top.zexit=zexit;
   top.max_eq=max_eq;top.max_wep=max_wep;top.max_spells=max_spells;
-  top.mlist=mlist;top.mnum=mnum;top.lastmon=0;
+  top.mlist=mlist;top.mnum=mnum;top.lastmon=0;top.foe=-1;
   if(top.actionmsg2=="z"){
     top.ch_bg(loc_zone);
   }
@@ -91,6 +91,7 @@ function xK(kdclan,kddef,kdhealth,kdmine,kdmisc,kdtax,kdgold,kddesc,kdflag){
 function xF(waits,enemy){
   top.enemyWaits=waits;
   if(waits) top.lastmon=enemy;
+  top.lastfoe=enemy;
 }
 function xX (lastaction,statmode){
   if(top.dsub1) top.dsub1();
@@ -112,6 +113,8 @@ function xX (lastaction,statmode){
     var a2 = "ndfchm";
     if (a2.indexOf(lastaction)==-1 && !top.enemyWaits)
 				top.lastmon=1;
+    // a new zone: its first enemy, or after logging in the last one
+    if(top.foe<0) top.foe=top.enemyWaits||lastaction=="o" ? (top.lastfoe==999 ? top.mnum : top.lastfoe<999 ? top.lastfoe%20 : 0) : 0;
 				
     top.upd_stats();
     top.upd_toiminta();
