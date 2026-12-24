@@ -2103,8 +2103,8 @@ mx=0;
 
 setHtml(top.toiminta.act_bstuff,ab);
 
-// a phone does not have to wait for the next look at the chat
-if(isPhone()) top.chat.msg.btn_chat.disabled=false;
+// the answer is there: Send need not wait for the next look at the chat
+top.chat.msg.btn_chat.disabled=false;
 
 fightdelay(tstatus);
 

@@ -160,19 +160,15 @@ async function play(browser) {
     check(`${p.tag}: items`, await p.until(async () => /Right Hand:/.test(await p.text("invent"))));
     await p.page.waitForTimeout(300); await p.fits("items");
 
-    const say = async () => {
-      await p.frame("chat").fill("[name=target]", "hello from " + p.tag);
-      await p.press("chat", "#btn_chat");
-      await p.frame("chat").locator(`#chatstr:has-text("hello from ${p.tag}")`).waitFor();
-    };
-    // On a computer Send stays locked after a fight until the chat is read again, up to 24 seconds, as in 2007.
-    if (p.options.hasTouch) await say();
+    // right after a fight: Send must not stay locked until the chat is read again
+    await p.frame("chat").fill("[name=target]", "hello from " + p.tag);
+    await p.press("chat", "#btn_chat");
+    await p.frame("chat").locator(`#chatstr:has-text("hello from ${p.tag}")`).waitFor();
     const before = await p.text("toiminta");
     await p.act("toiminta", "a:has(img[name=mE])");
     check(`${p.tag}: walk`, before.slice(0, 20) != (await p.text("toiminta")).slice(0, 20));
 
     await p.open(p.tag == "computer" ? "gamenobg.php" : "game.php"); await p.login();
-    if (!p.options.hasTouch) await say();
     check(`${p.tag}: the choice is kept`, (await side(p))[0] == "left", await side(p));
     check(`${p.tag}: no popups`, !p.dialogs.length, p.dialogs);
   });
