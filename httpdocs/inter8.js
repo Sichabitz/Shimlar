@@ -1771,7 +1771,7 @@ mname="A "+mname;
 
 }
 
-if(lastaction=="n"){
+if(lastaction=="n"||(battlestr=="."&&enemyWaits)){
 
 ab+="<font color='fffffa'>You aim for "+mname+"</font><br>";
 
@@ -2089,7 +2089,7 @@ ab+="</td></tr></table></center>";
 
 }else if(battlestr=="a."){
 
-mx=1;
+mx=1;battlestr=".";
 
 /* }else if(bdelay==100){
 
@@ -2097,9 +2097,13 @@ mx=1; */
 
 }else{
 
-mx=0;
+// no fight in this answer: is there still an enemy? (xF in upd8.js)
+
+mx=enemyWaits;
 
 }
+
+enemyWaits=mx;
 
 setHtml(top.toiminta.act_bstuff,ab);
 
@@ -3575,7 +3579,7 @@ return ic;
 
 }
 
-lastname="",pname="",lastaction="",mx=0,fmt=1,fmc=0,opname=""; //bdelay=0,
+lastname="",pname="",lastaction="",mx=0,enemyWaits=0,fmt=1,fmc=0,opname=""; //bdelay=0,
 
 str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=["?","?","?","?","?","?","?","?","?","?"];
 

@@ -187,6 +187,24 @@ async function play(browser) {
         await p.act("toiminta", "#btn_attack"); await p.page.waitForTimeout(800);
       }
     })(),
+    ...[all[1], all[3]].map(async p => { // an enemy that waits: no way to walk on, but always a way to fight
+      const waits = async what => {
+        check(`${p.tag}: ${what}: the enemy can still be attacked`, await p.until(async () => await p.frame("toiminta").locator("#btn_attack").count() == 1));
+        check(`${p.tag}: ${what}: its name`, /You aim for An? \w/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
+        check(`${p.tag}: ${what}: the gold is still there`, gold > 0 && gold == await p.page.evaluate(() => window.gold), gold);
+      };
+      const gold = await p.page.evaluate(() => window.gold), place = () => p.page.evaluate(() => [loc_zone, loc_x, loc_y].join());
+      const start = await place();
+      await p.act("toiminta", "#nefb input");
+      await p.act("toiminta", "a:has(img[name=mN])"); await waits("walking away");
+      check(`${p.tag}: walking away is refused`, p.dialogs.some(d => /chicken run/.test(d)) && start == await place(), p.dialogs);
+      await p.act("toiminta", "input[value=Refresh]"); await waits("Refresh");
+      await p.open(); await p.login(); await waits("loading the page again");
+      await p.act("toiminta", "#btn_attack");
+      check(`${p.tag}: no attack on a dead enemy`, await p.frame("toiminta").locator("#btn_attack").count() == 0);
+      await p.act("toiminta", "a:has(img[name=mN])");
+      check(`${p.tag}: walking on after the fight`, start != await place() && await p.frame("toiminta").locator("#btn_attack").count() == 0);
+    }),
     (async () => { // walking faster than the answers come
       const p = all[2];
       for (let i = 0; i < 6; i++) { await p.press("toiminta", "a:has(img[name=mW])").catch(() => {}); await p.page.waitForTimeout(150); }

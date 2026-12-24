@@ -88,6 +88,10 @@ function xK(kdclan,kddef,kdhealth,kdmine,kdmisc,kdtax,kdgold,kddesc,kdflag){
   top.kdtax=kdtax;top.kdgold=kdgold;top.kddesc=kddesc;top.kdflag=kdflag;
 }
 
+function xF(waits,enemy){
+  top.enemyWaits=waits;
+  if(waits) top.lastmon=enemy;
+}
 function xX (lastaction,statmode){
   if(top.dsub1) top.dsub1();
   top.questz=qx1;
@@ -106,7 +110,7 @@ function xX (lastaction,statmode){
     }
     
     var a2 = "ndfchm";
-    if (a2.indexOf(lastaction)==-1)		
+    if (a2.indexOf(lastaction)==-1 && !top.enemyWaits)
 				top.lastmon=1;
 				
     top.upd_stats();
