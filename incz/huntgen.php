@@ -19,47 +19,43 @@ $huntZones=array(0=>"Palaor",1=>"Asbarun",2=>"Silverdale",3=>"Darkmoor",4=>"Jaga
   42=>"Stormy Ocean Depths",43=>"Ancient Cemetary",44=>"Scorched Dunes",45=>"Fluffy Forest",46=>"Camelot",
   47=>"Dino Park");
 
-function huntChat($text){
-  foreach(array("chat1","chat3","chat4") as $chat) inschat($chat,"Shimlar",$text,32);
-}
+// for the chat, after the tables are free again
+$huntNews=array();
 
 // Zones.zhunt counts the hours of a hunt, from 1. The game only looks whether it is more than 0.
 function ageHunts(){
-  global $huntHours,$huntZones;
-  $gone=array();
-  // nobody may be hitting the creature meanwhile; Buddy first, see locks.inc
-  mysql_query("Lock Tables Buddy WRITE,Hunts WRITE,Stats WRITE,Zones WRITE");
+  global $huntHours,$huntZones,$huntNews;
   $result=sqlRun("select znum from Zones where zhunt>=?",array($huntHours));
   while($zone=mysql_fetch_row($result)){
     $hunt=sqlRow("select bname from Hunts where bzone=?",array($zone[0]));
     $place=isset($huntZones[$zone[0]]) ? $huntZones[$zone[0]] : "the land";
-    $gone[]=($hunt ? $hunt["bname"] : "The creature")." has left $place.";
+    $huntNews[]="reports: ".($hunt ? $hunt["bname"] : "The creature")." has left $place.";
     sqlRun("delete from Hunts where bzone=?",array($zone[0]));
     sqlRun("update Zones set zhunt=0 where znum=?",array($zone[0]));
   }
   mysql_query("update Zones set zhunt=zhunt+1 where zhunt>0");
-  // with no hunt left, nobody is fighting one
-  if($gone && !sqlRow("select znum from Zones where zhunt>0 limit 1"))
-    mysql_query("update Stats set status=0,e_health=0 where status=999");
-  mysql_query("Unlock Tables");
-  foreach($gone as $text){
-    huntChat("reports: $text");
-    print "$text\n";
-  }
+  // nobody fights a hunted creature where there is none
+  mysql_query("update Stats,Players,Zones set Stats.status=0,Stats.e_health=0 where Players.Id=Stats.Id and Zones.znum=Players.loc_zone and Zones.zhunt=0 and Stats.status=999");
 }
 
 function startHunt(){
-  global $huntNames,$huntZones;
+  global $huntNames,$huntZones,$huntNews;
   // one at a time
-  if(sqlRow("select znum from Zones where zhunt>0 limit 1")) return "There already is a hunt.";
+  if(sqlRow("select znum from Zones where zhunt>0 limit 1")){
+    print "There already is a hunt.\n";
+    return;
+  }
 
   // only where somebody who still plays can go, or nobody can kill it
-  $row=sqlRow("select max(S.lvl) as lvl from Players P join Stats S on S.Id=P.Id where P.ax_time>now()-interval 7 day");
+  $row=sqlRow("select max(Stats.lvl) as lvl from Players join Stats on Stats.Id=Players.Id where Players.ax_time>now()-interval 7 day");
   $result=sqlRun("select znum from Zones where zlevel<=? and znum in (".implode(",",array_keys($huntZones)).")",
     array(max(15,(int)$row["lvl"])));
   $zones=array();
   while($zone=mysql_fetch_row($result)) $zones[]=$zone[0];
-  if(!$zones) return "There is no zone for a hunt.";
+  if(!$zones){
+    print "There is no zone for a hunt.\n";
+    return;
+  }
 
   $zone=$zones[array_rand($zones)];
   $name=$huntNames[array_rand($huntNames)];
@@ -69,16 +65,24 @@ function startHunt(){
 
   // no "replace": it needs a unique key, which an old database may not have
   sqlRun("delete from Hunts where bzone=?",array($zone));
-  if(!sqlRun("insert into Hunts (bzone,bname,health,eq) values (?,?,?,?)",array($zone,$name,$health,$item)))
-    return "The hunt could not be saved.";
+  if(!sqlRun("insert into Hunts (bzone,bname,health,eq) values (?,?,?,?)",array($zone,$name,$health,$item))){
+    print "The hunt could not be saved.\n";
+    return;
+  }
   sqlRun("update Zones set zhunt=1 where znum=?",array($zone));
-  huntChat("warns: $name is attacking ".$huntZones[$zone]."!");
-  return "$name is attacking ".$huntZones[$zone].".";
+  $huntNews[]="warns: $name is attacking ".$huntZones[$zone]."!";
 }
 
 init_dbx();
 $now=isset($argv[1]) && $argv[1]=="now";
+// Nobody may be hitting the creature meanwhile, and two of these at once would start two hunts. Buddy first, see locks.inc
+mysql_query("Lock Tables Buddy WRITE,Hunts WRITE,Players WRITE,Stats WRITE,Zones WRITE");
 if(!$now) ageHunts();
-if($now || rand(1,$huntChance)==1) print startHunt()."\n";
+if($now || rand(1,$huntChance)==1) startHunt();
+mysql_query("Unlock Tables");
+foreach($huntNews as $text){
+  foreach(array("chat1","chat3","chat4") as $chat) inschat($chat,"Shimlar",$text,32);
+  print "$text\n";
+}
 close_dbx();
 ?>

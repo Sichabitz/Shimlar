@@ -22,6 +22,7 @@
               extract(mysql_fetch_array($result));
               $query="Update Players set loc_x=$loc_x,loc_y=$loc_y,loc_zone=$loc_zone where Id = $Id";
               mysql_query($query);
+              mysql_query("Update Stats set status=0,e_health=0 where Id = $Id and status=999"); // as in mainx2.inc
               print "x6($loc_x,$loc_y,0,0);";
               print "x7($loc_zone,$zkoko,$zshop,$zshrine,$zmage,$zbank,$zexit,$max_wep,$max_eq,$max_spells,$zmonsters,top.mlist$mlist);";
               $chatresult="Arch teleport successful, please move once for update!";

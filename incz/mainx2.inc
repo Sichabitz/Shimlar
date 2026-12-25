@@ -121,6 +121,7 @@ if($action=="o"||$action[0]=="c"||$action[0]=="d"||$action=="pr"){
   }
 }
 
+$old_zone=$loc_zone;
 $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
   // walking saves this together with the new place
   $seen="lastaction='$action',ax_time=now(),wrong_pw=0,last_ip='$REMOTEADDR'";
@@ -199,6 +200,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     	}
     	$query="Update Players set $seen,loc_x=$loc_x,loc_y=$loc_y,loc_zone=$loc_zone where Id = $pid";
     	mysql_query($query);
+    	// who leaves the zone does not fight its hunted creature any more, and is not paid for one in the next zone
+    	if($c1==5||$c1==6) mysql_query("Update Stats set status=0,e_health=0 where Id = $pid and status=999 and $loc_zone<>$old_zone");
   	}
   }
   
@@ -314,7 +317,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
           $loc_x=($zexit-($zexit%10))/10;$loc_y=($zexit%10);$loc_zone=$c1;$gold=$gold-$cost;$stuff_here=0;$e_health=0;$lastmon=0;$lastfight=0;
           $query="Update Players set loc_x=$loc_x,loc_y=$loc_y,loc_zone=$loc_zone where Id = $pid";
           mysql_query($query);
-          $query="Update Stats set gold=$gold,e_health=0 where Id = $pid";
+          $query="Update Stats set gold=$gold,e_health=0,status=if(status=999,0,status) where Id = $pid";
           mysql_query($query);
           $query="Select znum from Zones where znum=$zone_p";
           if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
