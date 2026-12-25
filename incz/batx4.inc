@@ -87,7 +87,8 @@ if(in_array($a,array("n","d","f","c")) && tarkista($m) && $k>=0){
 				$btlstr.=".";
 				$ip=$REMOTEADDR;
 				
-				$query="Update Stats set status=$lastmon where Id=$Id";
+				// who killed the hunted creature is not fighting it any more, or the next one would pay them too
+				$query="Update Stats set status=".(isset($huntOver) ? 0 : $lastmon)." where Id=$Id";
 				mysql_query($query);
 				
 				$query="Update Players set lastaction='$action',wrong_pw=0,last_ip='$ip'$seen where Id=$Id";

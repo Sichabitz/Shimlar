@@ -243,10 +243,38 @@ sql("delete from LoginFail")
 r = inside("web", "sh", "-c", f"grep -rl '{PASSWORD}' /var/www/shimlar.com/logs | wc -l")
 check("no passwords in the log files", r.stdout.strip() == "0", r.stdout)
 
+# two creature hunts: the end of one is not the end of the other
+reset_players()
+sql("""delete from Hunts; insert into Hunts (bzone,bname,health,eq) values (0,'Testbeast',1,11100000),(1,'Otherbeast',9000000,11100000);
+  update Zones set zhunt=1 where znum in (0,1);
+  update Players set loc_zone=0,loc_x=5,loc_y=3 where name in ('Walka','Walkd'); update Players set loc_zone=1 where name='Richie';
+  update Stats set status=999,e_health=1 where name in ('Walka','Walkd','Richie')""")
+A = login("Walka")
+for _ in range(20):
+    if sql("select zhunt from Zones where znum=0") == "0":
+        break
+    forget_pace()
+    raw("battle4.php", l=A[0], p=A[1], a="f", k=0, m="")
+paid = lambda: sql("select concat_ws(' ',name,banked,status) from Stats where name in ('Walka','Walkd','Richie') order by name").split("\n")
+check("only who fought this creature is paid", paid() == ["Richie 0 999", "Walka 100000 0", "Walkd 100000 0"], paid())
+check("the other hunt goes on", sql("select zhunt from Zones where znum=1") == "1")
+
 # the scheduled tasks
-for job in ("questgen", "mutegen", "clanfix", "db_stats"):
+for job in ("questgen", "huntgen", "mutegen", "clanfix", "db_stats"):
     r = inside("web", "sh", "-c", f"cd /var/www/shimlar/incz && php {job}.php")
     check(f"task {job}.php", r.returncode == 0 and "SQL error" not in r.stderr and "Fatal" not in r.stderr + r.stdout, r.stderr[-300:])
+sql("update Zones set zhunt=0")
+sql("delete from chat1")
+for _ in range(2):  # the second time there already is one
+    inside("web", "sh", "-c", "cd /var/www/shimlar/incz && php huntgen.php now")
+check("huntgen.php starts one hunt", sql("select count(*) from Hunts H join Zones Z on Z.znum=H.bzone where Z.zhunt=1 and H.health>0") == "1")
+check("and says so in the chat", sql("select count(*) from chat1 where msgtxt like 'warns:%'") == "1")
+sql(f"update Stats set status=999,e_health=5 where Id={Z}")
+hour = lambda: inside("web", "sh", "-c", "cd /var/www/shimlar/incz && php huntgen.php").stdout
+early = "".join(hour() for _ in range(11))
+check("the creature stays 11 hours", "has left" not in early and sql("select max(zhunt) from Zones") == "12", early)
+check("and leaves after 12", "has left" in hour() and value("status", "Stats", Z) == "0"
+      and sql("select count(*) from chat1 where msgtxt like 'reports:%has left%'") == "1")
 found = errors(begin)
 check("no SQL or PHP errors in the log", not found, found)
 check.end("security")
