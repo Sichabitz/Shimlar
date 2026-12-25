@@ -53,8 +53,8 @@ text are replaced by hashes. Make a copy first if you care about it: this cannot
    are in it, and what is missing.
 5. If that is the right one: `php incz/upgrade.php apply`. It adds three tables and replaces plain text passwords
    by hashes (cannot be undone). It deletes nothing.
-6. Scheduled tasks, run from the `incz` folder: `questgen.php` then `mutegen.php` every hour, `clanfix.php` then
-   `db_stats.php` once a day. As in the original they tidy up: old messages, market offers, transfers, quests, chat
+6. Scheduled tasks, run from the `incz` folder: `questgen.php`, `huntgen.php` then `mutegen.php` every hour,
+   `clanfix.php` then `db_stats.php` once a day. As in the original they tidy up: old messages, market offers, transfers, quests, chat
    and never-activated characters are deleted. Do not schedule them on a database you only want to look at.
 7. Switch on HTTPS.
 
