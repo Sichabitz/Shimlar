@@ -4,7 +4,7 @@ cd /var/www/shimlar/incz || exit 1
 
 hourly() {
   php questgen.php   # new quests, +45 turns, expire old quests
-  php huntgen.php    # sometimes a creature hunt
+  php huntgen.php    # sometimes a creature hunt, which ends after 12 hours
   php mutegen.php    # count down mutes, rebuild fame list, prune chat
 }
 daily() {

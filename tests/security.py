@@ -253,6 +253,12 @@ for _ in range(2):  # the second time there already is one
     inside("web", "sh", "-c", "cd /var/www/shimlar/incz && php huntgen.php now")
 check("huntgen.php starts one hunt", sql("select count(*) from Hunts H join Zones Z on Z.znum=H.bzone where Z.zhunt=1 and H.health>0") == "1")
 check("and says so in the chat", sql("select count(*) from chat1 where msgtxt like 'warns:%'") == "1")
+sql(f"update Stats set status=999,e_health=5 where Id={Z}")
+hour = lambda: inside("web", "sh", "-c", "cd /var/www/shimlar/incz && php huntgen.php").stdout
+early = "".join(hour() for _ in range(11))
+check("the creature stays 11 hours", "has left" not in early and sql("select max(zhunt) from Zones") == "12", early)
+check("and leaves after 12", "has left" in hour() and value("status", "Stats", Z) == "0"
+      and sql("select count(*) from chat1 where msgtxt like 'reports:%has left%'") == "1")
 found = errors(begin)
 check("no SQL or PHP errors in the log", not found, found)
 check.end("security")
