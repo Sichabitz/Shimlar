@@ -248,16 +248,42 @@ reset_players()
 sql("""delete from Hunts; insert into Hunts (bzone,bname,health,eq) values (0,'Testbeast',1,11100000),(1,'Otherbeast',9000000,11100000);
   update Zones set zhunt=1 where znum in (0,1);
   update Players set loc_zone=0,loc_x=5,loc_y=3 where name in ('Walka','Walkd'); update Players set loc_zone=1 where name='Richie';
-  update Stats set status=999,e_health=1 where name in ('Walka','Walkd','Richie')""")
+  update Stats set status=999,e_health=1 where name in ('Walka','Walkd','Richie','Victor');
+  update Players set loc_zone=2 where name='Victor'""")
 A = login("Walka")
 for _ in range(20):
     if sql("select zhunt from Zones where znum=0") == "0":
         break
     forget_pace()
     raw("battle4.php", l=A[0], p=A[1], a="f", k=0, m="")
+check("the creature dies", sql("select zhunt from Zones where znum=0") == "0")
 paid = lambda: sql("select concat_ws(' ',name,banked,status) from Stats where name in ('Walka','Walkd','Richie') order by name").split("\n")
 check("only who fought this creature is paid", paid() == ["Richie 0 999", "Walka 100000 0", "Walkd 100000 0"], paid())
+check("who is in a zone without a creature fights none, though there is another hunt", value("status", "Stats", O) == "0")
 check("the other hunt goes on", sql("select zhunt from Zones where znum=1") == "1")
+# the fight ends for who leaves the zone, or the creature of the next zone would pay them
+C = login("Walkc")
+way = sql("select concat_ws(' ',zone_p,zone_x,zone_y,zexit div 10,zexit mod 10) from Zones where znum=1").split()
+gate = f"update Players set loc_zone=1,loc_x={way[3]},loc_y={way[4]} where Id={C[0]}; update Stats set status=999,gold=100000 where Id={C[0]}"
+def go(a, k):
+    raw("main2.php", l=C[0], p=C[1], a=a, k=k, m="", n="")
+    return value("loc_zone", "Players", C[0]), value("status", "Stats", C[0])
+sql(gate)
+check("walking out of the zone ends the fight", go("m", 5) == (way[0], "0"))
+sql(f"update Stats set status=999 where Id={C[0]}")
+check("walking into a zone too", go("m", 6) == ("1", "0"))
+sql(gate + f"; update Players set loc_x=(select zshrine div 10 from Zones where znum=1),loc_y=(select zshrine mod 10 from Zones where znum=1) where Id={C[0]}")
+check("teleporting too", go("t", 2) == ("2", "0"))
+sql(gate + f"; update Players set loc_x=2,loc_y=3 where Id={C[0]}")
+check("walking inside the zone does not", go("m", 1) == ("1", "999"))
+
+# many starts at the same time
+most = "0"
+for _ in range(5):
+    sql("update Zones set zhunt=0")
+    inside("web", "sh", "-c", "cd /var/www/shimlar/incz; for i in 1 2 3 4 5 6 7 8; do php huntgen.php now & done; wait")
+    most = max(most, sql("select count(*) from Zones where zhunt>0"))
+check("eight at once start one hunt", most == "1", most)
 
 # the scheduled tasks
 for job in ("questgen", "huntgen", "mutegen", "clanfix", "db_stats"):

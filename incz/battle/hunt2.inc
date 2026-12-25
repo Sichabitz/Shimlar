@@ -15,10 +15,8 @@
       $huntOver=1; // see batx4.inc
       $query="Update Zones set zhunt=0 where znum=$loc_zone";
       mysql_query($query);$x=0;
-      // who attacked it and left gets nothing, now or for the next creature
-      if(!sqlRow("select znum from Zones where zhunt>0 limit 1")){
-  			mysql_query("Update Stats set status=0,e_health=0 where status=999");
-      }
+      // nobody fights a hunted creature where there is none
+      mysql_query("Update Stats,Players,Zones set Stats.status=0,Stats.e_health=0 where Players.Id=Stats.Id and Zones.znum=Players.loc_zone and Zones.zhunt=0 and Stats.status=999");
       for($i=0;$i<30;++$i){
   			if($x==0 && $invlist[$i]==0){
     			$x=$i+1;
