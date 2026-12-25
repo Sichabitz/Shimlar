@@ -50,7 +50,7 @@ function ageHunts(){
 
 function startHunt(){
   global $huntNames,$huntZones;
-  // One at a time: hunt2.inc ends the fight of everybody who attacks a hunted creature, in any zone.
+  // one at a time
   if(sqlRow("select znum from Zones where zhunt>0 limit 1")) return "There already is a hunt.";
 
   // only where somebody who still plays can go, or nobody can kill it

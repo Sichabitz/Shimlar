@@ -243,6 +243,22 @@ sql("delete from LoginFail")
 r = inside("web", "sh", "-c", f"grep -rl '{PASSWORD}' /var/www/shimlar.com/logs | wc -l")
 check("no passwords in the log files", r.stdout.strip() == "0", r.stdout)
 
+# two creature hunts: the end of one is not the end of the other
+reset_players()
+sql("""delete from Hunts; insert into Hunts (bzone,bname,health,eq) values (0,'Testbeast',1,11100000),(1,'Otherbeast',9000000,11100000);
+  update Zones set zhunt=1 where znum in (0,1);
+  update Players set loc_zone=0,loc_x=5,loc_y=3 where name in ('Walka','Walkd'); update Players set loc_zone=1 where name='Richie';
+  update Stats set status=999,e_health=1 where name in ('Walka','Walkd','Richie')""")
+A = login("Walka")
+for _ in range(20):
+    if sql("select zhunt from Zones where znum=0") == "0":
+        break
+    forget_pace()
+    raw("battle4.php", l=A[0], p=A[1], a="f", k=0, m="")
+paid = lambda: sql("select concat_ws(' ',name,banked,status) from Stats where name in ('Walka','Walkd','Richie') order by name").split("\n")
+check("only who fought this creature is paid", paid() == ["Richie 0 999", "Walka 100000 0", "Walkd 100000 0"], paid())
+check("the other hunt goes on", sql("select zhunt from Zones where znum=1") == "1")
+
 # the scheduled tasks
 for job in ("questgen", "huntgen", "mutegen", "clanfix", "db_stats"):
     r = inside("web", "sh", "-c", f"cd /var/www/shimlar/incz && php {job}.php")
