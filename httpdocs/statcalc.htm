@@ -13,7 +13,7 @@ spell_list4=new Array("Minor Heal","Cure","Priest Touch","Bolt Of Light","Heal",
 armor_list1=new Array("Clothes","Wool Cloak","Leather Armor","Padded Leather Armor","Studded Leather Armor","Chainmail Armor","Linked Armor","Ringmail Armor","Elven Chain","Combat Plate","Mage Plate","Heavy Plate","Lamurian Skin Armor","Moloch Armor","Angel Skin Armor","Ancient Breastplate","Mythril Ringmail","Adamantium Plate","Morkal Armor","Dragon Scale Plate","Valar Tunic","Lucifer's Cape","Elemental Armor","Meteoric Chainmail","Hellforged Plate","Eternity Armor","Mythinite Platemail","Holy Plate of Light","Behemoth Scalemail","Plate of the Realms","Timeless Ice Armor","Niflheim Plate","Dominion Chainmail","Plate of Mystery");
 armor_list2=new Array("Small Shield","Wooden Shield","Round Shield","Kite Shield","Nature Shield","Tower Shield","Golden Pavise","Gothic Shield","Scutum","Serpent Scale Shield","Ancient Shield","Hyperion Shield","Blade Breaker","Aegis Shield","Paladin Shield","Small Mythril Shield","Crusader Shield","Lich Boneshield","Dragon Scale Shield","Mythril Wallshield","Morkal Targe","Adamantium Buckler","Shield of the Elements","Demonic Protector","Impenetrable Shield","Behemoth Skin Shield","Mythinite Shield","Shield of the Realms","Pit Fiend Shield","Abyss Shield","Devil Boneshield","Gaia Wallshield","Ageless Pavise","Shield of Power");
 
-acc_list=new Array("Copper Ring","Iron Ring","Blue Ring","Yellow Ring","Goblin Ring","Wedding Ring","Band of Defence","Amulet of Flames","Amulet of Ice","Amulet of Lightning","Pendant of Durability","Orb of Curing","Orb of Channeling","Orb of Power","Gloves of Skill","Gloves of Haste","Gauntlets of Might","Helmet of Invisibility","Crystal of Relocation","Orb of Learning","Chalice of Luck","Golden Orb of Enlightenment","Eternal Ring","Band of the Chosen","The One Ring");
+acc_list=new Array("Copper Ring","Iron Ring","Blue Ring","Yellow Ring","Goblin Ring","Wedding Ring","Band of Defence","Amulet of Flames","Amulet of Ice","Amulet of Lightning","Pendant of Durability","Orb of Curing","Orb of Channeling","Orb of Power","Gloves of Skill","Gloves of Haste","Gauntlets of Might","Helmet of Invisibility","Crystal of Relocation","Orb of Learning","Chalice of Luck","Golden Orb of Enlightenment","Eternal Ring","Band of the Chosen","Huggle","The One Ring");
 gem_list=new Array("amethyst","emerald","ruby","sapphire","pearl","quartz","opal","tourmaline","tanzanite","black pearl","topaz","moonstone","bloodrock","malachite","corundum","dragon fang","demon fang","frozen tear","diamond","atmashidade","jade");
 
 c_bonus=new Array("+3 Armor Class","+5% exp a kill","+10% gold a kill","+50% drop chance","1.5x damage","-1h quest delay","+10% temple luck","+10% exp a kill");
@@ -311,7 +311,7 @@ function calc(){
       exp_bonus+=0.2;
     }else if(aci==20){
       drop_bonus+=2;
-    }else if(aci==24){
+    }else if(aci==25){
       str=str*1+10000;ntl=ntl*1+10000;dex=dex*1+10000;wis=wis*1+10000;
       vit=vit*1+10000;life=life*1+10000;
     }
@@ -928,7 +928,7 @@ for(a1=0;a1<21;a1++){
 <option>Nothing</option></select>
 </td><td><center><select name='aci'>
 <script>
-for(a1=0;a1<25;a1++){
+for(a1=0;a1<acc_list.length;a1++){
   document.write("<option value=",a1,">",acc_list[a1],"</option>");
 }
 </script>

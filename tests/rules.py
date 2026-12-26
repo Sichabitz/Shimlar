@@ -174,6 +174,24 @@ found = set(php("""ob_start();$tstatus=1;$max_gem=1;$Id=0;$pname="x";$rhand=1;$l
   ob_end_clean();print implode(" ",$all);""").split())
 check("a gem of the left hand can be found again", "30" in found, sorted(found))
 
+
+def drops(times, tstatus, bag):
+    """how many of these shadow drops are The One Ring, and whether each got a place and the message for it"""
+    return php(f"""ob_start();$tstatus={tstatus};$Id=0;$pname="x";$spec_axx=1;$rhand=1;$lhand=2;$spellone=3;$spelltwo=4;$armor=5;$rings=0;$good=1;
+      for($turn=0;$turn<{times};++$turn){{$invlist=array_fill(0,30,{bag});$invlist[0]=$invlist[1]=1050000;$invlist[2]=$invlist[3]=5050000;$invlist[4]=9050000;
+      $btlstr="";include "battle/shadow.inc";
+      if(in_array(41250000,$invlist)){{++$rings;$good=$good&&$btlstr=="sa,"&&$invlist[5]==41250000&&$invlist[0]==1050000;}}}}
+      ob_end_clean();print $rings." ".(int)$good;""").split()
+
+
+for who in (0, 1):
+    rings, good = drops(8000, who, 0)
+    check(f"The One Ring is 1 in 200 shadow drops, tstatus {who}", 12 <= int(rings) <= 80 and good == "1", (rings, good))
+check("a full bag never loses it", drops(3000, 0, 1010000) == ["0", "1"])
+lists = [re.search(r"acc_list=new Array\((.*?)\);", open(os.path.join(HERE, "..", "httpdocs", f), encoding="latin-1").read())[1]
+         for f in ("lnames2.js", "lnamesc.js", "statcalc.htm")]
+check("the same accessory names everywhere", len(set(lists)) == 1 and lists[0].split(",")[24:] == ['"Huggle"', '"The One Ring"'], lists)
+
 reset_players()
 sql(f"delete from Messages; delete from Market; delete from Modactions; update Stats set turns=1080,fame=0,clan=0 where Id in {PAIR}")
 wrong = errors(begin)

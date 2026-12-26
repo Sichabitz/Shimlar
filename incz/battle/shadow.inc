@@ -57,7 +57,11 @@
   $isRandom = false;
   $isShadow	=	false;
   $isUpdate = false;
-  if (rand(1,(100000/$spec_axx))==666) {
+  // The One Ring: 1 in 200 of these drops, about 1 in a million monsters. Not with a full bag, where it would be lost
+  if ($x>0 && rand(1,200)==1) {
+  	$drop_num=41250000;
+  	$isAxx=true;
+  } else if (rand(1,(100000/$spec_axx))==666) {
   	$drop_num=41000000+(rand(0,24)*10000);
   	$isAxx=true;
   } else {
