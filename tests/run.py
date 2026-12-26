@@ -2,7 +2,7 @@
 """Tests the game and compares it with the saved baseline.
 
   python3 tests/run.py            all tests, about a minute and a half
-  python3 tests/run.py speed      only some of: speed play security
+  python3 tests/run.py speed      only some of: speed play rules security
   python3 tests/run.py --update   save the results as the new baseline
   python3 tests/run.py --keep     leave the test game running on http://localhost:8099/game.php
 """
@@ -78,8 +78,8 @@ def load(name):
 
 def main():
     options = [a for a in sys.argv[1:] if a.startswith("-")]
-    chosen = [a for a in sys.argv[1:] if not a.startswith("-")] or ["speed", "play", "security"]
-    if set(options) - {"--update", "--keep"} or set(chosen) - {"speed", "play", "security"}:
+    chosen = [a for a in sys.argv[1:] if not a.startswith("-")] or ["speed", "play", "rules", "security"]
+    if set(options) - {"--update", "--keep"} or set(chosen) - {"speed", "play", "rules", "security"}:
         raise SystemExit(__doc__)
     begin, ok, worse, results = time.time(), True, [], {}
     baseline = json.load(open(BASELINE)) if os.path.exists(BASELINE) else {}
@@ -105,6 +105,9 @@ def main():
             ok &= run("node", "play.js", "play")
             if os.path.exists(os.path.join(OUT, "layout.json")):
                 results["layout"] = load("layout")
+        if "rules" in chosen:
+            reset_players()
+            ok &= run(sys.executable, "rules.py")
         if "security" in chosen:
             reset_players()
             ok &= run(sys.executable, "security.py")

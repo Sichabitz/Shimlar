@@ -368,7 +368,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       ep2(35);
     }
   }else if($action=="h2"){
-    if($c1>=0 && $c1<30 && $stuff_here==8 && $howned==2 && ($hint==$pid||$hint2==$pid)){
+    $worn=array($rhand,$lhand,$spellone,$spelltwo,$armor,$accx);
+    if($c1>=0 && $c1<30 && !in_array($c1+1,$worn) && $stuff_here==8 && $howned==2 && ($hint==$pid||$hint2==$pid)){
       for($i=0;$i<$hi_max;++$i){
         if($x==0 && $hslist[$i]==0){
           $x=$i+1;$y=$c1+1;
@@ -766,7 +767,9 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       ep2(17);
     }
     $c1 = floor($c1);
-    if($c1>=1 && $c1<=4 && $c2<$max_wep){
+    if($stuff_here!=($c1>=5 && $c1<=8 ? 3 : 2)){
+      // not in the shop, or for spells the magic tower: only a forged request asks for this
+    }else if($c1>=1 && $c1<=4 && $c2<$max_wep){
       if($gold>=$price && $x !=0){
         $iy=($c1*100+$iclass)*10000;
         $invlist[$x-1]=$iy;
@@ -917,15 +920,23 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         if($x==0){
           ep2(17);
         }
-      	if(($banked>=$tgt_tprice) && ($x>0) && ($itsforme)){
+        // the seller must still have what was offered, or it would be there twice
+        $query="Select * from Inventory where Id = $tgt_tfrom";
+        $result=mysql_query($query);
+        $seller=mysql_fetch_array($result);
+        $y=$seller ? (int)$seller["tradex"] : 0;
+        if($y<1 || $y>30 || $seller["i$y"]!=$tgt_titem){
+          if($itsforme){
+            $query="delete from Market where tid=$c1";
+            mysql_query($query);$tspecial=1;
+            ep2(27);
+          }
+        }else if(($banked>=$tgt_tprice) && ($x>0) && ($itsforme)){
+          $tgt_pname=$seller["pname"];
           $banked=$banked-$tgt_tprice; // bank player
           sqlS("banked",$banked,$pid);                                                                        
           $invlist[$x-1]=$tgt_titem;   // give item                                                                        
           $sqlix="i$x";sqlI($sqlix,$tgt_titem,$pid);                                                           
-          $query="Select pname, tradex from Inventory where Id = $tgt_tfrom";                                         
-          $result=mysql_query($query);                                                                     
-          extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");                                       
-          $y=$tgt_tradex;                                                                                  
           $query="Update Inventory set i$y=0,tradex=0 where Id = $tgt_tfrom";      // take item                           
           mysql_query($query);                                                                             
           $query="Update Stats set banked=banked+$tgt_tprice where Id = $tgt_tfrom";   // give gold                           
@@ -1137,7 +1148,14 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
       $ipl=$c1+1;
       $i_type=ityper($invlist[$c1]);
       $i_num=inumer($invlist[$c1]);
-      if($i_type>0) {
+      // taking off needs no strength or level
+      $taken_off=false;
+      foreach(array("rhand","lhand","spellone","spelltwo","armor","accx") as $place){
+        if($$place==$ipl){
+          sqlI($place,0,$pid);$$place=0;$taken_off=true;
+        }
+      }
+      if($i_type>0 && !$taken_off) {
         if($i_type<11) {
           if($lvl< (max(20*$i_num-200,0))){                 //lvlreq normal eq
             ep2(47); $eq_req=1;
@@ -1278,6 +1296,8 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
         mysql_query($query);
         $query="Update Inventory set lhand=0,rhand=0,spellone=0,spelltwo=0,armor=0,accx=0,tradex=0 where Id = $pid";
         mysql_query($query);
+        $query="delete from Market where tfrom=$pid";
+        mysql_query($query);$tspecial=1;
         $lhand=0;$rhand=0;$spellone=0;$spelltwo=0;$armor=0;$accx=0;
         myPrint("mX(25);");
       }else {
@@ -1550,7 +1570,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
             	$cleader2=$tgt_name;
             	$query="update Clans set cint2 = $tgt_Id, cleader2 = '$tgt_name' where cid = $clan and cturn=$tgt_tstatus";
             	if (mysql_query($query)) {
-            		$query="Insert into Messages values($tgt_Id,'$pname','has made you the second leader of clan $name',26,now())";
+            		$query="Insert into Messages values($tgt_Id,'$pname','has made you the second leader of clan $cname',26,now())";
             		mysql_query($query);
             		myPrint("mX(35);");
             	} else {

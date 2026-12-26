@@ -1,7 +1,7 @@
 <?php
     $lastfight=1;
     $oppname="";
-    $query="Select name,lvl,exp,gold,str,dex,vit,ntl,wis,health,align from Stats where Id=$opponent";
+    $query="Select name,lvl,exp,gold,str,dex,vit,ntl,wis,health,align,tstatus from Stats where Id=$opponent";
     if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)==1){
       extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");
       $query="Select loc_zone,loc_x,loc_y,fire_m,cold_m,air_m,arcane_m,sword_m,axe_m,staff_m,mace_m,armor_m,double_m from Players where Id=$opponent";

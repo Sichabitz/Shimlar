@@ -59,7 +59,7 @@
 					$gemsEquipped[3]=0;
 				} else {
 					$gemsEquipped[2]=firstGem($invlist[$lhand-1]);
-					$gemsEquipped[3]=secondGem($invlist[$rhand-1]);
+					$gemsEquipped[3]=secondGem($invlist[$lhand-1]);
 				}
 				if ($spellone == 0) {
 					$gemsEquipped[4]=0;

@@ -51,7 +51,7 @@
         }
       /* } */
       if ($tstatus==1) {
-      	$turns=$turns--;
+      	--$turns;
       	$query="update Stats set turns = turns-1 where Id = $Id";
       	mysql_query($query);
       }
