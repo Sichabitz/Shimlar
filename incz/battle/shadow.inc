@@ -44,6 +44,13 @@
         $i_origPosition=$armor;
         break;
     }
+    // first free place in the bag, 0 = full
+    $x=0;
+    for($i=0;$i<30;++$i){
+      if($x==0 && $invlist[$i]==0){
+        $x=$i+1;
+      }
+    }
     // maybe it's an accessory!
   $isAxx = false;
   $isDupli = false;
@@ -64,8 +71,8 @@
     			$drop_num=((rand(1,10)+10)*1000000)+($i_numdrop*10000);
   	  	} else {
 	    		// other items drop shadow versions of equip you wear
-    			// shadow item class = random but up to your current IC-1
-    			$i_numdrop=inumdropRandom(max($i_num-1,1));
+    			// shadow item class = random but up to your current IC
+    			$i_numdrop=inumdropRandom($i_num);
     			if (($i_type%10)==0) {
   	  			// shields!
 	    			$drop_num=(((20)*100)+$i_numdrop)*10000;
@@ -97,8 +104,12 @@
 							$newItem = $i_gemOne + ($i_gemTwo*100) + ($i_numdrop*10000) + ($i_type*1000000);
 							$isUpdate=true;
 						}
-						$sqlix="i$i_origPosition";
-						sqlI($sqlix,$newItem,$Id);
+						// a full bag has no place for the original: then keep wearing it
+						if ($isUpdate || $x>0) {
+							$sqlix="i$i_origPosition";
+							sqlI($sqlix,$newItem,$Id);
+							$invlist[$i_origPosition-1]=$newItem;
+						}
 					} else {
 						$isDupli=true;
 					}
@@ -172,13 +183,8 @@
       }
 */
 
-      $x=0;
-      for($i=0;$i<30;++$i){
-        if($x==0 && $invlist[$i]==0){
-          $x=$i+1;
-        }
-      }
-      if($x==0){
+      // better equipment stays where it is and needs no place
+      if($x==0 && !$isUpdate){
       	$btlstr.="s,"; 
         ep2(24);   	
       }else{
