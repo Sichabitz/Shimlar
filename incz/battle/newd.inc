@@ -38,10 +38,7 @@
       $seen=",ax_time=now()";
       $btlstr.="a";
     }else{
-      $query="update Players set banned=banned+10 where Id = $Id";
-      mysql_query($query);
-      $query="insert into Modactions values('D - lvl $lvl', '$pname', 'macroclick?', now())";
-      mysql_query($query);
+      // as in newf.inc: no strike, ten of those were a ban for ever
       ep2(23);
     }
 ?>

@@ -1,7 +1,7 @@
 # Tests and baselines
 
     python3 tests/run.py            # everything, about a minute and a half
-    python3 tests/run.py speed      # only some of it: speed play security
+    python3 tests/run.py speed      # only some of it: speed play rules security
     python3 tests/run.py --update   # the results become the new baseline
     python3 tests/run.py --keep     # leaves the test game on http://localhost:8099/game.php
     python3 tests/live.py           # the live site, after a deploy
@@ -18,6 +18,7 @@ log in and changes nothing.
 | `speed.py` | Server: time, database queries and answer size of each action | see below |
 | `play.js speed` | Phone with 60 ms of network delay: from a tap until the answer shows, and the requests it took | see below |
 | `play.js play` | Pixel 7 upright and sideways, iPhone SE, computer: login, fights, Settings, items, chat, walking, a new character; where everything is on the page | something does not work, does not fit, or moved more than 8 pixels |
+| `rules.py` | Trades, the shop, wearing and storing items, duels, turns, clan bonuses, gem drops | an item is doubled, or a rule of the game does not hold |
 | `security.py` | Forged requests, injection, scripts in chat, password links, guessing, the pace of the fights, the scheduled tasks, errors in the log | anything gets through |
 | `live.py` | Is the live site the version in git, are private files private, how fast is it | any of these |
 
