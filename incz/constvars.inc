@@ -73,13 +73,9 @@ function secondGem($xcode) {
 	$xcode=(($xcode%10000)-firstGem($xcode))/100;
 	return $xcode;
 }
+// a random shadow class (0, 5, 10...) up to the class you wear
 function inumdropRandom($xcode) {
-	$xcode=($xcode-($xcode%5))/5;
-	if ($xcode==0) {
-		return 0;
-	} else {
-		return (rand(0,$xcode+1)*5);
-	}
+	return rand(0,intdiv((int)$xcode,5))*5;
 }
 function tarkista($jono){
   $jono=(string)$jono;

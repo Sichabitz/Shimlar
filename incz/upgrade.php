@@ -110,6 +110,9 @@ foreach ($plain as $table => $key) {
     sqlRun("update $table set password = ? where $key = ?", array(hashPassword($row["p"]), $row["k"]));
   }
 }
+
+// The Lair of Temptation was rebuilt without its double chance of shadow items (max_gem 7, see battle/pvm4.inc).
+sqlRun("update Zones set max_gem=7 where znum=34 and max_gem=3");
 echo "Up to date.\n";
 close_dbx();
 ?>
