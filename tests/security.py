@@ -171,7 +171,7 @@ def trader(n):
         a, x, y = [("b2", 0, 0), ("x", 7, names[(n + k) % 4]), ("w", 50, 0), ("rf", 0, 0), ("b", 20, 0), ("w2", 0, 0), ("x", 3, names[(n + 1) % 4])][k % 7]
         busy += "too busy" in raw("main2.php", l=i, p=t, a=a, k=x, m=y, n=0)
         if n % 4 == 0:
-            raw("scx.php", l=i, p=t, k=0, target="/clandonate 5")
+            chat(i, t, "/clandonate 5")
     return k - n, busy
 
 
