@@ -189,12 +189,13 @@ for who in (0, 1):
         check(f"{file}, mine {mine}, tstatus {who}: always a real gem", got == f"{says} 0 0", got)
         got = gems(file, mine, who, 1010000)
         check(f"{file}, mine {mine}, tstatus {who}: a full bag stays as it is and no gem is announced", got == "s, 300 1", got)
-    # the Rare Elements Facility: only the two highest stars, the highest twice as often. Diamonds, or any gem when turn based
-    low, high, other = map(int, php(f"""ob_start();$tstatus={who};$kd_mine=6;$turns=5400;$Id=0;$pname="x";$n=array(0,0,0);
+    # the Rare Elements Facility: any gem, with three or four stars
+    low, high, other, kinds = map(int, php(f"""ob_start();$tstatus={who};$kd_mine=6;$turns=5400;$Id=0;$pname="x";$n=array(0,0,0);$kinds=array();
       for($turn=0;$turn<1500;++$turn){{$invlist=array_fill(0,30,0);$btlstr="";include "battle/kdgem.inc";
-      $stars=intdiv($gem_num,25)+1;++$n[$tstatus==0&&$gem_num%25!=19 ? 2 : ($stars=={3 + who} ? 1 : ($stars=={2 + who} ? 0 : 2))];}}
-      ob_end_clean();print implode(" ",$n);""").split())
-    check(f"mine 6, tstatus {who}: the most stars twice as often", other == 0 and 400 <= low <= 600, (low, high, other))
+      $stars=intdiv($gem_num,25)+1;++$n[$stars==3 ? 0 : ($stars==4 ? 1 : 2)];$kinds[$gem_num%25]=1;}}
+      ob_end_clean();print implode(" ",$n)." ".count($kinds);""").split())
+    check(f"mine 6, tstatus {who}: all 21 gems, of three or four stars", other == 0 and kinds == 21 and 640 <= low <= 860, (low, high, other, kinds))
+
 
 
 def drops(times, tstatus, bag):
