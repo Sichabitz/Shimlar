@@ -16,6 +16,8 @@
 
       ep2(24);
 
+      $btlstr.="s,"; // the bag is full: no gem
+
     }else{
 
       switch($kd_mine){
@@ -94,6 +96,8 @@
 
       	case 5: // diamonds
 
+      	case 6: // Rare Elements Facility: its new gems were never made, so it works like the Diamond Caves
+
       		if($tstatus==0) {
 
         		$gem_num=rand(0,2)*25+19;
@@ -134,9 +138,9 @@
 
       debugText("Mine-Drop by ".$pname." : gem ".$gem_num);
 
-    }
+      $btlstr.="sm,";
 
-    $btlstr.="sm,";
+    }
 
 ?>
 
