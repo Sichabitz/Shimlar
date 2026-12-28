@@ -57,7 +57,7 @@
   $isRandom = false;
   $isShadow	=	false;
   $isUpdate = false;
-  // The One Ring: 1 in 200 of these drops, about 1 in a million monsters. Not with a full bag, where it would be lost
+  // The One Ring: 1 in 200 of these drops, about 1 in 500,000 monsters. Not with a full bag, where it would be lost
   if ($x>0 && rand(1,200)==1) {
   	$drop_num=41250000;
   	$isAxx=true;
