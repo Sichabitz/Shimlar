@@ -91,6 +91,10 @@ foreach (array("name", "login") as $column) {
     and non_unique = 0 and index_name in (select index_name from information_schema.statistics where table_schema = database()
     and lower(table_name) = 'players' group by index_name having count(*) = 1) and lower(column_name) = ?", array($column))) continue;
   $result = mysql_query("select min($column) as twice, group_concat(Id order by Id) as ids from Players group by $column having count(*) > 1");
+  if (!$result) {
+    echo "Could not look for characters with the same $column. Nothing was changed.\n";
+    exit(1);
+  }
   $double[$column] = mysql_num_rows($result) > 0;
   if ($double[$column]) echo "WARNING: these characters have the same $column. Rename or delete the wrong ones, then: php upgrade.php apply\n";
   while ($row = mysql_fetch_array($result)) echo "  $column '$row[twice]': Id $row[ids]\n";
@@ -123,11 +127,17 @@ foreach ($plain as $table => $key) {
 }
 
 foreach ($double as $column => $found) {
-  if (!$found && mysql_query("alter table Players add unique key one_$column ($column)")) echo "Every $column can be used once now.\n";
+  if (!$found && mysql_query("alter table Players add unique key one_$column ($column)")) {
+    echo "Every $column can be used once now.\n";
+    unset($double[$column]);
+  } else if (!$found) {
+    echo "WARNING: could not make $column unique: ".mysql_error()."\n";
+  }
 }
 
 // The Lair of Temptation was rebuilt without its double chance of shadow items (max_gem 7, see battle/pvm4.inc).
 sqlRun("update Zones set max_gem=7 where znum=34 and max_gem=3");
-echo "Up to date.\n";
+// not an error for the container: the game works without the unique keys
+echo $double ? "Done, except for the WARNING above.\n" : "Up to date.\n";
 close_dbx();
 ?>

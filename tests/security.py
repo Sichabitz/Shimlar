@@ -337,6 +337,18 @@ check("guessing for a reserved name stops after 10", sum("eX(74)" in t for t in 
 create("Locked", "Lockedlogin", "right-one")
 check("and then the right one does not help either", total("name='Locked'") == 0)
 forget_new()
+reserve("Mine", "right-one")
+with Pool(8) as pool:  # the right password for one's own name, but no character made: the second one differs
+    said = [raw("create.php", newlogin="Minelogin", newpw="right-one", newpw2="other-one", newpl="Mine", maili="a@example.com") if i % 5 == 4
+            else create("Locked", "Lockedlogin", f"wrong-one-{i}") for i in range(20)]
+check("knowing one reserved password does not allow more guesses", sum("eX(74)" in t for t in said) <= 10, sum("eX(74)" in t for t in said))
+forget_new()
+# from four addresses, as one address waits for itself
+r = inside("web", "sh", "-c", f"""for n in a b c d e f; do for i in 1 2 3 4; do
+  curl -s --interface 127.0.0.$i -d "newlogin=Race${{n}}login&newpw={PASSWORD}&newpw2={PASSWORD}&newpl=Race$n$n$i&maili=a@example.com" http://127.0.0.1/create.php & done; wait; done""".replace("$n$n$i", "$n$(echo $i | tr 1234 wxyz)"))
+answers = re.findall(r'crp\("|eX\(\d+\)', r.stdout)
+check("the same login from four addresses at once: one gets it, the others hear why", sorted(answers) == ['crp("'] * 6 + ["eX(73)"] * 18, answers)
+forget_new()
 
 # an older database gets the same protection, but nobody loses a character for it
 keys = "select index_name from information_schema.statistics where table_schema=database() and table_name='Players' and non_unique=0 and index_name<>'PRIMARY'"
@@ -349,12 +361,13 @@ r = inside("web", "php", "/var/www/shimlar/incz/upgrade.php")
 check("upgrade.php without apply: tells about double names, changes nothing", "Twice" in r.stdout and unique() == "NULL", r.stdout)
 r = upgrade()
 check("upgrade.php: tells about double names and changes none", r.returncode == 0 and "Twice" in r.stdout and total("name='Twice'") == 2, r.stdout)
+check("upgrade.php: does not call that up to date", "Up to date." not in r.stdout, r.stdout)
 check("upgrade.php: the login is unique already", unique() == "login", unique())
 create("Twice", "Thirdlogin")
 check("a double name is not given a third time", total("name='Twice'") == 2, total("name='Twice'"))
 sql("update Players set name='Nextday' where login='Nextdaylogin'")
 r = [upgrade(), upgrade()]
-check("upgrade.php: makes names unique, once", unique() == "login,name" and all(x.returncode == 0 for x in r), (unique(), r[0].stdout, r[1].stderr))
+check("upgrade.php: makes names unique, once", unique() == "login,name" and all(x.returncode == 0 and "Up to date." in x.stdout for x in r), (unique(), r[0].stdout, r[1].stderr))
 sql("delete from Reservation")
 
 # a moderator is not above an archwizard
@@ -379,6 +392,14 @@ for what, line, count in (("chat lines", "hello", "select count(*) from chat1"),
 check("somebody else can talk meanwhile", "Not so fast" not in raw("scx.php", l=O, p=OT, k=0, target="me too"))
 time.sleep(2.2)
 check("and the same player a moment later", "Not so fast" not in raw("scx.php", l=Z, p=T, k=0, target="again"))
+# no place to remember what somebody sent: slower for everybody, and not without any limit
+forget_pace()
+blocked = php(f'print sys_get_temp_dir()."/shimlar_chat_".md5(getcwd())."_{Z}";')
+inside("web", "mkdir", blocked)
+start = time.time()
+t = raw("scx.php", l=Z, p=T, k=0, target="slowly")
+check("chat without the file of the limit: it waits, and works", time.time() - start > 1.8 and "Not so fast" not in t, time.time() - start)
+inside("web", "rmdir", blocked)
 sql("delete from chat1; delete from Messages")
 
 # log out: the session is over on the server too

@@ -117,9 +117,9 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
       	ep2(93);
       } else if ($reserved) {
       	// there is a player with these details in the reservation table, let's now verify the rest
+      	// (not forgotten after a right one: who knows one password could go on guessing the others)
       	noteTry(-2,$_SERVER['REMOTE_ADDR']);
       	if (password_verify($newpw,$reserved["hash"])) {
-      		forgetTries(-2,$_SERVER['REMOTE_ADDR']);
       		$newChannel=(int)$reserved["channels"];
       		// for mods
       		if ($newChannel==10) 
@@ -162,7 +162,7 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
 (null,'$newpl','".hashPassword($newpw)."','$maili','',1,1,$zone,$newChannel,0,0,0,0,0,0,0,$fire_bonus,$cold_bonus,$air_bonus,$arcane_bonus,$sword_bonus,$axe_bonus,$staff_bonus,$mace_bonus,$armor_bonus,1,now(),'cr',now(),1,1,1,1,'".$_SERVER['REMOTE_ADDR']."',0,0,0,'$newlogin')";
             mysql_query($query2);
             if (mysql_affected_rows()<1) {
-            	ep2(22);
+            	ep2(sqlRow("select Id from Players where name = ?",array($newpl)) ? 22 : 73);
             } else {
             $userid = mysql_insert_id();
             if (setting("SHIMLAR_AUTOVALIDATE")) {

@@ -120,6 +120,7 @@ function endSession($id, $token) {
 function mayCreate($ip) {
   $turn = sqlRow("select get_lock(?, 10) as mine", array("shimlar_new_".md5($ip)));
   if (!$turn || !$turn["mine"]) return false;
+  // act_time is when the character was made: nothing changes it later
   $made = sqlRow("select count(*) as n from Players where last_ip = ? and act_time > now() - interval 1 day", array($ip));
   return $made["n"] < NEW_LIMIT;
 }
