@@ -312,6 +312,9 @@ async function play(browser) {
     await p.shot("settings"); await p.fits("settings");
     await choose("Dark Mode", "On");
     check(`${p.tag}: Dark Mode is black at once`, same(await look(), dark), await look());
+    // the chat box is black too: in the computer version a line shows where it ends
+    const edge = await p.frame("chat").evaluate(() => { const s = getComputedStyle(document.querySelector("TD.chat")); return `${s.borderBottomWidth} ${s.borderBottomStyle} ${s.borderBottomColor}`; });
+    check(`${p.tag}: Dark Mode: a line under the chat`, p.options.hasTouch || edge == "1px solid rgb(153, 153, 153)", edge);
     const line = await p.frame("toiminta").evaluate(() => { return [...new Set([...document.forms.stuph.k.options].flatMap(o => [getComputedStyle(o).color, getComputedStyle(o).backgroundColor]))]; });
     check(`${p.tag}: Dark Mode: the lines of an open list are light on black`, same(line, ["rgb(238, 238, 238)", black]), line);
     check(`${p.tag}: Settings show the choice`, await chosen() == "Right,Left,On", await chosen());
