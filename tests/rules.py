@@ -197,6 +197,15 @@ for who in (0, 1):
     check(f"mine 6, tstatus {who}: all 21 gems, of three or four stars", other == 0 and kinds == 21 and 640 <= low <= 860, (low, high, other, kinds))
 
 
+# the Zone Map tells the stars of the gems
+shown = json.loads(re.search(r"gem_stars=(.*?);", open(os.path.join(HERE, "..", "httpdocs", "inter8.js"), encoding="latin-1").read())[1])
+for zone in range(1, 8):
+    found = list(map(int, php(f"""ob_start();$tstatus=0;$max_gem={zone};$Id=0;$pname="x";$n=array(0,0,0,0);
+      for($turn=0;$turn<10000;++$turn){{$invlist=array_fill(0,30,0);$btlstr="";include "battle/gem.inc";++$n[intdiv($gem_num,25)];}}
+      ob_end_clean();print implode(" ",$n);""").split()))
+    want = shown[zone] + [0] * (4 - len(shown[zone]))
+    check(f"max_gem {zone}: the Zone Map tells the right stars", sum(want) == 100 and all(abs(f / 100 - w) < 2.5 and (f > 0) == (w > 0) for f, w in zip(found, want)), (found, want))
+
 
 def drops(times, tstatus, bag):
     """how many of these shadow drops are The One Ring, and whether each got a place and the message for it"""

@@ -315,11 +315,12 @@ async function play(browser) {
     await p.page.waitForTimeout(500); await p.fits("zone map"); await p.shot("zonemap");
     const odds = await p.page.evaluate(() => {
       const was = [max_gem, tstatus], out = [];
-      for (tstatus of [0, 1]) for (max_gem of [0, 1, 2, 7]) { upd_stats(); out.push(invent.document.getElementById("zonedrops").innerText.match(/none|1 in [\d,]+/g).join(" / ")); }
+      for (tstatus of [0, 1]) for (max_gem of [0, 1, 2, 7]) { upd_stats(); out.push(invent.document.getElementById("zonedrops").innerText.replace(/\s+/g, " ").match(/Gem: (.*) Bonuses/)[1]); }
       [max_gem, tstatus] = was; [loc_zone, zkoko] = window.wild; statmod(1); return out;
     });
-    check(`${p.tag}: the odds on the Zone Map`, same(odds, ["none / none", "1 in 500 / none", "1 in 500 / 1 in 2,500", "1 in 500 / 1 in 1,250",
-      "none / none", "1 in 200 / none", "1 in 200 / 1 in 1,000", "1 in 200 / 1 in 500"]), odds);
+    check(`${p.tag}: the odds on the Zone Map`, same(odds, ["none Shadow item: none", "1 in 500 Gem stars: * 100% Shadow item: none",
+      "1 in 500 Gem stars: * 75%, ** 25% Shadow item: 1 in 2,500", "1 in 500 Gem stars: * 100% Shadow item: 1 in 1,250", "none Shadow item: none",
+      ...["none", "1 in 1,000", "1 in 500"].map(s => "1 in 200 Gem stars: one more than a gem you wear, or * Shadow item: " + s)]), odds);
 
     // right after a fight: Send must not stay locked until the chat is read again
     await p.frame("chat").fill("[name=target]", "hello from " + p.tag);
