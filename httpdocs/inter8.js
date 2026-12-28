@@ -36,26 +36,37 @@ return 2;
 
 }
 
-// What a player chose under Settings: the side of a button, "left" or "right". Kept in the browser.
-function setting(name){
-var side=null;
-try{side=localStorage.getItem("shimlar_"+name);}catch(e){}
-if(side=="left"||side=="right") return side;
-return name=="newfight"?"right":"left";
+// What a player chose under Settings. Kept in the browser.
+function choices(name){
+return name=="dark"?["off","on"]:["left","right"];
 }
 
-function setSetting(name,side){
-try{localStorage.setItem("shimlar_"+name,side);}catch(e){alert("This browser does not let the game save settings.");}
+function setting(name){
+var chosen=null,all=choices(name);
+try{chosen=localStorage.getItem("shimlar_"+name);}catch(e){}
+if(chosen==all[0]||chosen==all[1]) return chosen;
+return name=="newfight"?"right":all[0];
+}
+
+function setSetting(name,chosen){
+try{localStorage.setItem("shimlar_"+name,chosen);}catch(e){alert("This browser does not let the game save settings.");}
 upd_stats();
 placeButtons();
+darkMode();
 }
 
 function settingRow(text,name){
-var row="<tr><td>"+text+"</td>",sides=["left","right"],names=["Left","Right"];
+var row="<tr><td>"+text+"</td>",all=choices(name);
 for(var s=0;s<2;++s){
-row+="<td>"+(setting(name)==sides[s]?"<b><font color='fffffa'>"+names[s]+"</font></b>":"<a href='javascript:top.setSetting(\""+name+"\",\""+sides[s]+"\")'>"+names[s]+"</a>")+"</td>";
+row+="<td><input type=button value='"+all[s].charAt(0).toUpperCase()+all[s].substring(1)+"'"+(setting(name)==all[s]?" class=on":"")+" onclick='top.setSetting(\""+name+"\",\""+all[s]+"\")'></td>";
 }
 return row+"</tr>";
+}
+
+// Plain black panels instead of the pattern of the zone: see phoneCss. A panel that is written anew needs it again.
+function darkMode(){
+var panels=[top.invent,top.toiminta,top.chat];
+for(var i=0;i<3;++i) panels[i].document.documentElement.className=setting("dark")=="on"?"dark":"";
 }
 
 // Moves the buttons that are there, so a fight goes on as it was.
@@ -96,6 +107,8 @@ ti.body.background=bgpic[zone_bg[loc_zone]].src;
 
 ti.close();
 
+darkMode();
+
 }
 
 function make_toiminta(){
@@ -125,6 +138,8 @@ tt.writeln("</body></html>");
 tt.body.background=bgpic[zone_bg[loc_zone]].src;
 
 tt.close();
+
+darkMode();
 
 }
 
@@ -416,7 +431,7 @@ sd+="<br><a href='javascript:top.statmod(0)'>Stats</a>";
 }
 
 if(statmode==4){
-sd+="<center><h4>"+pname+" "+lastname+"</h4></center><table>"+settingRow("Use Weapon","weapon")+settingRow("New Fight","newfight")+"</table><br><a href='javascript:top.statmod(0)'>Stats</a>";
+sd+="<center><h4>"+pname+" "+lastname+"</h4></center><table class=choice>"+settingRow("Use Weapon","weapon")+settingRow("New Fight","newfight")+settingRow("Dark Mode","dark")+"</table><br><a href='javascript:top.statmod(0)'>Stats</a>";
 }
 if(isPhone()) sd=phoneStats(sd);
 

@@ -4,7 +4,7 @@
 <META HTTP-EQUIV="cache-control" CONTENT="no-cache">
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE> Shimlar </TITLE>
-<script src="phone.js?6"></script>
+<script src="phone.js?7"></script>
 <script src="chat.js?1"></script>
 <script language="Javascript">
 if (top != self) {
@@ -133,7 +133,7 @@ if (top != self) {
 			"<input type=text SIZE=70 MAXLENGTH=190 name=target value=''>"+lp()+"<input type=hidden name=k value='0'><input type=button value='Send' id=btn_chat name=btn_chat onclick='top.chatsend();'></td></form>"+
 			"<td><span id=chanbut></span></td></tr></table><table><tr><td class='chat'><span id=chatstr></span></td></tr></table>"+urls+"</tr></table>"+
 			"<form method='POST' name=xform action='main2.php' target=arvot>"+lp()+"<input type=hidden name=a value=''><input type=hidden name=k value=''><input type=hidden name=m value=''>"+
-			"<input type=hidden name=n value=''></form><script>document.body.background=top.bgpic[top.zone_bg[top.loc_zone]].src;<\/script></body></html>";
+			"<input type=hidden name=n value=''></form><script>document.body.background=top.bgpic[top.zone_bg[top.loc_zone]].src;top.darkMode();<\/script></body></html>";
 	}
 	function f() {
 		return "<center><table CELLSPACING=0 CELLPADDING=0 width='300' cols=2><tr>"+
