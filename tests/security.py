@@ -303,7 +303,7 @@ total = lambda where="1": int(sql(f"select count(*) from Players where {where}")
 forget_new()
 with Pool(12) as pool:
     said = list(pool.map(lambda i: create("Twice", "Twicelogin"), range(12)))
-check("a name is given once", total("name='Twice'") == 1 and sum("crp(" in t for t in said) == 1, total("name='Twice'"))
+check("a name is given once", total("name='Twice'") == 1 and sum('crp("' in t for t in said) == 1, total("name='Twice'"))
 with Pool(12) as pool:
     list(pool.map(lambda n: create("Same" + n, "Samelogin"), "abcdefghijkl"))
 check("a login name is given once", total("login='Samelogin'") == 1, total("login='Samelogin'"))
@@ -315,7 +315,7 @@ with Pool(12) as pool:
     said = list(pool.map(lambda i: create("Many" + chr(97 + i), f"Manylogin{i}"), range(26)))
 check("20 new characters a day for one address", total() - had == 20 and sum("eX(94)" in t for t in said) == 6, total() - had)
 forget_new()
-check("and more the next day", "crp(" in create("Nextday", "Nextdaylogin"))
+check("and more the next day", 'crp("' in create("Nextday", "Nextdaylogin"))
 
 # a reserved name is for who knows its password, which cannot be guessed
 def reserve(name, password):
