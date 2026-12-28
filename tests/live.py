@@ -43,9 +43,13 @@ for p in PAGES:
 for p in PRIVATE:
     code = curl("-o", os.devnull, "-w", "%{http_code}", f"{SITE}/{p}").decode()
     say(code in ("400", "403", "404"), f"private: {p} ({code})")
-headers = curl("-I", f"{SITE}/game.php").decode("latin-1").lower()
-for h in ["content-security-policy"] + ["strict-transport-security"] * SITE.startswith("https:"):
-    say(h + ":" in headers, f"header: {h}")
+# a page of PHP, and pages that some web servers send without all that .htaccess says
+for p in ("game.php", "index.htm", "logon.htm"):
+    headers = curl("-D", "-", "-o", os.devnull, f"{SITE}/{p}").decode("latin-1").lower()
+    missing = [h for h in ["content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy"]
+               + ["strict-transport-security"] * SITE.startswith("https:") if h + ":" not in headers]
+    hint = "" if p.endswith(".php") else ". Plesk, Apache & nginx Settings: switch off Smart static files processing"
+    say(not missing, f"security headers: {p}" + (f" has no {', '.join(missing)}{hint}" if missing else ""))
 link = re.search(r'src="(script\.php\?[^"]+)"', curl(f"{SITE}/game.php").decode("latin-1"))
 sent = curl("-D", "-", "-o", os.devnull, "--compressed", f"{SITE}/{link[1].replace('&amp;', '&')}").decode("latin-1").lower() if link else ""
 say("immutable" in sent and "content-encoding:" in sent, "the scripts of the game are compressed, and kept by the browser")
