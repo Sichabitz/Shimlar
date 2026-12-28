@@ -46,6 +46,12 @@ for p in PRIVATE:
 headers = curl("-I", f"{SITE}/game.php").decode("latin-1").lower()
 for h in ["content-security-policy"] + ["strict-transport-security"] * SITE.startswith("https:"):
     say(h + ":" in headers, f"header: {h}")
+link = re.search(r'src="(script\.php\?[^"]+)"', curl(f"{SITE}/game.php").decode("latin-1"))
+sent = curl("-D", "-", "-o", os.devnull, "--compressed", f"{SITE}/{link[1].replace('&amp;', '&')}").decode("latin-1").lower() if link else ""
+say("immutable" in sent and "content-encoding:" in sent, "the scripts of the game are compressed, and kept by the browser")
+# some web servers send files like this themselves, without looking at .htaccess
+sent = curl("-D", "-", "-o", os.devnull, "--compressed", f"{SITE}/phone.js?{os.getpid()}").decode("latin-1").lower()
+say("max-age=" in sent and "content-encoding:" in sent, "so are other scripts (if not: Plesk, Apache & nginx Settings, switch off that nginx sends static files)")
 # the first request opens the connection, the others show the server
 urls = [x for _ in range(6) for x in ("-o", os.devnull, f"{SITE}/game.php")]
 times = [float(t) * 1000 for t in curl("-w", "%{time_starttransfer}\n", *urls).decode().split()]

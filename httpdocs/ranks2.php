@@ -19,9 +19,9 @@ if($rt<-1 || $rt>19){
 
 if($toplist=="exp") {
   if($rt==-1){
-   $query="Select Players.name,Stats.race,Stats.lvl,Stats.exp from Players, Stats where Players.name=Stats.name and (Players.channels !=20 and Players.channels !=12 and Players.banned!=100) and Stats.tstatus = 0 order by Stats.lvl desc,Stats.exp desc limit 50";
+   $query="Select Players.name,Stats.race,Stats.lvl,Stats.exp from Players, Stats where Players.Id=Stats.Id and (Players.channels !=20 and Players.channels !=12 and Players.banned!=100) and Stats.tstatus = 0 order by Stats.lvl desc,Stats.exp desc limit 50";
  }else{
-   $query="Select Players.name,Stats.race,Stats.lvl,Stats.exp from Players, Stats where Players.name=Stats.name and (Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and (Stats.race=$rt or Stats.race=$rt+100)) and Stats.tstatus = 0 order by Stats.lvl desc,Stats.exp desc limit 50";
+   $query="Select Players.name,Stats.race,Stats.lvl,Stats.exp from Players, Stats where Players.Id=Stats.Id and (Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and (Stats.race=$rt or Stats.race=$rt+100)) and Stats.tstatus = 0 order by Stats.lvl desc,Stats.exp desc limit 50";
  }
   $result=mysql_query($query);
   $a1=mysql_num_rows($result);
@@ -40,9 +40,9 @@ if($toplist=="exp") {
   print "</script>";
 } else if($toplist=="gold") {
   if($rt==-1){
-   $query="Select Players.name,Stats.race,Stats.banked from Players,Stats where Players.name=Stats.name and Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and Stats.tstatus = 0 order by Stats.banked desc limit 50";
+   $query="Select Players.name,Stats.race,Stats.banked from Players,Stats where Players.Id=Stats.Id and Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and Stats.tstatus = 0 order by Stats.banked desc limit 50";
  }else{
-   $query="Select Players.name,Stats.race,Stats.banked from Players,Stats where Players.name=Stats.name and Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and (Stats.race=$rt or Stats.race=$rt+100) and Stats.tstatus = 0 order by Stats.banked desc limit 50";
+   $query="Select Players.name,Stats.race,Stats.banked from Players,Stats where Players.Id=Stats.Id and Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and (Stats.race=$rt or Stats.race=$rt+100) and Stats.tstatus = 0 order by Stats.banked desc limit 50";
  }
   $result=mysql_query($query);
   $a1=mysql_num_rows($result);
@@ -59,7 +59,7 @@ if($toplist=="exp") {
   print "tX();";
   print "</script>";
 } else if($toplist=="good") {
-  $query="Select Players.name,Stats.race,Stats.align from Players,Stats where Players.name=Stats.name and Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and Stats.lvl > 99 order by Stats.align desc limit 50";
+  $query="Select Players.name,Stats.race,Stats.align from Players,Stats where Players.Id=Stats.Id and Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and Stats.lvl > 99 order by Stats.align desc limit 50";
   $result=mysql_query($query);
   $a1=mysql_num_rows($result);
   for($i=0; $i<$a1; ++$i) {
@@ -75,7 +75,7 @@ if($toplist=="exp") {
   print "tX();";
   print "</script>";
 } else if($toplist=="evil") {
-  $query="Select Players.name,Stats.race,Stats.align from Players,Stats where Players.name=Stats.name and Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and Stats.lvl > 99 order by Stats.align asc limit 50";
+  $query="Select Players.name,Stats.race,Stats.align from Players,Stats where Players.Id=Stats.Id and Players.channels !=20 and Players.channels !=12 and Players.banned!=100 and Stats.lvl > 99 order by Stats.align asc limit 50";
   $result=mysql_query($query);
   $a1=mysql_num_rows($result);
   for($i=0; $i<$a1; ++$i) {
@@ -106,7 +106,7 @@ if($toplist=="exp") {
   print "tX();";
   print "</script>";
 } else if($toplist=="muted") {
-  $query="Select Players.name,Players.mhd,Stats.lvl from Players,Stats where Players.name=Stats.name and Players.channels=66 and Players.banned!=100 order by Players.mhd desc,Stats.exp asc limit 50";
+  $query="Select Players.name,Players.mhd,Stats.lvl from Players,Stats where Players.Id=Stats.Id and Players.channels=66 and Players.banned!=100 order by Players.mhd desc,Stats.exp asc limit 50";
   $result=mysql_query($query);
   $a1=mysql_num_rows($result);
   for($i=0; $i<$a1; ++$i) {

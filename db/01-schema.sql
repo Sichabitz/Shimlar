@@ -84,7 +84,8 @@ CREATE TABLE Stats (
   turns INT NOT NULL DEFAULT 1080,
   tstatus INT NOT NULL DEFAULT 0 COMMENT '1 = turn based',
   fame BIGINT NOT NULL DEFAULT 0,
-  KEY name (name), KEY clan (clan)
+  KEY name (name), KEY clan (clan),
+  KEY rank_lvl (tstatus, lvl, exp), KEY rank_gold (tstatus, banked), KEY rank_align (align)
 );
 
 -- Item code: type*1000000 + class*10000 + gem2*100 + gem1 (1-99 = loose gem)

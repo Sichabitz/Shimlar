@@ -59,6 +59,9 @@ text are replaced by hashes. Make a copy first if you care about it: this cannot
    `clanfix.php` then `db_stats.php` once a day. As in the original they tidy up: old messages, market offers, transfers, quests, chat
    and never-activated characters are deleted. Do not schedule them on a database you only want to look at.
 7. Switch on HTTPS.
+8. In Plesk: Apache & nginx Settings, switch off "Smart static files processing" and "Serve static files directly by nginx".
+   Otherwise nginx sends pages like `index.htm`, scripts and pictures itself, without what `.htaccess` says: no
+   security headers, not compressed, and not kept by the browser. `python3 tests/live.py` tells.
 
 ### Tests
 `python3 tests/run.py` plays and attacks a copy of the game and compares it with a saved baseline, in about a

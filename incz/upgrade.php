@@ -135,6 +135,13 @@ foreach ($double as $column => $found) {
   }
 }
 
+// For the top lists
+foreach (array("rank_lvl" => "tstatus, lvl, exp", "rank_gold" => "tstatus, banked", "rank_align" => "align") as $key => $columns) {
+  if (sqlRow("select index_name from information_schema.statistics where table_schema = database() and lower(table_name) = 'stats'
+    and index_name = ?", array($key))) continue;
+  if (!mysql_query("alter table Stats add key $key ($columns)")) echo "Could not add the index $key. The game works without it.\n";
+}
+
 // The Lair of Temptation was rebuilt without its double chance of shadow items (max_gem 7, see battle/pvm4.inc).
 sqlRun("update Zones set max_gem=7 where znum=34 and max_gem=3");
 // not an error for the container: the game works without the unique keys

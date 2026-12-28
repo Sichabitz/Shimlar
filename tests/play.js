@@ -149,6 +149,9 @@ const GAME = [["north", "toiminta", "[name=mN]"], ["south", "toiminta", "[name=m
 async function speed(browser) {
   const p = new Player(browser, "speed", { ...devices["Pixel 7"], deviceScaleFactor: 1 }, "Walkc"), results = {};
   await p.open();
+  await p.open();
+  const kept = await p.page.evaluate(() => performance.getEntriesByType("resource").filter(r => /script\.php/.test(r.name)).map(r => [r.transferSize, r.decodedBodySize]));
+  check("the second visit does not load the scripts again", kept.length == 1 && kept[0][0] == 0 && kept[0][1] > 80000, kept);
   await p.login();
   p.hasty = true;
   const cdp = await p.context.newCDPSession(p.page);

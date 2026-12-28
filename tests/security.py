@@ -355,6 +355,10 @@ keys = "select index_name from information_schema.statistics where table_schema=
 for key in sql(keys).split():
     sql(f"alter table Players drop key `{key}`")
 sql("update Players set name='Twice' where name='Nextday'")
+ranks = lambda: sql("select group_concat(distinct index_name order by index_name) from information_schema.statistics where table_schema=database() and table_name='Stats' and index_name like 'rank%'")
+check("a new database has the indexes of the top lists", ranks() == "rank_align,rank_gold,rank_lvl", ranks())
+for key in ranks().split(",") if ranks() != "NULL" else []:
+    sql(f"alter table Stats drop key {key}")
 upgrade = lambda: inside("web", "php", "/var/www/shimlar/incz/upgrade.php", "apply")
 unique = lambda: sql(keys.replace("index_name", "group_concat(column_name order by column_name)", 1))
 r = inside("web", "php", "/var/www/shimlar/incz/upgrade.php")
@@ -367,6 +371,7 @@ create("Twice", "Thirdlogin")
 check("a double name is not given a third time", total("name='Twice'") == 2, total("name='Twice'"))
 sql("update Players set name='Nextday' where login='Nextdaylogin'")
 r = [upgrade(), upgrade()]
+check("upgrade.php: the indexes of the top lists", ranks() == "rank_align,rank_gold,rank_lvl", ranks())
 check("upgrade.php: makes names unique, once", unique() == "login,name" and all(x.returncode == 0 and "Up to date." in x.stdout for x in r), (unique(), r[0].stdout, r[1].stderr))
 sql("delete from Reservation")
 
@@ -431,6 +436,28 @@ check("HTTPS is not demanded where there is none", "strict-transport" not in cur
 inside("web", "sh", "-c", "cd /var/www/shimlar/httpdocs && mkdir -p CVS .git && echo x > CVS/Root && echo x > .git/config")
 for u in ("evil100_files/ranks2_files/CVS/Root", "CVS/Root", "CVS/", ".git/config"):
     check("blocked: " + u, status(u) == "404", status(u))
+# what a browser keeps: a script for a year, as its address changes with what is in it
+head = lambda path, *more: curl("-D", "-", "-o", "/dev/null", *more, BASE + path).lower()
+SCRIPTS = {"game.php": "bg1 lnames2 cookies inter8 fdelay2", "gamenobg.php": "bg0 lnames2 cookies inter8 fdelay2", "justchat.php": "bg0 lnamesc interc cookies"}
+for page, names in SCRIPTS.items():
+    pages = [curl(BASE + page) for _ in range(60)]  # until 2026 one in 13 was different
+    check(f"{page} is always the same", len(set(pages)) == 1, len(set(pages)))
+    link = re.search(r'src="(script\.php\?[^"]+)"', pages[0])
+    link = link[1].replace("&amp;", "&") if link else "script.php"
+    files = [open(os.path.join(root, "httpdocs", n + ".js"), encoding="latin-1", newline="").read() for n in names.split()]
+    text = curl(BASE + link)
+    at = [text.find(f) for f in files]
+    check(f"{page}: its scripts are all there, in order", -1 not in at and at == sorted(at), at)
+    h = head(link, "--compressed")
+    check(f"{page}: kept for a year, and compressed", "max-age=31536000" in h and "immutable" in h and "content-encoding: gzip" in h and "javascript" in h, h)
+    h = head(link[:-1] + ("0" if link[-1] != "0" else "1"))
+    check(f"{page}: another version is not kept", " 200 " in h and "no-cache" in h and "max-age=31536000" not in h, h)
+for u in ("script.php", "script.php?g=../../incz/auth.inc", "script.php?g[]=game", "script.php?g=auth"):
+    check("no script: " + u, status(u) == "404" and "function" not in curl("-g", BASE + u), status(u))
+for u, age in (("phone.js?7", "max-age=31536000, immutable"), ("phone.css?5", "max-age=31536000, immutable"), ("12.css", "max-age=3600"), ("loginPage.js", "max-age=3600"), ("Shimlar1.jpg", "max-age=604800"), ("picz/snow.jpg", "max-age=604800")):
+    check(f"kept: {u}", age in head(u), head(u))
+check("pages are not kept", "max-age" not in head("game.php") + head("index.htm"))
+
 check("nothing else is blocked", status("evil100_files/ranks2.htm") == "200")
 
 # the scheduled tasks

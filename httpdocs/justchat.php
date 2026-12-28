@@ -36,61 +36,7 @@ var login="", pword="", fsize=12;
 		return fsize;
 	}
 </script>
-<?php
-  $randomz = rand(1,50);
-  switch ($randomz) {
-  	case 5:
-  		print "<script language=\"javascript\" src=\"bg0.js\"></script>";
-  		print "<script language=\"javascript\">";
-  			include 'lnamesc.js';
-  		print "</script>";
-  		print "<script language=\"javascript\" src=\"interc.js\"></script>";
-  		print "<script language=\"javascript\">";
-  			include 'cookies.js';
-  		print "</script>";
-  		break;
-  	case 10:
-  		print "<script language=\"javascript\" src=\"bg0.js\"></script>";
-  		print "<script language=\"javascript\">";
-  			include 'lnamesc.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'interc.js';
-  		print "</script>";
-  		print "<script language=\"javascript\" src=\"cookies.js\"></script>";
-  		break;
-  	case 15:
-  		print "<script language=\"javascript\">";
-  			include 'bg0.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'lnamesc.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'interc.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'cookies.js';
-  		print "</script>";
-  		break;
-  	case 20:
-  		print "<script language=\"javascript\">";
-  			include 'bg0.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'lnamesc.js';
-  		print "</script>";
-  		print "<script language=\"javascript\" src=\"interc.js\"></script>";
-  		print "<script language=\"javascript\" src=\"cookies.js\"></script>";
-  		break;
-  	default:
-  		print "<script language=\"javascript\" src=\"bg0.js\"></script>";
-  		print "<script language=\"javascript\" src=\"lnamesc.js\"></script>";
-  		print "<script language=\"javascript\" src=\"interc.js\"></script>";
-  		print "<script language=\"javascript\" src=\"cookies.js\"></script>";
-  		break;
-  }
-?>
+<?php require '../incz/scripts.inc'; print scriptTag("chat"); ?>
 <script language="javascript">
 	var theDumbMods;
 	var showMac = false;

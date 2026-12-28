@@ -43,58 +43,7 @@ if (top != self) {
 	}
 </script>
 
-<?php
-  $randomz = rand(1,50);
-  switch ($randomz) {
-  	case 5:
-  		print "<script language=\"javascript\" src=\"bg0.js\"></script>";
-  		print "<script language=\"javascript\">";
-  			include 'lnames2.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'cookies.js';
-  		print "</script>";
-  		break;
-  	case 10:
-  		print "<script language=\"javascript\" src=\"bg0.js\"></script>";
-  		print "<script language=\"javascript\">";
-  			include 'lnames2.js';
-  		print "</script>";
-  		print "<script language=\"javascript\" src=\"cookies.js\"></script>";
-  		break;
-  	case 15:
-  		print "<script language=\"javascript\">";
-  			include 'bg0.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'lnames2.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'cookies.js';
-  		print "</script>";
-  		break;
-  	case 20:
-  		print "<script language=\"javascript\">";
-  			include 'bg0.js';
-  		print "</script>";
-  		print "<script language=\"javascript\">";
-  			include 'lnames2.js';
-  		print "</script>";
-  		print "<script language=\"javascript\" src=\"cookies.js\"></script>";
-  		break;
-  	default:
-  		print "<script language=\"javascript\" src=\"bg0.js\"></script>";
-  		print "<script language=\"javascript\" src=\"lnames2.js\"></script>";
-  		print "<script language=\"javascript\" src=\"cookies.js\"></script>";
-  		break;
-  }
-  print "<script language=\"javascript\">";
-  	include 'inter8.js';
- 	print "</script>";
-  print "<script language=\"javascript\">";
-  	include 'fdelay2.js';
-  print "</script>";
-?>
+<?php require '../incz/scripts.inc'; print scriptTag("nobg"); ?>
 <script language="javascript">
 	var theDumbMods;
 	var showMac = false;
