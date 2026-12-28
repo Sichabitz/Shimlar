@@ -185,8 +185,8 @@ def drops(times, tstatus, bag):
 
 
 for who in (0, 1):
-    rings, good = drops(8000, who, 0)
-    check(f"The One Ring is 1 in 200 shadow drops, tstatus {who}", 12 <= int(rings) <= 80 and good == "1", (rings, good))
+    rings, good = drops(16000, who, 0)
+    check(f"The One Ring is 1 in 400 shadow drops, tstatus {who}", 20 <= int(rings) <= 60 and good == "1", (rings, good))
 check("a full bag never loses it", drops(3000, 0, 1010000) == ["0", "1"])
 
 
