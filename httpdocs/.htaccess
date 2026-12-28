@@ -15,7 +15,13 @@ DirectoryIndex _index.htm index.php index.htm
 <FilesMatch "(?i)(\.(inc|save|zip|db|txt|shtml)|^ChangeLog)$">
 Require all denied
 </FilesMatch>
+# version control of 2006 and of now
+RedirectMatch 404 "/(CVS|\.git)(/|$)"
 <IfModule mod_headers.c>
+# the reasons are in docker/apache.conf; keep the two the same (tests/security.py compares them)
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src * data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'"
+# only over HTTPS: for 30 days the browser does not try this address without it
+Header always set Strict-Transport-Security "max-age=2592000" "expr=%{HTTPS} == 'on'"
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Referrer-Policy "same-origin"

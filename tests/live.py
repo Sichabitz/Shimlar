@@ -11,7 +11,7 @@ SITE = (sys.argv[1] if len(sys.argv) > 1 else "https://old.shimlar.org").rstrip(
 VERSION = sys.argv[2] if len(sys.argv) > 2 else "origin/master"
 FILES = "_index.htm help.htm lnames2.js inter8.js interc.js fdelay2.js upd8.js upd5.js upd.js phone.js phone.css s.css logon.htm cookies.js bg1.js".split()
 PAGES = "game.php gamenobg.php justchat.php".split()
-PRIVATE = [".git/config", ".git/HEAD", "../.git/config", "../incz/config.local.php", "../incz/constvars.inc", "../tests/run.py", "incz/config.local.php"]
+PRIVATE = [".git/config", ".git/HEAD", "../.git/config", "../incz/config.local.php", "../incz/constvars.inc", "../tests/run.py", "incz/config.local.php", "evil100_files/ranks2_files/CVS/Root"]
 SLOW = 1000  # ms for the server to answer, on a connection that is already open
 bad = 0
 
@@ -43,6 +43,9 @@ for p in PAGES:
 for p in PRIVATE:
     code = curl("-o", os.devnull, "-w", "%{http_code}", f"{SITE}/{p}").decode()
     say(code in ("400", "403", "404"), f"private: {p} ({code})")
+headers = curl("-I", f"{SITE}/game.php").decode("latin-1").lower()
+for h in ["content-security-policy"] + ["strict-transport-security"] * SITE.startswith("https:"):
+    say(h + ":" in headers, f"header: {h}")
 # the first request opens the connection, the others show the server
 urls = [x for _ in range(6) for x in ("-o", os.devnull, f"{SITE}/game.php")]
 times = [float(t) * 1000 for t in curl("-w", "%{time_starttransfer}\n", *urls).decode().split()]

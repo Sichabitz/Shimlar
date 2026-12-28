@@ -3,7 +3,7 @@
             if($accs==41210000){
               $query="Select loc_zone,loc_x,loc_y from Players where Id= $Id";
               $result=mysql_query($query);extract(mysql_fetch_array($result));
-              $query="Select name from Players where loc_zone=$loc_zone and loc_x-$loc_x<2 and loc_y-$loc_y<2 and (now()-ax_time)<7000000 limit 121";
+              $query="Select name from Players where loc_zone=$loc_zone and loc_x-$loc_x<2 and loc_y-$loc_y<2 and ax_time>now()-interval 7 day limit 121";
               if(($result=mysql_query($query))==TRUE && ($c2=mysql_num_rows($result))<121){
                 $chatresult="You sense the following people around: ";
                 for($c1=0;$c1<$c2;$c1++){

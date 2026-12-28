@@ -28,9 +28,7 @@ mysql_query($query);
 $query="Unlock Tables";
 mysql_query($query);
 
-$query="Select count(Id) as pon from Players where (now()-ax_time)<200";
-$result=mysql_query($query); 
-extract(mysql_fetch_array($result));
+$pon=playersOnline();
 inschat("chat1","Shimlar","has $pon players online! Welcome!",32);
 inschat("chat3","Shimlar","has $pon players online!",32);
 

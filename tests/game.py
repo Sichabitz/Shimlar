@@ -94,11 +94,11 @@ _web = None
 
 
 def forget_pace():
-    """The next fight action does not wait for the previous one"""
+    """The next fight action or chat line does not wait for the previous ones"""
     global _web
     if not _web:
         _web = subprocess.Popen(["docker", "exec", "-i", f"{PROJECT}-web-1", "sh"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    _web.stdin.write("rm -f /tmp/shimlar_fight_*; echo done\n")
+    _web.stdin.write("rm -f /tmp/shimlar_fight_* /tmp/shimlar_chat_*; echo done\n")
     _web.stdin.flush()
     _web.stdout.readline()
 

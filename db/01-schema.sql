@@ -49,7 +49,7 @@ CREATE TABLE Players (
   pstatus INT NOT NULL DEFAULT 0 COMMENT '1 = email validated',
   spare1 INT NOT NULL DEFAULT 0,
   login VARCHAR(20) NOT NULL,
-  KEY name (name), KEY login (login), KEY loc (loc_zone, loc_x, loc_y)
+  UNIQUE KEY name (name), UNIQUE KEY login (login), KEY loc (loc_zone, loc_x, loc_y)
 );
 
 CREATE TABLE Stats (

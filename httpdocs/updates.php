@@ -6,6 +6,8 @@ $updates = array(
   "28 December 2026" => array(
     "This page is new. Type <b>/updates</b> in the chat to open it.",
     "Fixed: the Rare Elements Facility mine gave nothing. It now gives a random gem of *** or ****.",
+    "The chat allows 10 lines at once, and after that one every 2 seconds.",
+    "Fixed: the number of players online was far too low just after every full hour.",
     "Fixed: with a full inventory the fight said that you got a gem, but there was no place for it.",
   ),
   "27 December 2026" => array(

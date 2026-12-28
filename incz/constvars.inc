@@ -210,6 +210,11 @@ function getName($byid){
  return $playername;
 }
 
+// Online is who did something in the last 2 minutes. Never subtract two times: as numbers, 15:00:05 minus 14:59:05 is 4100.
+function playersOnline(){
+	return (int)sqlRow("select count(*) as n from Players where ax_time>now()-interval 2 minute")["n"];
+}
+
 function getPKTag($byid){
 	$pktag="";
 	$query="select pktag from PKTag where Id = $byid";

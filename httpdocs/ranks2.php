@@ -121,7 +121,7 @@ if($toplist=="exp") {
   print "tX();";
   print "</script>";
 } else if($toplist=="mods") {
-  $query="Select name,channels from Players where (channels = 10 OR  channels = 11) and ((now()-Players.ax_time)<500) order by name asc limit 50";
+  $query="Select name,channels from Players where (channels = 10 OR  channels = 11) and Players.ax_time>now()-interval 5 minute order by name asc limit 50";
   $result=mysql_query($query);
   $a1=mysql_num_rows($result);
   for($i=0; $i<$a1; ++$i) {

@@ -24,7 +24,7 @@
                   $chatresult="Player $spammer permanently muted.";
                 }else if($tgt_channels==66) {
                   $chatresult="Player already Muted!";
-                }else if(($tgt_channels==10)||($tgt_channels==12)||($tgt_channels==20)) {
+                }else if(($channels==12||$channels==20)&&(($tgt_channels==10)||($tgt_channels==12)||($tgt_channels==20))) {
                   $query="Update Players set banned=100 where Id = $tgt_Id";
                   mysql_query($query);
                   $query="Update Players set channels=0 where name='$pname'";

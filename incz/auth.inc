@@ -7,6 +7,7 @@ define("SESSION_HOURS", 12);       // without any activity
 define("TRY_LIMIT", 10);           // wrong passwords for one character from one address...
 define("TRY_LIMIT_IP", 100);       // ...and for all characters together...
 define("TRY_MINUTES", 15);         // ...before that address has to wait this long
+define("NEW_LIMIT", 20);           // new characters from one address in 24 hours
 
 // ---- input ----
 
@@ -106,6 +107,21 @@ function sessionPlayer($id, $token) {
   }
   ep2(92);
   return 0;
+}
+
+function endSession($id, $token) {
+  sqlRun("delete from Sessions where token = ? and Id = ?", array(hash("sha256", $token), num($id)));
+}
+
+// ---- new characters ----
+
+// False when this address made enough of them for today. Other requests from the same address wait
+// until this one is finished, so many at the same moment do not slip through.
+function mayCreate($ip) {
+  $turn = sqlRow("select get_lock(?, 10) as mine", array("shimlar_new_".md5($ip)));
+  if (!$turn || !$turn["mine"]) return false;
+  $made = sqlRow("select count(*) as n from Players where last_ip = ? and act_time > now() - interval 1 day", array($ip));
+  return $made["n"] < NEW_LIMIT;
 }
 
 // ---- links sent by email ----

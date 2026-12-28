@@ -149,6 +149,7 @@ va[74]="Reserved name: login and password must be the same to reuse this name.";
 va[75]="Reserved login: belongs to a reserved name.";
 va[92]="Your session has ended. Please log in again.";
 va[93]="Too many wrong passwords. Please wait 15 minutes.";
+va[94]="Too many new characters from your address. Please try again tomorrow.";
 va[76]="You can not fight anymore at this moment!";
 va[77]="Cheetah!";
 va[78]="The clan and the player are not compatible.";
