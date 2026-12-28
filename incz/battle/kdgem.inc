@@ -96,15 +96,15 @@
 
       	case 5: // diamonds
 
-      	case 6: // Rare Elements Facility: its new gems were never made, so it works like the Diamond Caves
+      	case 6: // Rare Elements Facility: like the Diamond Caves, but only the two highest stars, and the highest twice as often
 
       		if($tstatus==0) {
 
-        		$gem_num=rand(0,2)*25+19;
+        		$gem_num=($kd_mine==6 ? min(2,rand(1,3)) : rand(0,2))*25+19;
 
         	} else {
 
-        		$gem_num=rand(1,21)+(rand(0,3)*25);
+        		$gem_num=rand(1,21)+(($kd_mine==6 ? min(3,rand(2,4)) : rand(0,3))*25);
 
         		if(rand(1,10)==5) 
 
