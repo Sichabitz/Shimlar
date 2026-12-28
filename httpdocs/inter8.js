@@ -1275,6 +1275,16 @@ getnewchat();
 
 }
 
+// the rank after the name of a moderator or archwizard. Not in the clan channel: there the type is a race or a clan's name
+function staffTag(xtype){
+  var tag="";
+  if(chatmode!=3){
+    if(xtype==10||xtype==11||xtype==17){ tag="Mod"; }
+    else if(xtype>61&&xtype<65){ tag="RP Mod"; }
+    else if(xtype==12||xtype==20){ tag="Arch"; }
+  }
+  return tag ? " <font color='dedede'><i>("+tag+")</i></font>" : "";
+}
 function upd_chat(){
 
 cb="<input name=joku1 value='chat' type=button onclick='top.chatmod(0);'";
@@ -1573,19 +1583,19 @@ break;
 
 case 10:
 
-chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='DDDD50'>"+xname+"</font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='DDDD50'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 
 break;
 
 case 11:
 
-chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='D00000'>"+xname+"</font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='D00000'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 
 break;
 
 case 12:
 
-chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'><b>"+xname+"</b></font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'><b>"+xname+"</b></font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 
 break;
 
@@ -1615,7 +1625,7 @@ break;
 
 case 17:
 
-chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'>"+xname+"</font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 
 break;
 
@@ -1627,7 +1637,7 @@ break;
 
 case 20:
 
-chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'><b>"+xname+"</b></font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'><b>"+xname+"</b></font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 
 break;
 
@@ -1708,6 +1718,24 @@ break;
 case 33:
 
 chatstuff+="<b>"+rb(xtxt)+"</b><br>";
+
+break;
+
+case 62: // rp mod
+
+chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
+
+break;
+
+case 63: // rp mod
+
+chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='DDDD50'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
+
+break;
+
+case 64: // rp mod
+
+chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='D00000'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 
 break;
 
