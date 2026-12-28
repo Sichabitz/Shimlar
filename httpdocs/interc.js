@@ -25,6 +25,16 @@ top.chat.msg.target.style.backgroundColor=0;
 top.chat.msg.target.style.color='fffffa';
 getnewchat();
 }
+// the rank after the name of a moderator or archwizard. Not in the clan channel: there the type is a race or a clan's name
+function staffTag(xtype){
+  var tag="";
+  if(chatmode!=3){
+    if(xtype==10||xtype==11||xtype==17){ tag="Mod"; }
+    else if(xtype>61&&xtype<65){ tag="RP Mod"; }
+    else if(xtype==12||xtype==20){ tag="Arch"; }
+  }
+  return tag ? " <font color='dedede'><i>("+tag+")</i></font>" : "";
+}
 function upd_chat(){
 cb="<input name=joku1 value='chat' type=button onclick='javascript:top.chatmod(0)'";
 if(chatmode==0)
@@ -161,7 +171,7 @@ showChat(top.chat.chanbut,cb);
     	if (!(isNaN(Number(xtype)))){
        xtype = Number(xtype);
      }
-     if (xtype<39 || xtype>141) {
+     if (xtype<39 || xtype>141 || (chatmode!=3 && xtype>61 && xtype<65)) {
       switch(xtype) {
         case 0:  //just speaking
           chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'>"+xname+"</font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
@@ -194,13 +204,13 @@ showChat(top.chat.chanbut,cb);
           chatstuff+="<b><i><font color='fffffa'>The Priest</font> <font color='FFD700'>"+xtxt+"</font></i></b><br>";
 	  			break;
 				case 10: // mod yellow
-          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='DDDD50'>"+xname+"</font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='DDDD50'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 	  			break;
         case 11: // mod red
-          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='D00000'>"+xname+"</font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='D00000'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 	  			break;
 				case 12: //RP-Arch
-          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'><b>"+xname+"</b></font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'><b>"+xname+"</b></font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
           break;
 				case 13: // mod warning
           chatstuff+="<font color='FF6600'>Moderator Warning: "+xtxt+"</font><br>";
@@ -215,13 +225,13 @@ showChat(top.chat.chanbut,cb);
 	  			chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='orange'><b>"+xname+"</a> says: "+xtxt+"</b></font><br>";
 	  			break;
 				case 17: // mod align
-          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'>"+xname+"</font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
 	  			break;
         case 18: // priestess
           chatstuff+="<b><i><font color='fffffa'>The Priestess</font> <font color='FFD700'>"+xtxt+"</font></i></b><br>";
 	  			break;
         case 20: //arch speak
-          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'><b>"+xname+"</b></font></a> says: <font color='fffffa'>"+xtxt+"</font><br>";
+          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'><b>"+xname+"</b></font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
           break;
         case 21: // give gold 
           chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='FEDC18'>"+xname+"</a> gives you "+pilpm(xtxt)+"</font><br>"; 
@@ -263,6 +273,15 @@ showChat(top.chat.chanbut,cb);
         case 33: //jester-text
           chatstuff+="<b>"+rb(xtxt)+"</b><br>";
 	  			break;
+        case 62: // rp mod
+          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='00AAEE'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
+          break;
+        case 63: // rp mod
+          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='DDDD50'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
+          break;
+        case 64: // rp mod
+          chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='D00000'>"+xname+"</font></a>"+staffTag(xtype)+" says: <font color='fffffa'>"+xtxt+"</font><br>";
+          break;
         default:
           chatstuff+="<a href='javascript:top.tell(\""+xname+"\")'><font color='0099DD'>"+xname+"</font></a> <b>("+xtype+")</b> <font color='fffffa'>"+xtxt+"</font><br>";
           break;

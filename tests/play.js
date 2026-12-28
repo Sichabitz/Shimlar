@@ -120,6 +120,25 @@ class Player {
   shot(name) { fs.mkdirSync(OUT, { recursive: true }); return this.page.screenshot({ path: path.join(OUT, `${this.tag}-${name}.png`), fullPage: true }); }
 }
 
+// what the chat shows for each rank the server can store with a line (incz/send/nocmd.inc)
+async function ranks(p, what) {
+  const lines = [[0, ""], [3, ""], [4, ""], [10, " (Mod)"], [11, " (Mod)"], [17, " (Mod)"], [62, " (RP Mod)"], [63, " (RP Mod)"], [64, " (RP Mod)"], [12, " (Arch)"], [20, " (Arch)"]];
+  const seen = await p.page.evaluate(types => {
+    const was = top.chatmode, out = [];
+    for (const mode of [0, 1, 2, 3]) for (const type of mode == 3 ? ["20"] : types) { // 3: somebody in a clan that is called 20
+      top.chatmode = mode;
+      const [names, texts, kinds] = [["chatnames", "chatgeneral", "chattype"], ["rolenames", "chatrole", "roletype"], ["salenames", "chatsale", "saletype"], ["clannames", "chatclan", "clantype"]][mode];
+      top[names][0] = "Rank" + mode + type; top[texts][0] = "hi"; top[kinds][0] = type;
+      top[["chatsize", "rolesize", "salesize", "clansize"][mode]] = 1;
+      top.upd_chat();
+      out.push(top.chat.chatstr.innerText.split("\n").find(l => l.startsWith("Rank" + mode + type + " ")));
+    }
+    top.chatmode = was; top.upd_chat(); return out;
+  }, lines.map(l => l[0]));
+  const want = [0, 1, 2].flatMap(mode => lines.map(([type, tag]) => `Rank${mode}${type}${tag} says: hi`)).concat("Rank320 says: hi");
+  check(what + ": moderators and archwizards have their rank after their name", seen.join() == want.join(), seen.filter((l, i) => l != want[i]));
+}
+
 const LOGIN = [["name", "chat", "[name=l]"], ["password", "chat", "[name=p]"], ["enter", "chat", "#btn_enter"]];
 const GAME = [["north", "toiminta", "[name=mN]"], ["south", "toiminta", "[name=mS]"], ["west", "toiminta", "[name=mW]"], ["east", "toiminta", "[name=mE]"],
   ["refresh", "toiminta", "input[value=Refresh]"], ["enemy", "toiminta", "select[name=k]"], ["new fight", "toiminta", "#nefb input"],
@@ -454,6 +473,7 @@ async function play(browser) {
         showChat(box, all); box.scrollTop = 200; const was = box.scrollHeight - box.scrollTop;
         showChat(box, line("new") + all); return [was, box.scrollHeight - box.scrollTop, box.scrollTop];
       });
+      await ranks(p, "chat");
       check("chat: who reads older lines stays there", at[2] > 200 && Math.abs(at[0] - at[1]) < 2, at);
       check("chat: no popups", !p.dialogs.length && !other.dialogs.length, p.dialogs.concat(other.dialogs));
     })(),
@@ -463,6 +483,7 @@ async function play(browser) {
       check("just chat: buttons", await p.frame("chat").locator("#chanbut input").count() >= 4);
       await p.frame("chat").fill("[name=target]", "hello from just chat"); await p.press("chat", "#btn_chat");
       check("just chat: a message", await p.frame("chat").locator('#chatstr:has-text("hello from just chat")').waitFor().then(() => true, () => false));
+      await ranks(p, "just chat");
       await logout(p, "chat", "justchat.php");
     })(),
   ].map(t => t.catch(e => check("play", false, e.message.slice(0, 300)))));
