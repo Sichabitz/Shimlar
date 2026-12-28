@@ -24,7 +24,9 @@ function phoneCss() {
 		// Settings: the choice that counts is filled
 		" .choice { max-width:420px; } .choice INPUT { width:84px; } .choice INPUT.on { background:#DDDD00; color:#000000; border-color:#DDDD00; font-weight:bold; }"+
 		// Dark Mode, see darkMode in inter8.js. Some browsers open a list on white unless its lines have a colour too.
-		" .dark { color-scheme:dark; } .dark BODY { background:#000000; } .dark SELECT, .dark OPTION { background-color:#000000; color:#EEEEEE; } .dark SELECT { border:1px solid #CCCCCC; }</style>"+
+		" .dark { color-scheme:dark; } .dark BODY { background:#000000; } .dark SELECT, .dark OPTION { background-color:#000000; color:#EEEEEE; } .dark SELECT { border:1px solid #CCCCCC; }"+
+		// the black box of the chat does not show on black: a line where it ends
+		(MOBILE ? "" : " .dark TD.chat { border-bottom:1px solid #999999; }")+"</style>"+
 		(MOBILE ? "<link href='/phone.css?5' rel='stylesheet' type='text/css'>" : "");
 }
 function isPhone() {
