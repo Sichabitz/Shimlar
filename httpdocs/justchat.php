@@ -4,7 +4,7 @@
 <META HTTP-EQUIV="cache-control" CONTENT="no-cache">
 <META HTTP-EQUIV="Expires" CONTENT="-1">
   <TITLE>Shimlar (chat only)</TITLE>
-<script src="phone.js?5"></script>
+<script src="phone.js?6"></script>
 <script src="chat.js?1"></script>
 <script language="Javascript">
 if (top != self) {
@@ -96,7 +96,7 @@ var login="", pword="", fsize=12;
 	var showMac = false;
 	var version=29;
 	var gUrl="";
-	var urls="<table class='links'><tr><td><center><a href='faq.htm' target='_blank'>FAQ</a></td><td><center><a href='manual.htm' target='_blank'>Manual</a></td><td><center><a href='map.htm' target='_blank'>Outworld Map</a></td><td><center><a href='rules.htm' target='_blank'>Chat Rules</a></td><td><center><a href='tops.htm' target='_blank'>Top Lists</a></td><td><center><a href='topmod.htm' target='_blank'>Mods</a></td></tr><tr><td><center>&nbsp;</td><td><center><a href='javascript:top.refdel(6)'>Average chat</a></td><td><center><a href='javascript:top.refdel(9)'>Slow chat</a></td><td><center><a href='javascript:top.refdel(3)'>Fast chat</a></td><td><center><i><a href='related.htm' target='_blank'>Related sites</a></i></td>";
+	var urls="<table class='links'><tr><td><center><a href='faq.htm' target='_blank'>FAQ</a></td><td><center><a href='manual.htm' target='_blank'>Manual</a></td><td><center><a href='map.htm' target='_blank'>Outworld Map</a></td><td><center><a href='rules.htm' target='_blank'>Chat Rules</a></td><td><center><a href='tops.htm' target='_blank'>Top Lists</a></td><td><center><a href='topmod.htm' target='_blank'>Mods</a></td></tr><tr><td><center><a href='updates.php' target='_blank'>Updates</a></td><td><center><a href='javascript:top.refdel(6)'>Average chat</a></td><td><center><a href='javascript:top.refdel(9)'>Slow chat</a></td><td><center><a href='javascript:top.refdel(3)'>Fast chat</a></td><td><center><i><a href='related.htm' target='_blank'>Related sites</a></i></td>";
 	var deletedCode = "<script language='javascript'>function keyWhat(e){ if(event.keyCode == 17){ alert('Not allowed.'); event.returnValue=false; } }; document.onkeydown=keyWhat;<\/script>";
 	function c() {
 			return "<html><head><LINK href='/" + csInt() + ".css' rel='stylesheet' type='text/css'>"+phoneCss()+"</head><body>" +

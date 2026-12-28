@@ -78,7 +78,6 @@ TD.chat A { padding: 3px 0; }
 .links, .links TBODY { display: block; }
 .links TR { display: flex; flex-wrap: wrap; justify-content: space-evenly; }
 .links TD { flex: 1 1 30%; padding: 0; text-align: center; }
-.links TR + TR TD:first-child { display: none; }
 
 /* the login page: one form at a time */
 .stack, .stack > TBODY, .stack > TBODY > TR, .stack > TBODY > TR > TD { display: block; width: auto; }

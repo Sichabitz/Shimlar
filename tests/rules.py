@@ -210,6 +210,14 @@ lists = [re.search(r"acc_list=new Array\((.*?)\);", open(os.path.join(HERE, ".."
          for f in ("lnames2.js", "lnamesc.js", "statcalc.htm")]
 check("the same accessory names everywhere", len(set(lists)) == 1 and lists[0].split(",")[24:] == ['"Huggle"', '"The One Ring"'], lists)
 
+# what is new in the game
+t = raw("scx.php", l=A, p=AT, k=0, target="/updates")
+check("/updates gives the link", "<a href='/updates.php' target='_blank'>" in t[t.rindex("xA("):], t[-200:])
+page = curl(BASE + "updates.php")
+days = [datetime.datetime.strptime(d, "%d %B %Y") for d in re.findall(r"<h3>(.*?)</h3>", page)]
+check("updates.php: the newest day first, and something for each", days and days == sorted(set(days), reverse=True)
+      and all("<li>" in d for d in page.split("<h3>")[1:]) and page.rstrip().endswith("</html>"), page[-300:])
+
 reset_players()
 sql(f"delete from Messages; delete from Market; delete from Modactions; update Stats set turns=1080,fame=0,clan=0 where Id in {PAIR}")
 wrong = errors(begin)
