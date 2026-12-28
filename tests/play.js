@@ -215,6 +215,7 @@ async function play(browser) {
       check(`small: ${what} in one row`, at.every(y => y && Math.abs(y - at[0]) < 8), at);
     };
     await row("the menu", "invent", "a:text-is('Items')", "a:text-is('Commands')");
+    check("small: a link to the updates", await p.frame("chat").locator("a:text-is('Updates')").isVisible());
     await row("New Fight", "toiminta", "select[name=k]", "#nefb input");
     await row("Log out and the name", "invent", ".out", ".who");
     const signs = async () => JSON.stringify(await p.layout(GAME.slice(0, 4))), before = await signs();
@@ -484,6 +485,7 @@ async function play(browser) {
       await p.frame("chat").fill("[name=target]", "hello from just chat"); await p.press("chat", "#btn_chat");
       check("just chat: a message", await p.frame("chat").locator('#chatstr:has-text("hello from just chat")').waitFor().then(() => true, () => false));
       await ranks(p, "just chat");
+      check("just chat: a link to the updates", await p.frame("chat").locator("a:text-is('Updates')").isVisible());
       await logout(p, "chat", "justchat.php");
     })(),
   ].map(t => t.catch(e => check("play", false, e.message.slice(0, 300)))));

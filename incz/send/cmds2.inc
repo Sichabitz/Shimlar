@@ -91,6 +91,9 @@
     case "help": //gives a link for manual
               $chatresult="<a href='/manual.htm' target='_blank'>click here for Shimlar Manual</a> -- <a href='/faq.htm' target='_blank'>click here for the FAQ</a>";
     break;
+    case "updates": //gives a link for what is new
+              $chatresult="<a href='/updates.php' target='_blank'>Click here for the latest updates</a>.";
+    break;
     case "newrp ": //sends rp guideline address to a player(modaction)
     require_once "newrp.inc";
     break;
