@@ -2481,8 +2481,6 @@ tts.k.options[0].text="-=Nobody Here=-";
 
 tts.k.options[0].value="0";
 
-tts.k.options[0].style.color="000000";
-
 }
 
 }else{
@@ -2494,8 +2492,6 @@ for(i=0;i<mnum;++i){
 tts.k.options[i].text=mlist[i];
 
 tts.k.options[i].value=i;
-
-tts.k.options[i].style.color="000000";
 
 }
 
