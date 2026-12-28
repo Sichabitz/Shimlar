@@ -26,7 +26,9 @@ $cinput=substr($target,0,200);
         } else {
           $cinput=chatText($cinput);
           $a1=sp_check($cinput);
-          if($a1==1 && $channels !=66){
+          if($a1==1 && $channels !=66 && tooFast($Id)){
+            $chatresult="Not so fast! Please wait a few seconds.";
+          }else if($a1==1 && $channels !=66){
             if($cinput[0]!='/'){
               require_once "send/nocmd.inc";  //plain chat line, no commands
             }else{
@@ -56,6 +58,27 @@ $cinput=substr($target,0,200);
   }else {
     ep2(2);
   }
+}
+// True for who sends many lines or commands: 10 at once are fine, after that one every 2 seconds.
+function tooFast($id){
+  $fp=paceFile("chat",$id);
+  if(!$fp){
+    // cannot remember it: then every line takes the 2 seconds
+    sleep(2);
+    return false;
+  }
+  $now=microtime(true);
+  // when everything sent so far is paid for, at 2 seconds a line
+  $paid=max($now,(float)stream_get_contents($fp));
+  if($paid>$now+20) $paid=$now; // the clock was changed
+  $ok=$paid<=$now+18;
+  if($ok){
+    rewind($fp);
+    ftruncate($fp,0);
+    fwrite($fp,sprintf("%.3F",$paid+2));
+  }
+  fclose($fp);
+  return !$ok;
 }
 function sp_check($jono) {
   $a1=1;

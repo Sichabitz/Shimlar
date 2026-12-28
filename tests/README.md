@@ -4,6 +4,7 @@
     python3 tests/run.py speed      # only some of it: speed play rules security
     python3 tests/run.py --update   # the results become the new baseline
     python3 tests/run.py --keep     # leaves the test game on http://localhost:8099/game.php
+    python3 tests/run.py --elsewhere  # does not compare times and positions: for another computer than that of the baseline
     python3 tests/live.py           # the live site, after a deploy
 
 You need Docker, Python 3.8, Node, curl, and Playwright (`npm install -g playwright && npx playwright install chromium`).
@@ -21,6 +22,8 @@ log in and changes nothing.
 | `rules.py` | Trades, the shop, wearing and storing items, duels, turns, clan bonuses, gem and ring drops | an item is doubled, or a rule of the game does not hold |
 | `security.py` | Forged requests, injection, scripts in chat, password links, guessing, the pace of the fights, the scheduled tasks, errors in the log | anything gets through |
 | `live.py` | Is the live site the version in git, are private files private, how fast is it | any of these |
+
+GitHub runs all of it with `--elsewhere` for every pull request and every change of master (`.github/workflows/tests.yml`).
 
 ## The baseline
 `baseline.json` has the results of a version that was good. Worse than this counts as a failure:

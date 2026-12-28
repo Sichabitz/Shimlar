@@ -15,6 +15,12 @@ def status(path):
     return curl("-o", "/dev/null", "-w", "%{http_code}", "--path-as-is", BASE + path)
 
 
+def chat(player, token, text):
+    """one line, without the wait for who sends many"""
+    forget_pace()
+    return raw("scx.php", l=player, p=token, k=0, target=text)
+
+
 def value(column, table, player):
     return sql(f"select {column} from {table} where Id={player}")
 
@@ -99,7 +105,7 @@ def broken(answer):
 
 for channel in (0, 8, 20):  # player, moderator, archwizard
     sql(f"update Players set channels={channel} where Id={Z}")
-    said = [(x, raw("scx.php", l=Z, p=T, k=0, target=x)) for x in TEXTS]
+    said = [(x, chat(Z, T, x)) for x in TEXTS]
     with Pool(4) as pool:
         wrong = list(pool.map(lambda s: broken(s[1]) or "<img" in s[1] or s[1].count("</script>") > 2, said))
     check(f"chat as {channel}: answers", not any(wrong), [s[0] for s, w in zip(said, wrong) if w])
@@ -117,7 +123,7 @@ sql(f"update Players set name='Zappa' where Id={Z}")
 def rank(text, start, own=20):
     """what Victor is after the command, and the answer"""
     sql(f"update Players set channels={own} where Id={Z}; update Players set channels={start} where Id={O}; delete from Modactions; delete from Messages")
-    t = raw("scx.php", l=Z, p=T, k=0, target=text)
+    t = chat(Z, T, text)
     return int(value("channels", "Players", O)), t[t.rindex("xA("):], int(sql("select count(*) from Modactions where mfrom='Zappa' and mtarget='Victor'"))
 
 
@@ -140,6 +146,7 @@ check("/promote: the player is told", "made you a chat moderator" in t, t[-400:]
 sql(f"update Players set channels=0 where Id in ({Z},{O}); delete from Modactions; delete from Messages")
 
 # the same gold given eight times at once
+forget_pace()
 sql(f"update Stats set clan=201,banked=1000 where Id={Z}; update Kingdoms set kd_gold=0")
 with Pool(8) as pool:
     list(pool.map(lambda _: raw("scx.php", l=Z, p=T, k=0, target="/clandonate 1000"), range(8)))
@@ -164,7 +171,7 @@ def trader(n):
         a, x, y = [("b2", 0, 0), ("x", 7, names[(n + k) % 4]), ("w", 50, 0), ("rf", 0, 0), ("b", 20, 0), ("w2", 0, 0), ("x", 3, names[(n + 1) % 4])][k % 7]
         busy += "too busy" in raw("main2.php", l=i, p=t, a=a, k=x, m=y, n=0)
         if n % 4 == 0:
-            raw("scx.php", l=i, p=t, k=0, target="/clandonate 5")
+            chat(i, t, "/clandonate 5")
     return k - n, busy
 
 
@@ -285,6 +292,198 @@ for _ in range(5):
     most = max(most, sql("select count(*) from Zones where zhunt>0"))
 check("eight at once start one hunt", most == "1", most)
 
+# new characters: a name and a login belong to one, however many ask for it at the same moment
+def create(name, login_name, password=PASSWORD):
+    return raw("create.php", newlogin=login_name, newpw=password, newpw2=password, newpl=name, maili="a@example.com", icanread="1", statusType="0")
+
+
+# the characters made so far do not count for the limit per address
+forget_new = lambda: sql("update Players set act_time=now()-interval 2 day; delete from LoginFail")
+total = lambda where="1": int(sql(f"select count(*) from Players where {where}"))
+forget_new()
+with Pool(12) as pool:
+    said = list(pool.map(lambda i: create("Twice", "Twicelogin"), range(12)))
+check("a name is given once", total("name='Twice'") == 1 and sum('crp("' in t for t in said) == 1, total("name='Twice'"))
+with Pool(12) as pool:
+    list(pool.map(lambda n: create("Same" + n, "Samelogin"), "abcdefghijkl"))
+check("a login name is given once", total("login='Samelogin'") == 1, total("login='Samelogin'"))
+check("every character has its stats and inventory", sql("select count(*) from Players P left join Stats S on S.Id=P.Id left join Inventory I on I.Id=P.Id where S.Id is null or I.Id is null") == "0"
+      and sql("select count(*) from Stats where Id=0") == "0")
+forget_new()
+had = total()
+with Pool(12) as pool:
+    said = list(pool.map(lambda i: create("Many" + chr(97 + i), f"Manylogin{i}"), range(26)))
+check("20 new characters a day for one address", total() - had == 20 and sum("eX(94)" in t for t in said) == 6, total() - had)
+forget_new()
+check("and more the next day", 'crp("' in create("Nextday", "Nextdaylogin"))
+
+# a reserved name is for who knows its password, which cannot be guessed
+def reserve(name, password):
+    hashed = php(f'print hashPassword("{password}");')
+    sql(f"insert into Reservation values ('{name}','{hashed}','{name}login',10)")
+
+
+
+reserve("Keeper", "right-one")
+check("a reserved name: not with a wrong password", "eX(74)" in create("Keeper", "Keeperlogin", "wrong-one") and total("name='Keeper'") == 0)
+check("a reserved name: not with another login", "eX(74)" in create("Keeper", "Otherlogin", "right-one") and total("name='Keeper'") == 0)
+create("Keeper", "Keeperlogin", "right-one")
+check("a reserved name: with the right one, and its rank", sql("select channels from Players where name='Keeper'") == "10")
+forget_new()
+reserve("Locked", "right-one")
+with Pool(8) as pool:
+    said = list(pool.map(lambda i: create("Locked", "Lockedlogin", f"wrong-one-{i}"), range(16)))
+check("guessing for a reserved name stops after 10", sum("eX(74)" in t for t in said) <= 10 and any("eX(93)" in t for t in said), sum("eX(74)" in t for t in said))
+create("Locked", "Lockedlogin", "right-one")
+check("and then the right one does not help either", total("name='Locked'") == 0)
+forget_new()
+reserve("Mine", "right-one")
+with Pool(8) as pool:  # the right password for one's own name, but no character made: the second one differs
+    said = [raw("create.php", newlogin="Minelogin", newpw="right-one", newpw2="other-one", newpl="Mine", maili="a@example.com") if i % 5 == 4
+            else create("Locked", "Lockedlogin", f"wrong-one-{i}") for i in range(20)]
+check("knowing one reserved password does not allow more guesses", sum("eX(74)" in t for t in said) <= 10, sum("eX(74)" in t for t in said))
+forget_new()
+# from four addresses, as one address waits for itself
+r = inside("web", "sh", "-c", f"""for n in a b c d e f; do for i in 1 2 3 4; do
+  curl -s --interface 127.0.0.$i -d "newlogin=Race${{n}}login&newpw={PASSWORD}&newpw2={PASSWORD}&newpl=Race$n$n$i&maili=a@example.com" http://127.0.0.1/create.php & done; wait; done""".replace("$n$n$i", "$n$(echo $i | tr 1234 wxyz)"))
+answers = re.findall(r'crp\("|eX\(\d+\)', r.stdout)
+check("the same login from four addresses at once: one gets it, the others hear why", sorted(answers) == ['crp("'] * 6 + ["eX(73)"] * 18, answers)
+forget_new()
+# when it does not work, the reason is not that somebody was first
+mine = sql("select last_ip from Players where name='Twice'")
+sql(f"do get_lock(concat('shimlar_new_',md5('{mine}')),1)")
+t = create("Waiting", "Waitinglogin")
+sql(f"do release_lock(concat('shimlar_new_',md5('{mine}')))")
+check("sign up while the address is busy: try again", "eX(95)" in t and "eX(94)" not in t and total("name='Waiting'") == 0, t[-200:])
+sql("alter table Players add column extra int")
+t = create("Broken", "Brokenlogin")
+sql("alter table Players drop column extra")
+check("sign up when the database refuses: try again", "eX(95)" in t and "eX(73)" not in t, t[-200:])
+r = inside("web", "sh", "-c", "cd /tmp && php -d error_log= -d log_errors=1 -d display_errors=0 -r 'include \"/var/www/shimlar/incz/scripts.inc\"; scriptFiles(\"game\");'")
+check("a script that is missing is in the error log", "inter8" in r.stderr + r.stdout, r.stderr[:200])
+forget_new()
+
+# an older database gets the same protection, but nobody loses a character for it
+keys = "select index_name from information_schema.statistics where table_schema=database() and table_name='Players' and non_unique=0 and index_name<>'PRIMARY'"
+for key in sql(keys).split():
+    sql(f"alter table Players drop key `{key}`")
+sql("update Players set name='Twice' where name='Nextday'")
+ranks = lambda: sql("select group_concat(distinct index_name order by index_name) from information_schema.statistics where table_schema=database() and table_name='Stats' and index_name like 'rank%'")
+check("a new database has the indexes of the top lists", ranks() == "rank_align,rank_gold,rank_lvl", ranks())
+for key in ranks().split(",") if ranks() != "NULL" else []:
+    sql(f"alter table Stats drop key {key}")
+upgrade = lambda: inside("web", "php", "/var/www/shimlar/incz/upgrade.php", "apply")
+unique = lambda: sql(keys.replace("index_name", "group_concat(column_name order by column_name)", 1))
+r = inside("web", "php", "/var/www/shimlar/incz/upgrade.php")
+check("upgrade.php without apply: tells about double names, changes nothing", "Twice" in r.stdout and unique() == "NULL", r.stdout)
+r = upgrade()
+check("upgrade.php: tells about double names and changes none", r.returncode == 0 and "Twice" in r.stdout and total("name='Twice'") == 2, r.stdout)
+check("upgrade.php: does not call that up to date", "Up to date." not in r.stdout, r.stdout)
+check("upgrade.php: the login is unique already", unique() == "login", unique())
+create("Twice", "Thirdlogin")
+check("a double name is not given a third time", total("name='Twice'") == 2, total("name='Twice'"))
+sql("update Players set name='Nextday' where login='Nextdaylogin'")
+r = [upgrade(), upgrade()]
+check("upgrade.php: the indexes of the top lists", ranks() == "rank_align,rank_gold,rank_lvl", ranks())
+check("upgrade.php: makes names unique, once", unique() == "login,name" and all(x.returncode == 0 and "Up to date." in x.stdout for x in r), (unique(), r[0].stdout, r[1].stderr))
+sql("delete from Reservation")
+
+# a moderator is not above an archwizard
+php(f'setPassword({Z},"{PASSWORD}");setPassword({O},"{PASSWORD}");')  # the tests of the passwords changed them
+Z, T = login("Zappa")
+O, OT = login("Victor")
+forget_pace()
+check("/perma by a moderator does not ban an archwizard", [rank("/perma Victor", 20, own)[0] for own in (10, 11)] == [20, 20] and value("banned", "Players", O) == "0", value("banned", "Players", O))
+check("and the moderator stays one", value("channels", "Players", Z) == "11")
+check("/perma by a moderator does not ban a moderator", rank("/perma Victor", 10, 10)[0] == 10 and value("banned", "Players", O) == "0")
+check("/perma by a moderator still mutes a player", rank("/perma Victor", 0, 10)[0] == 66)
+sql(f"update Players set banned=0,channels=0,mhd=0,jhd=0,loc_zone=0 where Id in ({Z},{O}); delete from Messages; delete from Modactions")
+
+# many messages at once
+for what, line, count in (("chat lines", "hello", "select count(*) from chat1"), ("private messages", "/m Victor: hello", f"select count(*) from Messages where pto={O}")):
+    forget_pace()
+    sql("delete from chat1; delete from Messages")
+    with Pool(8) as pool:
+        said = list(pool.map(lambda i: raw("scx.php", l=Z, p=T, k=0, target=f"{line} {i}"), range(60)))
+    check(f"60 {what} at once: about 10 get through", 8 <= int(sql(count)) <= 13, sql(count))
+    check(f"60 {what} at once: the others are told", sum("Not so fast" in t for t in said) >= 45)
+check("somebody else can talk meanwhile", "Not so fast" not in raw("scx.php", l=O, p=OT, k=0, target="me too"))
+time.sleep(2.2)
+check("and the same player a moment later", "Not so fast" not in raw("scx.php", l=Z, p=T, k=0, target="again"))
+# no place to remember what somebody sent: slower for everybody, and not without any limit
+forget_pace()
+blocked = php(f'print sys_get_temp_dir()."/shimlar_chat_".md5(getcwd())."_{Z}";')
+inside("web", "mkdir", blocked)
+start = time.time()
+t = raw("scx.php", l=Z, p=T, k=0, target="slowly")
+check("chat without the file of the limit: it waits, and works", time.time() - start > 1.8 and "Not so fast" not in t, time.time() - start)
+inside("web", "rmdir", blocked)
+# /tmp is for everybody on the server: a link there must not make the game write in another file
+for kind in ("chat", "fight"):
+    forget_pace()
+    inside("web", "sh", "-c", f"echo precious > /tmp/precious; chmod 666 /tmp/precious; ln -s /tmp/precious {blocked.replace('_chat_', f'_{kind}_')}")
+    raw("scx.php", l=Z, p=T, k=0, target="linked") if kind == "chat" else raw("main2.php", l=Z, p=T, a="m", k=1, m=0, n=0)
+    if kind == "fight":
+        php(f'include "batx4.inc"; fightTurn({Z});')
+    kept = inside("web", "cat", "/tmp/precious").stdout
+    check(f"a link in the place of the {kind} file: nothing is written through it", kept == "precious\n", kept)
+    inside("web", "rm", "-f", "/tmp/precious")
+forget_pace()
+sql("delete from chat1; delete from Messages")
+
+# log out: the session is over on the server too
+Z2, T2 = login("Zappa")
+status_of = lambda t: ended(raw("cx.php", l=Z, p=t))
+try:
+    raw("logout.php", l=O, p=T2)
+    check("nobody ends the session of somebody else", not status_of(T2))
+    raw("logout.php", l=Z, p=T2)
+except OSError as e:
+    check("logout.php", False, e)
+check("after Log out the token is worthless", status_of(T2))
+check("another login of the same player goes on", not status_of(T))
+
+# who is online, just after the hour
+online = lambda ax: php(f"""mysql_query("set timestamp=unix_timestamp('2026-12-28 15:00:05')");
+  mysql_query("start transaction"); mysql_query("update Players set ax_time='2026-01-01'");
+  mysql_query("update Players set ax_time='{ax}' where Id={Z}"); print playersOnline(); mysql_query("rollback");""")
+check("online: who did something a minute ago, across the hour", online("2026-12-28 14:59:05") == "1", online("2026-12-28 14:59:05"))
+check("online: not who did something 3 minutes ago", online("2026-12-28 14:57:05") == "0")
+r = inside("web", "sh", "-c", r"grep -rniE 'now\(\) *- *[a-z.]*ax_time' /var/www/shimlar")
+check("no other list of online players subtracts times as numbers", not r.stdout, r.stdout)
+
+# what the web server says and hides
+root = os.path.dirname(HERE)
+policy = lambda f: re.findall(r'Content-Security-Policy "(.*)"', open(os.path.join(root, f), encoding="latin-1").read())
+check("the same script policy with and without Docker", policy("docker/apache.conf") and policy("docker/apache.conf") == policy("httpdocs/.htaccess"), policy("httpdocs/.htaccess"))
+check("HTTPS is not demanded where there is none", "strict-transport" not in curl("-I", BASE + "index.htm").lower())
+inside("web", "sh", "-c", "cd /var/www/shimlar/httpdocs && mkdir -p CVS .git && echo x > CVS/Root && echo x > .git/config")
+for u in ("evil100_files/ranks2_files/CVS/Root", "CVS/Root", "CVS/", ".git/config"):
+    check("blocked: " + u, status(u) == "404", status(u))
+# what a browser keeps: a script for a year, as its address changes with what is in it
+head = lambda path, *more: curl("-D", "-", "-o", "/dev/null", *more, BASE + path).lower()
+SCRIPTS = {"game.php": "bg1 lnames2 cookies inter8 fdelay2", "gamenobg.php": "bg0 lnames2 cookies inter8 fdelay2", "justchat.php": "bg0 lnamesc interc cookies"}
+for page, names in SCRIPTS.items():
+    pages = [curl(BASE + page) for _ in range(60)]  # until 2026 one in 13 was different
+    check(f"{page} is always the same", len(set(pages)) == 1, len(set(pages)))
+    link = re.search(r'src="(script\.php\?[^"]+)"', pages[0])
+    link = link[1].replace("&amp;", "&") if link else "script.php"
+    files = [open(os.path.join(root, "httpdocs", n + ".js"), encoding="latin-1", newline="").read() for n in names.split()]
+    text = curl(BASE + link)
+    at = [text.find(f) for f in files]
+    check(f"{page}: its scripts are all there, in order", -1 not in at and at == sorted(at), at)
+    h = head(link, "--compressed")
+    check(f"{page}: kept for a year, and compressed", "max-age=31536000" in h and "immutable" in h and "content-encoding: gzip" in h and "javascript" in h, h)
+    h = head(link[:-1] + ("0" if link[-1] != "0" else "1"))
+    check(f"{page}: another version is not kept", " 200 " in h and "no-cache" in h and "max-age=31536000" not in h, h)
+for u in ("script.php", "script.php?g=../../incz/auth.inc", "script.php?g[]=game", "script.php?g=auth"):
+    check("no script: " + u, status(u) == "404" and "function" not in curl("-g", BASE + u), status(u))
+for u, age in (("phone.js?7", "max-age=31536000, immutable"), ("phone.css?5", "max-age=31536000, immutable"), ("12.css", "max-age=3600"), ("loginPage.js", "max-age=3600"), ("Shimlar1.jpg", "max-age=604800"), ("picz/snow.jpg", "max-age=604800")):
+    check(f"kept: {u}", age in head(u), head(u))
+check("pages are not kept", "max-age" not in head("game.php") + head("index.htm"))
+
+check("nothing else is blocked", status("evil100_files/ranks2.htm") == "200")
+
 # the scheduled tasks
 for job in ("questgen", "huntgen", "mutegen", "clanfix", "db_stats"):
     r = inside("web", "sh", "-c", f"cd /var/www/shimlar/incz && php {job}.php")
@@ -301,6 +500,6 @@ early = "".join(hour() for _ in range(11))
 check("the creature stays 11 hours", "has left" not in early and sql("select max(zhunt) from Zones") == "12", early)
 check("and leaves after 12", "has left" in hour() and value("status", "Stats", Z) == "0"
       and sql("select count(*) from chat1 where msgtxt like 'reports:%has left%'") == "1")
-found = errors(begin)
+found = [e for e in errors(begin) if "Column count doesn't match" not in e]  # that one was made above, on purpose
 check("no SQL or PHP errors in the log", not found, found)
 check.end("security")

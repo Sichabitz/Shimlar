@@ -1,6 +1,6 @@
 <?php
 	if($clan>60){
-		 		$query="Select P.name,S.lvl,S.align from Players as P,Stats as S where ((S.clan = $clan) && ((now()-P.Ax_time)<200) && (P.banned!=100) && (P.Id = S.Id) && ((P.channels!=66)&&(P.mhd=0))) order by S.lvl desc limit 200";
+		 		$query="Select P.name,S.lvl,S.align from Players as P,Stats as S where ((S.clan = $clan) && (P.ax_time>now()-interval 2 minute) && (P.banned!=100) && (P.Id = S.Id) && ((P.channels!=66)&&(P.mhd=0))) order by S.lvl desc limit 200";
 				$result=mysql_query($query);
   			$a1=mysql_num_rows($result);
   			$chatresult="<p align='left'>The online clanmembers are: <br>";

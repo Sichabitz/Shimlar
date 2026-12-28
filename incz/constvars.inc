@@ -210,6 +210,22 @@ function getName($byid){
  return $playername;
 }
 
+// The file with when a player may do something again, open and locked. False when that does not work, also when
+// there is a link in its place: the folder is for everybody on the server, and the game must not write elsewhere.
+function paceFile($kind,$id){
+	$name=sys_get_temp_dir()."/shimlar_".$kind."_".md5(__DIR__)."_".(int)$id;
+	$fp=is_link($name) ? false : @fopen($name,"c+");
+	if($fp && flock($fp,LOCK_EX)) return $fp;
+	if($fp) fclose($fp);
+	error_log("The game cannot use its file $name");
+	return false;
+}
+
+// Online is who did something in the last 2 minutes. Never subtract two times: as numbers, 15:00:05 minus 14:59:05 is 4100.
+function playersOnline(){
+	return (int)sqlRow("select count(*) as n from Players where ax_time>now()-interval 2 minute")["n"];
+}
+
 function getPKTag($byid){
 	$pktag="";
 	$query="select pktag from PKTag where Id = $byid";

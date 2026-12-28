@@ -118,9 +118,7 @@ for($lx=0;$lx<6;$lx++){
 
 // displays the number of currently online players in general and sales chat
 function onlinePlayers() {
-    $query="Select count(Id) as pon from Players where (now()-ax_time)<200";
-    $result=mysql_query($query);
-    extract(mysql_fetch_array($result));
+    $pon=playersOnline();
     inschat("chat1","Shimlar","has $pon players online!",32);
     inschat("chat3","Shimlar","has $pon players online!",32);
   }

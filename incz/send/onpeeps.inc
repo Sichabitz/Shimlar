@@ -32,7 +32,7 @@
             	if (!($skip)) {			
 			$query = "update Stats set pk_time=now() where Id = $Id";
                         mysql_query($query);
-                        $query="Select P.name,S.lvl,S.exp,S.gold,P.last_ip from Players as P,Stats as S where (((now()-P.Ax_time)<200) && (P.channels not in (12,20)) && (P.banned!=100) && (P.Id = S.Id) && ((P.channels!=66)&&(P.mhd=0))) order by $orderby desc limit 200";
+                        $query="Select P.name,S.lvl,S.exp,S.gold,P.last_ip from Players as P,Stats as S where ((P.ax_time>now()-interval 2 minute) && (P.channels not in (12,20)) && (P.banned!=100) && (P.Id = S.Id) && ((P.channels!=66)&&(P.mhd=0))) order by $orderby desc limit 200";
 			$result=mysql_query($query);
   			$a1=mysql_num_rows($result);
   			$chatresult="<p align='left'>The $a1 people online (excluded permamuted) on $ts sorted on $tgt are: <br>";

@@ -71,12 +71,13 @@ function phoneFit() {
 }
 if (window.parent==window) setInterval(phoneFit,200);
 
-// Log out: forget the login, and go to the welcome page. The server keeps no login: every request of the
-// page brings it, so without the page and its cookies nobody can play on.
+// Log out: end the session on the server, forget the login, and go to the welcome page.
 function logOut() {
 	// nothing that still runs or arrives may disturb it
 	for (var i=setTimeout(function(){},0); i>0; i--) { clearTimeout(i); clearInterval(i); }
 	if (window.stop) window.stop();
+	// a beacon still arrives when the page is gone
+	if (login && navigator.sendBeacon) navigator.sendBeacon("logout.php",new URLSearchParams({l:login,p:pword}));
 	// a later login in another window has its own cookies: leave those
 	if (getCookie("loginName")==loginName && getCookie("loginTime")==loginTime) eraseLoginCookie();
 	login=pword=loginName=loginTime="";

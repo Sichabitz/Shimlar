@@ -2,7 +2,7 @@
 
 Everything here goes to the stack that run.py starts on this computer. No address can be given on purpose:
 these tests change and break things, so they must never reach a real game."""
-import datetime, json, os, re, subprocess, urllib.parse, urllib.request
+import datetime, json, os, re, subprocess, threading, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
@@ -91,16 +91,18 @@ def reset_players():
 
 
 _web = None
+_one = threading.Lock()
 
 
 def forget_pace():
-    """The next fight action does not wait for the previous one"""
+    """The next fight action or chat line does not wait for the previous ones"""
     global _web
     if not _web:
         _web = subprocess.Popen(["docker", "exec", "-i", f"{PROJECT}-web-1", "sh"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    _web.stdin.write("rm -f /tmp/shimlar_fight_*; echo done\n")
-    _web.stdin.flush()
-    _web.stdout.readline()
+    with _one:  # several threads may ask
+        _web.stdin.write("rm -f /tmp/shimlar_fight_* /tmp/shimlar_chat_*; echo done\n")
+        _web.stdin.flush()
+        _web.stdout.readline()
 
 
 def now():

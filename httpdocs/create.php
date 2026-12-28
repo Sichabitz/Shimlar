@@ -30,10 +30,16 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
     	$newGold=100; 
     	$stopSales=$statusType;
     	
-    	// only allow 3 not activated chars / ip
+    	$error = createError($_SERVER['REMOTE_ADDR']);
+    	if ($error) {
+    		$doContinue = false;
+    		ep2($error);
+    	}
+    	
+    	// only allow 5 not activated chars / ip
     	$query = "select * from Players where last_ip = '".$_SERVER['REMOTE_ADDR']."' and pstatus = 0";
     	$result = mysql_query($query);
-    	if ($result==true and mysql_num_rows($result)>4) {
+    	if (($doContinue) && mysql_num_rows($result)>4) {
     		$doContinue = false;
     		ep2(90);
     	}
@@ -41,7 +47,7 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
     	// verify with reserved
     	$query="Select Name as N from Reservation where Name='$newpl'";
       $result=mysql_query($query);
-      if (($doContinue) && ($result==TRUE and mysql_num_rows($result)==1 )) {
+      if (($doContinue) && ($result==TRUE and mysql_num_rows($result)>0 )) {
       	$query="select * from Reservation where Name = '$newpl' and Login = '$newlogin'";
       	$result=mysql_query($query);
       	if ($result==TRUE and mysql_num_rows($result)== 0 ) {
@@ -53,7 +59,7 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
       
       $query="Select Login as L from Reservation where Login='$newlogin'";
       $result=mysql_query($query);
-			if (($doContinue) && ($result==TRUE and mysql_num_rows($result)==1 )) {
+			if (($doContinue) && ($result==TRUE and mysql_num_rows($result)>0 )) {
       	$query="select * from Reservation where Name = '$newpl' and Login = '$newlogin'";
       	$result=mysql_query($query);
       	if ($result==TRUE and mysql_num_rows($result)== 0 ) {
@@ -66,13 +72,13 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
     	// verify with existing players
       $query="Select name as N from Players where name='$newpl'";
       $result=mysql_query($query);
-      if (($doContinue) && ($result==TRUE and mysql_num_rows($result)==1 )) {
+      if (($doContinue) && ($result==TRUE and mysql_num_rows($result)>0 )) {
       	$doContinue = false;
       	ep2(22);
       }
       $query="Select login as L from Players where login='$newlogin'";
       $result=mysql_query($query);
-      if (($doContinue)&&($result==TRUE and mysql_num_rows($result)==1)) {
+      if (($doContinue)&&($result==TRUE and mysql_num_rows($result)>0)) {
       	$doContinue = false;
       	ep2(73);
       }
@@ -105,14 +111,17 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
 			}
       
       // verify with players from previous round
-      $query="select * from Reservation where Name = '$newpl'";
-      $result=mysql_query($query);
-      if (($doContinue)&&($result==TRUE and mysql_num_rows($result)==1 )) {
+      // (the names are given here, as upgrade.php changed Password to password in some databases)
+      $reserved=$doContinue ? sqlRow("select Password as hash, Channels as channels from Reservation where Name = ? and Login = ?",array($newpl,$newlogin)) : null;
+      if ($reserved && tooManyTries(-2,$_SERVER['REMOTE_ADDR'])) {
+      	$doContinue = false;
+      	ep2(93);
+      } else if ($reserved) {
       	// there is a player with these details in the reservation table, let's now verify the rest
-      	extract(mysql_fetch_array($result),EXTR_PREFIX_ALL,"tgt");
-      	if (password_verify($newpw,$tgt_Password) && ($tgt_Login == $newlogin)) {
-      		$doContinue = true;
-      		$newChannel=$tgt_Channels;
+      	// (not forgotten after a right one: who knows one password could go on guessing the others)
+      	noteTry(-2,$_SERVER['REMOTE_ADDR']);
+      	if (password_verify($newpw,$reserved["hash"])) {
+      		$newChannel=(int)$reserved["channels"];
       		// for mods
       		if ($newChannel==10) 
       		{
@@ -149,9 +158,14 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
             
             $newpl = better_ucwords($newpl);
           
-            $query2="Insert into Players Values 
+            // ignore: somebody else can have taken the name or login since we looked. Both are unique.
+            $query2="Insert ignore into Players Values 
 (null,'$newpl','".hashPassword($newpw)."','$maili','',1,1,$zone,$newChannel,0,0,0,0,0,0,0,$fire_bonus,$cold_bonus,$air_bonus,$arcane_bonus,$sword_bonus,$axe_bonus,$staff_bonus,$mace_bonus,$armor_bonus,1,now(),'cr',now(),1,1,1,1,'".$_SERVER['REMOTE_ADDR']."',0,0,0,'$newlogin')";
             mysql_query($query2);
+            if (mysql_affected_rows()<1) {
+            	if (sqlRow("select Id from Players where name = ?",array($newpl))) ep2(22);
+            	else ep2(sqlRow("select Id from Players where login = ?",array($newlogin)) ? 73 : 95);
+            } else {
             $userid = mysql_insert_id();
             if (setting("SHIMLAR_AUTOVALIDATE")) {
             	// no mail server: activate the character right away
@@ -174,6 +188,7 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
             }
 
             crpage($newpl,$newlogin);
+            }
 
           } else {
             ep2($pwerror);

@@ -17,10 +17,12 @@ const save = (name, data) => { fs.mkdirSync(OUT, { recursive: true }); fs.writeF
 // Log out goes to the welcome page, and neither Back nor the login page brings the player back
 async function logout(p, frame, file) {
   p.dialogs = [];
-  const old = p.page.url();
+  const old = p.page.url(), session = await p.page.evaluate(() => ({ l: window.login, p: window.pword }));
   await p.press(frame, "input[value='Log out']");
   await p.page.waitForURL(BASE, { timeout: 8000 });
   check(`${p.tag}: Log out goes to the welcome page`, await p.page.locator("text=Mobile version").count() == 1, p.page.url());
+  const after = await (await p.context.request.post(BASE + "cx.php", { form: session, headers: { Referer: BASE + "game.php" } })).text();
+  check(`${p.tag}: Log out ends the session on the server`, session.p && after.split("<script").pop().includes("eX(92)"), after.slice(-100));
   const cookies = (await p.context.cookies()).filter(c => /^login/.test(c.name) && c.value);
   check(`${p.tag}: Log out forgets the login`, !cookies.length, cookies.map(c => c.name));
   await p.page.goBack({ timeout: 4000 }).catch(() => {});
@@ -147,6 +149,9 @@ const GAME = [["north", "toiminta", "[name=mN]"], ["south", "toiminta", "[name=m
 async function speed(browser) {
   const p = new Player(browser, "speed", { ...devices["Pixel 7"], deviceScaleFactor: 1 }, "Walkc"), results = {};
   await p.open();
+  await p.open();
+  const kept = await p.page.evaluate(() => performance.getEntriesByType("resource").filter(r => /script\.php/.test(r.name)).map(r => [r.transferSize, r.decodedBodySize]));
+  check("the second visit does not load the scripts again", kept.length == 1 && kept[0][0] == 0 && kept[0][1] > 80000, kept);
   await p.login();
   p.hasty = true;
   const cdp = await p.context.newCDPSession(p.page);

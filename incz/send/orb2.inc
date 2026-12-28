@@ -7,7 +7,7 @@
                   if(tsub($cinput,7)=="macro: "){
                     $msg=1; $order="name";
                   }
-                  $query="Select name,last_ip, Id from Players where (now()-ax_time)<200 and channels not in (10,11,12,20) order by $order";
+                  $query="Select name,last_ip, Id from Players where ax_time>now()-interval 2 minute and channels not in (10,11,12,20) order by $order";
                   if(($result=mysql_query($query))==TRUE){
                     $c2=mysql_num_rows($result);
                     $chatresult="The following $c2 people are online: <br><table border=0 align='left'>";
@@ -43,7 +43,7 @@
                     $chatresult.="No data";
                   }
                 } else {
-                  $query="Select name from Players where (now()-ax_time)<200 and channels !=20 limit 201";
+                  $query="Select name from Players where ax_time>now()-interval 2 minute and channels !=20 limit 201";
                   if(($result=mysql_query($query))==TRUE && mysql_num_rows($result)<201){
                     $c2=mysql_num_rows($result);
                     $chatresult="The following people are online: ";

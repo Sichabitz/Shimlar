@@ -4,6 +4,7 @@
   python3 tests/run.py            all tests, about a minute and a half
   python3 tests/run.py speed      only some of: speed play rules security
   python3 tests/run.py --update   save the results as the new baseline
+  python3 tests/run.py --elsewhere  not the computer of the baseline: do not compare times and places on the page
   python3 tests/run.py --keep     leave the test game running on http://localhost:8099/game.php
 """
 import sys, time, urllib.error
@@ -79,8 +80,13 @@ def load(name):
 def main():
     options = [a for a in sys.argv[1:] if a.startswith("-")]
     chosen = [a for a in sys.argv[1:] if not a.startswith("-")] or ["speed", "play", "rules", "security"]
-    if set(options) - {"--update", "--keep"} or set(chosen) - {"speed", "play", "rules", "security"}:
+    if set(options) - {"--update", "--keep", "--elsewhere"} or set(chosen) - {"speed", "play", "rules", "security"}:
         raise SystemExit(__doc__)
+    elsewhere = "--elsewhere" in options
+    if elsewhere:
+        if "--update" in options:
+            raise SystemExit("A baseline is made on one computer, not with --elsewhere.")
+        LIMITS["ms"] = lambda old: float("inf")
     begin, ok, worse, results = time.time(), True, [], {}
     baseline = json.load(open(BASELINE)) if os.path.exists(BASELINE) else {}
     for name in ("speed", "browser", "layout"):
@@ -120,7 +126,7 @@ def main():
     for name, title in (("speed", "server"), ("browser", "phone")):
         if name in results:
             worse += compare(title, baseline.get(name, {}), results[name])
-    if "layout" in results:
+    if "layout" in results and not elsewhere:
         worse += ["moved: " + m for m in moved(baseline.get("layout", {}), results["layout"])]
     print(f"\n{time.time() - begin:.0f} seconds. Screenshots: tests/out")
     if "--update" in options:

@@ -52,11 +52,16 @@ text are replaced by hashes. Make a copy first if you care about it: this cannot
 4. Look, without changing anything: `php incz/upgrade.php`. It shows which database it found, how many characters
    are in it, and what is missing.
 5. If that is the right one: `php incz/upgrade.php apply`. It adds three tables and replaces plain text passwords
-   by hashes (cannot be undone). It deletes nothing.
+   by hashes (cannot be undone). It also makes sure that a name and a login name belong to one character. If two have
+   the same, it lists them and changes nothing about that: rename or delete one, then run it again. It deletes nothing.
+   Run it again after an update of the game.
 6. Scheduled tasks, run from the `incz` folder: `questgen.php`, `huntgen.php` then `mutegen.php` every hour,
    `clanfix.php` then `db_stats.php` once a day. As in the original they tidy up: old messages, market offers, transfers, quests, chat
    and never-activated characters are deleted. Do not schedule them on a database you only want to look at.
 7. Switch on HTTPS.
+8. In Plesk: Apache & nginx Settings, switch off "Smart static files processing" and "Serve static files directly by nginx".
+   Otherwise nginx sends pages like `index.htm`, scripts and pictures itself, without what `.htaccess` says: no
+   security headers, not compressed, and not kept by the browser. `python3 tests/live.py` tells.
 
 ### Tests
 `python3 tests/run.py` plays and attacks a copy of the game and compares it with a saved baseline, in about a
@@ -69,6 +74,10 @@ What was wrong with the 2007 code, and what happens now:
 |---|---|
 | Passwords stored, emailed, logged and sent with every click as plain text | Stored as hashes; the browser gets a random session token that ends after 12 idle hours |
 | SQL injection and script injection through form fields, chat, cookies and links | Input is checked in one place (`incz/auth.inc`) before it reaches a query or a page |
+| Two characters could get the same name, by asking for it at the same moment | Names and login names are unique in the database |
+| Any moderator could ban an archwizard with `/perma` | Only archwizards can |
+| No limit on chat lines, private messages and new characters | 10 lines at once and then one every 2 seconds; 20 new characters a day per address |
+| Log out only happened in the browser | It ends the session on the server too |
 | `/jae` in chat made a character with one particular name administrator | Removed |
 | Anybody could get another player banned, or banned by guessing their password | Wrong passwords only make you wait 15 minutes; forged requests are just refused |
 | PHP 5.6 and MariaDB 10.6, without security updates | PHP 8.4 and MariaDB 11.4 |

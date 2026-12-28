@@ -65,7 +65,7 @@ measure("shop", lambda: main(walk, "rf"))
 place(2, 2)
 measure("bank", lambda: main(walk, "b2"))
 measure("read chat", lambda: raw("cx.php", l=walk[0], p=walk[1]))
-measure("say", lambda: raw("scx.php", l=walk[0], p=walk[1], k=0, target="hello there"))
+measure("say", lambda: raw("scx.php", l=walk[0], p=walk[1], k=0, target="hello there"), forget_pace)
 hit, new = battle("f"), battle("n")
 def fresh_enemy():
     forget_pace(); new(); forget_pace()
