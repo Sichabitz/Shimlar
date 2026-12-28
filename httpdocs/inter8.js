@@ -407,7 +407,7 @@ sd+="</tr>";
 
 }
 
-sd+="</table></center>";
+sd+="</table>"+zoneDrops()+"</center>";
 
 }
 
@@ -2508,6 +2508,38 @@ tts.k.options.selectedIndex=lastmonx;
 
 }
 
+// Percent of the gems with *, **, *** and **** for each max_gem, for regular players: the numbers of incz/battle/gem.inc.
+
+gem_stars=[[],[100],[75,25],[56,38,6],[0,80,20],[0,20,80],[0,93,0,7],[100]];
+
+// The chance of a drop for each kill in this zone, without any bonus: the numbers of incz/battle/pvm4.inc.
+
+function zoneDrops(){
+
+var turnBased=tstatus==1;
+
+var gem=turnBased?200:500,shadow=turnBased?1000:2500;
+
+if(max_gem==7) shadow/=2; // Lair of Temptation
+
+var stars=[];
+
+for(var i=0;i<gem_stars[max_gem].length;++i){
+
+if(gem_stars[max_gem][i]) stars.push("****".substr(0,i+1)+" "+gem_stars[max_gem][i]+"%");
+
+}
+
+if(turnBased&&max_gem>0) stars=["one more than a gem you wear, or *"];
+
+return "<br><div id=zonedrops>Drops for each kill:<br>Gem: "+(max_gem>0?"1 in "+pil(gem)+"<br>Gem stars: "+stars.join(", "):"none")
+
++"<br>Shadow item: "+(max_gem>1?"1 in "+pil(shadow):"none")
+
++"<br><i>Bonuses make it more likely.</i></div>";
+
+}
+
 function statmod(x){
 
 if(x==3&&loc_zone!=10&&loc_zone!=21&&loc_zone!=22){
@@ -3554,7 +3586,7 @@ str=0,dex=0,vit=0,ntl=0,wis=0,health=0,gold=0,banked=0,masteries=["?","?","?","?
 
 race=".",lvl=0,freelvl=0,exp=0,loc_x=0,loc_y=0,loc_zone=0,nxlvl=0,alignx=0;
 
-zone_here=0,stuff_here=0,max_eq=0,max_wep=0,max_spells=0;
+zone_here=0,stuff_here=0,max_eq=0,max_wep=0,max_spells=0,max_gem=0;
 
 zkoko=0,zshop=0,zshrine=0,zmage=0,zbank=0,zexit=0,zhunt=0,zbname="";
 

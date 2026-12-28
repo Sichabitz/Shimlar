@@ -1941,7 +1941,7 @@ $statmode=0;$lastfight=0;$x=0;$y=0;$tspecial=0;$blessx=0;$eq_req=0; //$bdelay=0;
     }
   }
   if($action=="o"||($action=="m" && $c1>4)||$action=="t"){
-    myPrint("x7($loc_zone,$zkoko,$zshop,$zshrine,$zmage,$zbank,$zexit,$max_wep,$max_eq,$max_spells,$zmonsters,top.mlist$mlist);");
+    myPrint("x7($loc_zone,$zkoko,$zshop,$zshrine,$zmage,$zbank,$zexit,$max_wep,$max_eq,$max_spells,$zmonsters,top.mlist$mlist,$max_gem);");
   }
   if($action=="o"||$action=="v"||$action=="nc"||$blessx==10){
     myPrint("x8($lvl,$freelvl,$exp,$str,$dex,$ntl,$wis,$vit,$health);");
