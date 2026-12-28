@@ -4,6 +4,7 @@
 // Write what players notice. Not here: security, and how a mistake in the game could be used.
 $updates = array(
   "28 December 2026" => array(
+    "The creature of a hunt leaves after 3 hours instead of 12, if nobody kills it.",
     "Dark Mode: plain black instead of the patterns. You find it under Settings, which has buttons now.",
     "The Zone Map shows the chance of a gem and of a shadow item in the zone, and how many stars the gems have.",
     "This page is new. Type <b>/updates</b> in the chat to open it.",

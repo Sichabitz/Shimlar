@@ -4,7 +4,7 @@ include 'constvars.inc';
 
 $huntChance=6; // one in so many runs starts a hunt: 6 is about four a day, if the creatures get killed
 
-$huntHours=12; // then the creature leaves, if nobody killed it
+$huntHours=3; // then the creature leaves, if nobody killed it
 
 $huntNames=array("Ancient Wyrm","Bone Colossus","Void Leviathan","Plague Hydra","Crimson Behemoth","Storm Titan",
   "Dread Basilisk","Frost Giant King","Infernal Chimera","Shadow Kraken");
