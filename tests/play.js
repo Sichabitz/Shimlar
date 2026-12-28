@@ -308,6 +308,19 @@ async function play(browser) {
     check(`${p.tag}: items`, await p.until(async () => /Right Hand:/.test(await p.text("invent"))));
     await p.page.waitForTimeout(300); await p.fits("items");
 
+    // the Zone Map with the odds: for a zone without drops, with gems, with shadow items, and the Lair of Temptation
+    const zone = { pixel: 1, iphone: 1, landscape: 3, computer: 1 }[p.tag];
+    check(`${p.tag}: the server sends max_gem`, await p.page.evaluate(() => max_gem) == zone, await p.page.evaluate(() => max_gem));
+    await p.page.evaluate(() => { window.wild = [loc_zone, zkoko]; if (loc_zone == 10) { loc_zone = 0; zkoko = 5; } statmod(3); }); // The Wilderness has no map
+    await p.page.waitForTimeout(500); await p.fits("zone map"); await p.shot("zonemap");
+    const odds = await p.page.evaluate(() => {
+      const was = [max_gem, tstatus], out = [];
+      for (tstatus of [0, 1]) for (max_gem of [0, 1, 2, 7]) { upd_stats(); out.push(invent.document.getElementById("zonedrops").innerText.match(/none|1 in [\d,]+/g).join(" / ")); }
+      [max_gem, tstatus] = was; [loc_zone, zkoko] = window.wild; statmod(1); return out;
+    });
+    check(`${p.tag}: the odds on the Zone Map`, same(odds, ["none / none", "1 in 500 / none", "1 in 500 / 1 in 2,500", "1 in 500 / 1 in 1,250",
+      "none / none", "1 in 200 / none", "1 in 200 / 1 in 1,000", "1 in 200 / 1 in 500"]), odds);
+
     // right after a fight: Send must not stay locked until the chat is read again
     await p.frame("chat").fill("[name=target]", "hello from " + p.tag);
     await p.press("chat", "#btn_chat");

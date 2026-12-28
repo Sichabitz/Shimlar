@@ -29,10 +29,10 @@ function x6(loc_x,loc_y,stuff_here,zone_here){
   top.loc_x=loc_x;top.loc_y=loc_y;
   top.zone_here=zone_here;top.stuff_here=stuff_here;
 }
-function x7(loc_zone,zkoko,zshop,zshrine,zmage,zbank,zexit,max_wep,max_eq,max_spells,mnum,mlist){
+function x7(loc_zone,zkoko,zshop,zshrine,zmage,zbank,zexit,max_wep,max_eq,max_spells,mnum,mlist,max_gem){
   top.loc_zone=loc_zone;top.zkoko=zkoko;
   top.zshop=zshop;top.zshrine=zshrine;top.zmage=zmage;top.zbank=zbank;top.zexit=zexit;
-  top.max_eq=max_eq;top.max_wep=max_wep;top.max_spells=max_spells;
+  top.max_eq=max_eq;top.max_wep=max_wep;top.max_spells=max_spells;top.max_gem=max_gem;
   top.mlist=mlist;top.mnum=mnum;top.lastmon=0;top.foe=-1;
   if(top.actionmsg2=="z"){
     top.ch_bg(loc_zone);

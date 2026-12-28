@@ -24,7 +24,7 @@
               mysql_query($query);
               mysql_query("Update Stats set status=0,e_health=0 where Id = $Id and status=999"); // as in mainx2.inc
               print "x6($loc_x,$loc_y,0,0);";
-              print "x7($loc_zone,$zkoko,$zshop,$zshrine,$zmage,$zbank,$zexit,$max_wep,$max_eq,$max_spells,$zmonsters,top.mlist$mlist);";
+              print "x7($loc_zone,$zkoko,$zshop,$zshrine,$zmage,$zbank,$zexit,$max_wep,$max_eq,$max_spells,$zmonsters,top.mlist$mlist,$max_gem);";
               $chatresult="Arch teleport successful, please move once for update!";
             }else {
               $chatresult="You do not have this power!";
