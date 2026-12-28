@@ -115,14 +115,15 @@ function endSession($id, $token) {
 
 // ---- new characters ----
 
-// False when this address made enough of them for today. Other requests from the same address wait
+// The error to show (see lnames2.js), 0 when this address may make one more today. Other requests from the same address wait
 // until this one is finished, so many at the same moment do not slip through.
-function mayCreate($ip) {
+function createError($ip) {
   $turn = sqlRow("select get_lock(?, 10) as mine", array("shimlar_new_".md5($ip)));
-  if (!$turn || !$turn["mine"]) return false;
+  if (!$turn || !$turn["mine"]) return 95;
   // act_time is when the character was made: nothing changes it later
   $made = sqlRow("select count(*) as n from Players where last_ip = ? and act_time > now() - interval 1 day", array($ip));
-  return $made["n"] < NEW_LIMIT;
+  if (!$made) return 95;
+  return $made["n"] < NEW_LIMIT ? 0 : 94;
 }
 
 // ---- links sent by email ----

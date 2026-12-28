@@ -11,7 +11,11 @@ function scriptFiles($page) {
   if (!isset($pages[$page])) return "";
   $text = "";
   $folder = dirname($_SERVER["SCRIPT_FILENAME"]); // of the website, whatever its name is
-  foreach (explode(" ", $pages[$page]) as $name) $text .= file_get_contents("$folder/$name.js")."\n";
+  foreach (explode(" ", $pages[$page]) as $name) {
+    $script = @file_get_contents("$folder/$name.js");
+    if ($script === false) error_log("The game cannot read its script $folder/$name.js");
+    $text .= $script."\n";
+  }
   return $text;
 }
 function scriptVersion($text) {

@@ -349,6 +349,19 @@ r = inside("web", "sh", "-c", f"""for n in a b c d e f; do for i in 1 2 3 4; do
 answers = re.findall(r'crp\("|eX\(\d+\)', r.stdout)
 check("the same login from four addresses at once: one gets it, the others hear why", sorted(answers) == ['crp("'] * 6 + ["eX(73)"] * 18, answers)
 forget_new()
+# when it does not work, the reason is not that somebody was first
+mine = sql("select last_ip from Players where name='Twice'")
+sql(f"do get_lock(concat('shimlar_new_',md5('{mine}')),1)")
+t = create("Waiting", "Waitinglogin")
+sql(f"do release_lock(concat('shimlar_new_',md5('{mine}')))")
+check("sign up while the address is busy: try again", "eX(95)" in t and "eX(94)" not in t and total("name='Waiting'") == 0, t[-200:])
+sql("alter table Players add column extra int")
+t = create("Broken", "Brokenlogin")
+sql("alter table Players drop column extra")
+check("sign up when the database refuses: try again", "eX(95)" in t and "eX(73)" not in t, t[-200:])
+r = inside("web", "sh", "-c", "cd /tmp && php -d error_log= -d log_errors=1 -d display_errors=0 -r 'include \"/var/www/shimlar/incz/scripts.inc\"; scriptFiles(\"game\");'")
+check("a script that is missing is in the error log", "inter8" in r.stderr + r.stdout, r.stderr[:200])
+forget_new()
 
 # an older database gets the same protection, but nobody loses a character for it
 keys = "select index_name from information_schema.statistics where table_schema=database() and table_name='Players' and non_unique=0 and index_name<>'PRIMARY'"
@@ -405,6 +418,17 @@ start = time.time()
 t = raw("scx.php", l=Z, p=T, k=0, target="slowly")
 check("chat without the file of the limit: it waits, and works", time.time() - start > 1.8 and "Not so fast" not in t, time.time() - start)
 inside("web", "rmdir", blocked)
+# /tmp is for everybody on the server: a link there must not make the game write in another file
+for kind in ("chat", "fight"):
+    forget_pace()
+    inside("web", "sh", "-c", f"echo precious > /tmp/precious; chmod 666 /tmp/precious; ln -s /tmp/precious {blocked.replace('_chat_', f'_{kind}_')}")
+    raw("scx.php", l=Z, p=T, k=0, target="linked") if kind == "chat" else raw("main2.php", l=Z, p=T, a="m", k=1, m=0, n=0)
+    if kind == "fight":
+        php(f'include "batx4.inc"; fightTurn({Z});')
+    kept = inside("web", "cat", "/tmp/precious").stdout
+    check(f"a link in the place of the {kind} file: nothing is written through it", kept == "precious\n", kept)
+    inside("web", "rm", "-f", "/tmp/precious")
+forget_pace()
 sql("delete from chat1; delete from Messages")
 
 # log out: the session is over on the server too
@@ -476,6 +500,6 @@ early = "".join(hour() for _ in range(11))
 check("the creature stays 11 hours", "has left" not in early and sql("select max(zhunt) from Zones") == "12", early)
 check("and leaves after 12", "has left" in hour() and value("status", "Stats", Z) == "0"
       and sql("select count(*) from chat1 where msgtxt like 'reports:%has left%'") == "1")
-found = errors(begin)
+found = [e for e in errors(begin) if "Column count doesn't match" not in e]  # that one was made above, on purpose
 check("no SQL or PHP errors in the log", not found, found)
 check.end("security")

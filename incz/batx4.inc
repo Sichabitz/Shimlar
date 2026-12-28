@@ -8,8 +8,8 @@ $btlstr="";$damage=0;
 function fightTurn($id){
 	$wait=setting("SHIMLAR_FIGHT_WAIT");
 	$wait=is_numeric($wait) ? min(10,max(0,(float)$wait)) : 1;
-	$fp=@fopen(sys_get_temp_dir()."/shimlar_fight_".md5(__DIR__)."_".(int)$id,"c+");
-	if(!$fp || !flock($fp,LOCK_EX)){
+	$fp=paceFile("fight",$id);
+	if(!$fp){
 		usleep((int)($wait*1000000));
 		return true;
 	}

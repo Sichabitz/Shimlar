@@ -30,9 +30,10 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
     	$newGold=100; 
     	$stopSales=$statusType;
     	
-    	if (!mayCreate($_SERVER['REMOTE_ADDR'])) {
+    	$error = createError($_SERVER['REMOTE_ADDR']);
+    	if ($error) {
     		$doContinue = false;
-    		ep2(94);
+    		ep2($error);
     	}
     	
     	// only allow 5 not activated chars / ip
@@ -162,7 +163,8 @@ if ((strlen($newpl)>3) && (strlen($newpl)<21) && (strlen($maili)>6) && (strlen($
 (null,'$newpl','".hashPassword($newpw)."','$maili','',1,1,$zone,$newChannel,0,0,0,0,0,0,0,$fire_bonus,$cold_bonus,$air_bonus,$arcane_bonus,$sword_bonus,$axe_bonus,$staff_bonus,$mace_bonus,$armor_bonus,1,now(),'cr',now(),1,1,1,1,'".$_SERVER['REMOTE_ADDR']."',0,0,0,'$newlogin')";
             mysql_query($query2);
             if (mysql_affected_rows()<1) {
-            	ep2(sqlRow("select Id from Players where name = ?",array($newpl)) ? 22 : 73);
+            	if (sqlRow("select Id from Players where name = ?",array($newpl))) ep2(22);
+            	else ep2(sqlRow("select Id from Players where login = ?",array($newlogin)) ? 73 : 95);
             } else {
             $userid = mysql_insert_id();
             if (setting("SHIMLAR_AUTOVALIDATE")) {

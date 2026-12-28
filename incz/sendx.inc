@@ -61,11 +61,9 @@ $cinput=substr($target,0,200);
 }
 // True for who sends many lines or commands: 10 at once are fine, after that one every 2 seconds.
 function tooFast($id){
-  $fp=@fopen(sys_get_temp_dir()."/shimlar_chat_".md5(__DIR__)."_".(int)$id,"c+");
-  if(!$fp || !flock($fp,LOCK_EX)){
+  $fp=paceFile("chat",$id);
+  if(!$fp){
     // cannot remember it: then every line takes the 2 seconds
-    error_log("The chat limit cannot use its file in ".sys_get_temp_dir());
-    if($fp) fclose($fp);
     sleep(2);
     return false;
   }
