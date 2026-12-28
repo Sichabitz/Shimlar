@@ -307,6 +307,8 @@ async function play(browser) {
     await p.shot("settings"); await p.fits("settings");
     await choose("Dark Mode", "On");
     check(`${p.tag}: Dark Mode is black at once`, same(await look(), dark), await look());
+    const line = await p.frame("toiminta").evaluate(() => { return [...new Set([...document.forms.stuph.k.options].flatMap(o => [getComputedStyle(o).color, getComputedStyle(o).backgroundColor]))]; });
+    check(`${p.tag}: Dark Mode: the lines of an open list are light on black`, same(line, ["rgb(238, 238, 238)", black]), line);
     check(`${p.tag}: Settings show the choice`, await chosen() == "Right,Left,On", await chosen());
     await p.page.waitForTimeout(300); await p.shot("dark"); await p.fits("dark");
     await p.beat("#btn_cast");
