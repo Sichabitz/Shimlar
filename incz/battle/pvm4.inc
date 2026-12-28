@@ -25,7 +25,7 @@
     			if($max_gem==7){ // Lair of Temptation: double chance
 	      		$drop_chance=rand(1,Round(7500/$rndFactor));
   	  		}
-    			if($drop_chance<=(3+$drop_bonus) && $max_gem>2){
+    			if($drop_chance<=(3+$drop_bonus) && $max_gem>1){
       			include "shadow.inc";
     			}else{
       			if($kd_tax>4){

@@ -188,6 +188,20 @@ for who in (0, 1):
     rings, good = drops(8000, who, 0)
     check(f"The One Ring is 1 in 200 shadow drops, tstatus {who}", 12 <= int(rings) <= 80 and good == "1", (rings, good))
 check("a full bag never loses it", drops(3000, 0, 1010000) == ["0", "1"])
+
+
+def shadows(max_gem, tstatus):
+    """shadow drops in 2000 kills, with a high bonus as they are rare"""
+    return int(php(f"""ob_start();$tstatus={tstatus};$max_gem={max_gem};$Id=0;$pname="x";$lvl=30;$lastmon=3;$lastmonx=3;$loc_zone=12;$spec_exp=$spec_gold=1;$tbfactor=1;$found=0;
+      $spec_axx=1;$rhand=1;$lhand=2;$spellone=3;$spelltwo=4;$armor=5;
+      for($turn=0;$turn<2000;++$turn){{$invlist=array_fill(0,30,0);$invlist[0]=$invlist[1]=1050000;$invlist[2]=$invlist[3]=5050000;$invlist[4]=9050000;
+      $drop_bonus=500;$e_health=0;$btlstr="";include "battle/pvm4.inc";if(preg_match("/^s[iaurp],/",$btlstr))++$found;}}
+      ob_end_clean();print $found;"""))
+
+
+for who in (0, 1):
+    found = [shadows(gem, who) for gem in (1, 2, 3)]
+    check(f"shadow drops from max_gem 2, tstatus {who}", found[0] == 0 and found[1] > 0 and found[2] > 0, found)
 lists = [re.search(r"acc_list=new Array\((.*?)\);", open(os.path.join(HERE, "..", "httpdocs", f), encoding="latin-1").read())[1]
          for f in ("lnames2.js", "lnamesc.js", "statcalc.htm")]
 check("the same accessory names everywhere", len(set(lists)) == 1 and lists[0].split(",")[24:] == ['"Huggle"', '"The One Ring"'], lists)
