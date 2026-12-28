@@ -289,13 +289,26 @@ async function play(browser) {
     check(`${p.tag}: New Fight on the right at first`, same(await side(p), ["right", "", true]), await side(p));
     await p.fight();
     check(`${p.tag}: Use Weapon on the left at first`, same(await side(p), ["right", "left", true]), await side(p));
-    const choose = (row, to) => p.press("invent", `tr:has-text("${row}") >> a:text-is("${to}")`);
+    const choose = (row, to) => p.press("invent", `tr:has-text("${row}") >> input[value="${to}"]`);
+    const chosen = () => p.frame("invent").evaluate(() => [...document.querySelectorAll(".choice .on")].map(b => b.value).join());
+    // the background of the three panels, and the colour of the dropdown with the enemies
+    const look = () => p.page.evaluate(() => {
+      const see = n => window[n].getComputedStyle(window[n].document.body), box = toiminta.document.forms.stuph && toiminta.document.forms.stuph.k;
+      return [...["invent", "toiminta", "chat"].map(n => see(n).backgroundImage == "none" ? see(n).backgroundColor : "pattern"), box && toiminta.getComputedStyle(box).backgroundColor];
+    });
+    const black = "rgb(0, 0, 0)", dark = [black, black, black, black], light = ["pattern", "pattern", "pattern", "rgb(221, 221, 221)"];
     await p.press("invent", "a:has-text('Settings')");
+    check(`${p.tag}: Settings at first`, await p.until(async () => await chosen() == "Left,Right,Off"), await chosen());
+    check(`${p.tag}: Dark Mode is off at first`, same(await look(), light), await look());
     await choose("Use Weapon", "Right");
     await p.until(async () => (await side(p))[1] == "right");
     await choose("New Fight", "Left");
     check(`${p.tag}: buttons change sides in a fight`, await p.until(async () => same(await side(p), ["left", "right", true])), await side(p));
     await p.shot("settings"); await p.fits("settings");
+    await choose("Dark Mode", "On");
+    check(`${p.tag}: Dark Mode is black at once`, same(await look(), dark), await look());
+    check(`${p.tag}: Settings show the choice`, await chosen() == "Right,Left,On", await chosen());
+    await p.page.waitForTimeout(300); await p.shot("dark"); await p.fits("dark");
     await p.beat("#btn_cast");
     check(`${p.tag}: a spell hits`, /You attack .*enemy for/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
     await p.page.waitForTimeout(700); // New Fight is locked for a moment
@@ -303,6 +316,16 @@ async function play(browser) {
     await p.beat();
     check(`${p.tag}: a weapon hits`, /You attack .*enemy for/.test(await p.text("toiminta", "#act_bstuff")), await p.text("toiminta", "#act_bstuff"));
     await p.shot("fight"); await p.fits("fight");
+    check(`${p.tag}: Dark Mode stays in a fight`, same(await look(), dark), await look());
+    await p.act("toiminta", "input[value=Refresh]"); await p.page.waitForTimeout(600);
+    await p.act("toiminta", "a:has(img[name=mS])"); // to the next square
+    check(`${p.tag}: Dark Mode stays while walking`, same(await look(), dark), await look());
+    await p.open(); await p.login();
+    check(`${p.tag}: Dark Mode stays after logging in again`, same((await look()).slice(0, 3), dark.slice(0, 3)), await look());
+    await p.press("invent", "a:has-text('Settings')");
+    await choose("Dark Mode", "Off");
+    check(`${p.tag}: Dark Mode off brings the pattern back`, same((await look()).slice(0, 3), light.slice(0, 3)), await look());
+    await p.page.evaluate(() => mform("m", 1, 0, 0)); await p.page.waitForTimeout(1300); // back to where it was
 
     await p.press("invent", "a:has-text('Items')");
     check(`${p.tag}: items`, await p.until(async () => /Right Hand:/.test(await p.text("invent"))));
