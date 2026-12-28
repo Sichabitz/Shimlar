@@ -20,7 +20,11 @@ if (window.parent==window) {
 // the number: a phone keeps a file for a while, so change it with phone.css
 // in both versions a locked button looks locked, and tapping fast does not zoom in
 function phoneCss() {
-	return "<style>INPUT:disabled { opacity:.45; } INPUT, SELECT, A { touch-action:manipulation; }</style>"+
+	return "<style>INPUT:disabled { opacity:.45; } INPUT, SELECT, A { touch-action:manipulation; }"+
+		// Settings: the choice that counts is filled
+		" .choice { max-width:420px; } .choice INPUT { width:84px; } .choice INPUT.on { background:#DDDD00; color:#000000; border-color:#DDDD00; font-weight:bold; }"+
+		// Dark Mode, see darkMode in inter8.js
+		" .dark { color-scheme:dark; } .dark BODY { background:#000000; } .dark SELECT { background-color:#000000; color:#EEEEEE; border:1px solid #CCCCCC; }</style>"+
 		(MOBILE ? "<link href='/phone.css?5' rel='stylesheet' type='text/css'>" : "");
 }
 function isPhone() {
