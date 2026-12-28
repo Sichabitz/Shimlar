@@ -16,6 +16,8 @@
 
       ep2(24);
 
+      $btlstr.="s,"; // the bag is full: no gem
+
     }else{
 
       switch($kd_mine){
@@ -94,13 +96,15 @@
 
       	case 5: // diamonds
 
+      	case 6: // Rare Elements Facility: any gem of *** or ****. The bonus turns are those of the Diamond Caves
+
       		if($tstatus==0) {
 
-        		$gem_num=rand(0,2)*25+19;
+        		$gem_num=$kd_mine==6 ? rand(1,21)+(rand(2,3)*25) : rand(0,2)*25+19;
 
         	} else {
 
-        		$gem_num=rand(1,21)+(rand(0,3)*25);
+        		$gem_num=rand(1,21)+(rand($kd_mine==6 ? 2 : 0,3)*25);
 
         		if(rand(1,10)==5) 
 
@@ -134,9 +138,9 @@
 
       debugText("Mine-Drop by ".$pname." : gem ".$gem_num);
 
-    }
+      $btlstr.="sm,";
 
-    $btlstr.="sm,";
+    }
 
 ?>
 

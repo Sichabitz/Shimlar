@@ -175,6 +175,29 @@ found = set(php("""ob_start();$tstatus=1;$max_gem=1;$Id=0;$pname="x";$rhand=1;$l
 check("a gem of the left hand can be found again", "30" in found, sorted(found))
 
 
+def gems(file, mine, tstatus, item):
+    """what 300 gem drops say, how many gave no real gem, and whether the bag changed: it is full of this item"""
+    return php(f"""ob_start();$tstatus={tstatus};$kd_mine={mine};$max_gem=1;$turns=5400;$Id=0;$pname="x";$rhand=$lhand=$spellone=$spelltwo=$armor=0;$said=array();$bad=0;$same=1;
+      for($turn=0;$turn<300;++$turn){{unset($gem_num);$old=$invlist=array_fill(0,30,{item});$btlstr="";include "battle/{file}.inc";
+      $said[$btlstr]=1;$kind=$invlist[0]%25;if($invlist[0]>=100||$kind<1||$kind>21)++$bad;if($invlist!==$old)$same=0;}}
+      ob_end_clean();print implode("",array_keys($said))." $bad $same";""")
+
+
+for who in (0, 1):
+    for file, mine, says in [("gem", 0, "sd,")] + [("kdgem", n, "sm,") for n in range(1, 7)]:
+        got = gems(file, mine, who, 0)
+        check(f"{file}, mine {mine}, tstatus {who}: always a real gem", got == f"{says} 0 0", got)
+        got = gems(file, mine, who, 1010000)
+        check(f"{file}, mine {mine}, tstatus {who}: a full bag stays as it is and no gem is announced", got == "s, 300 1", got)
+    # the Rare Elements Facility: any gem, with three or four stars
+    low, high, other, kinds = map(int, php(f"""ob_start();$tstatus={who};$kd_mine=6;$turns=5400;$Id=0;$pname="x";$n=array(0,0,0);$kinds=array();
+      for($turn=0;$turn<1500;++$turn){{$invlist=array_fill(0,30,0);$btlstr="";include "battle/kdgem.inc";
+      $stars=intdiv($gem_num,25)+1;++$n[$stars==3 ? 0 : ($stars==4 ? 1 : 2)];$kinds[$gem_num%25]=1;}}
+      ob_end_clean();print implode(" ",$n)." ".count($kinds);""").split())
+    check(f"mine 6, tstatus {who}: all 21 gems, of three or four stars", other == 0 and kinds == 21 and 640 <= low <= 860, (low, high, other, kinds))
+
+
+
 def drops(times, tstatus, bag):
     """how many of these shadow drops are The One Ring, and whether each got a place and the message for it"""
     return php(f"""ob_start();$tstatus={tstatus};$Id=0;$pname="x";$spec_axx=1;$rhand=1;$lhand=2;$spellone=3;$spelltwo=4;$armor=5;$rings=0;$good=1;

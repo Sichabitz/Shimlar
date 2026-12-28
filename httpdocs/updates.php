@@ -5,6 +5,8 @@
 $updates = array(
   "28 December 2026" => array(
     "This page is new. Type <b>/updates</b> in the chat to open it.",
+    "Fixed: the Rare Elements Facility mine gave nothing. It now gives a random gem of *** or ****.",
+    "Fixed: with a full inventory the fight said that you got a gem, but there was no place for it.",
   ),
   "27 December 2026" => array(
     "Moderators and archwizards have (Mod), (RP Mod) or (Arch) after their name in the chat.",

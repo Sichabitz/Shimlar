@@ -7,6 +7,7 @@
     }
     if($x==0){
       ep2(24);
+      $btlstr.="s,"; // the bag is full: no gem
     }else{
     	if($tstatus==0) {
       	$gem_num=rand(1,21);
@@ -99,7 +100,6 @@
 					$gem_num = rand(1,21);
 				}
 			}
-		}
     $invlist[$x-1]=$gem_num;
     $special1=3;
     $sqlix="i$x";
@@ -107,4 +107,5 @@
     
     debugText("Gem-Find by ".$pname." : gem ".$gem_num);
       $btlstr.="sd,";
+		}
 ?>
